@@ -2,8 +2,9 @@
 
 **Status:** toolchain approved and installed on 2026-11-29 (Phase 1 task `P1.0` in
 [`LIVE_API_IMPLEMENTATION_PLAN.md`](LIVE_API_IMPLEMENTATION_PLAN.md)). All API-client layers now have
-tests (client, errors, tokens, i18n parity, signed URLs, surface isolation and every resource
-verb+path); store and view tests arrive with Phases 2–3.
+tests (client, errors, tokens, i18n parity, signed URLs, surface isolation, every resource
+verb+path, auth, LoginView/SignupView, router guard and the 401 redirect); store tests arrive with
+Phase 3.
 
 ## Recommended toolchain
 
@@ -88,7 +89,10 @@ tests/
 | E2E (later) | Login → dashboard → one mutation, in both themes and a narrow viewport |
 
 Run `npm run test:coverage` at the end of each phase and record the result in the plan's progress log.
-Current result after `P1.4`: **42 tests passing**. `client.js` and `signedUrl.js` are fully covered;
+Current result after Phase 2 review fixes: **61 tests passing**. `src/api/*` remains at ~99%
+statements; global percentages now include every lazily imported view pulled in by the router-guard
+test, so the overall figure is lower until those views get their own tests. `client.js` and
+`signedUrl.js` are fully covered;
 `tests/unit/api/resources.spec.js`
 calls every exported resource method and verifies its verb+path against the pinned OpenAPI specs.
 

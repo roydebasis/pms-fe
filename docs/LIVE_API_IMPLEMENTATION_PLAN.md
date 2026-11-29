@@ -108,7 +108,7 @@ Progress is tracked with the checkboxes below; update this file as work lands.
       `OPENAPI_WEBHOOKS_URL`) and `BACKEND_COMMIT=bdbe50a`, pointed at `http://zoniq.test`. No
       `VITE_API_MODE` — the target is live-only.
 - [ ] Resolve the discrepancy table above with the backend owner; re-sync again if specs change.
-- [ ] Decide the staff-dashboard approach (client-side aggregation vs new backend endpoint).
+- [x] Decide the staff-dashboard approach — F-36 `GET /dashboard/summary`; no client aggregation.
 - [ ] Confirm backend CORS allows the exact SPA origin (`FRONTEND_URL`, scheme/host/port, no path).
       Backend uses bearer tokens with `supports_credentials = false` — no CSRF cookie or
       `withCredentials` in the client.
@@ -143,18 +143,25 @@ Progress is tracked with the checkboxes below; update this file as work lands.
       coverage of the covered modules; see `docs/TESTING.md`).
 
 ### Phase 2 — Auth & mode switch
-- [ ] `useAuth.js` — replace the demo boolean with real token auth: `login()` calls
-      `POST /auth/login`, stores the staff token, derives `isAuthenticated` from token presence;
-      `logout()` calls `POST /auth/logout` then clears all surface tokens. The temporary demo flag is
-      removed in `P5.3`; do not add a mode composable.
-- [ ] Router guard — check the real auth state; on `UNAUTHENTICATED` clear tokens and redirect to
-      `/login`. Public pages unchanged.
-- [ ] `LoginView.vue` — submit uses the API client; field/global errors rendered from `error_code`
-      i18n keys; the temporary demo credentials box is hidden with the scaffold in `P5.3`.
-- [ ] `App.vue` watcher — remove domain-state persistence; localStorage keeps only token, theme and
-      locale. (The watcher still exists temporarily until `P5.3`; do not extend it.)
-- [ ] Add all new auth/error strings to **both** `src/i18n/locales/en/` and `bn/`; keep `@` escaped
-      (e.g. `{'@'}`).
+- [x] `useAuth.js` — real token auth: `login()` calls `POST /auth/login`, `register()` calls
+      `POST /auth/register`, both store the staff token and populate `currentUser`, `organizations`
+      and `activeOrganizationId`; `isAuthenticated` derives from token presence; `logout()` calls
+      `POST /auth/logout` then clears all surface tokens even on failure. No mode composable.
+- [x] 401 handling — a global handler in `src/api/token.js` clears every surface token; `App.vue`
+      watches `isAuthenticated` and redirects gated pages to `/login` with a translated toast. The
+      router guard already checks the real auth state; public pages are unchanged.
+- [x] `LoginView.vue` — async submit, loading state, validation, `ApiError.i18nKey` toasts and
+      navigation; demo credentials box removed. `SignupView.vue` now uses `register()` with the
+      pinned `RegisterRequest` fields (`organization_name`, `owner_name`, `email`, `billing_email`,
+      `phone`, `password`, `password_confirmation`) and its demo note was removed.
+- [x] `App.vue` — domain-state persistence watcher removed; localStorage now holds only token,
+      theme and locale. The `zoniq-auth` flag is cleared on session changes and remains a temporary
+      migration artefact for `P5.3`.
+- [x] New auth strings added to **both** `src/i18n/locales/en/` and `bn/` with `@` escaped; unused
+      demo/remember/plan keys removed in both. Review fixes: the free/pro/max selector was removed
+      from SignupView (the pinned `RegisterRequest` has no plan field) and pricing CTAs now link to
+      `/signup` without a `?plan=` query; intentional sign-out suppresses the global expiry toast;
+      token writes tolerate blocked storage.
 
 ### Phase 3 — Store API-backed actions & read pipeline
 - [ ] `src/stores/mappers.js` — normalize API DTOs into the store shape so the 15 views keep working:
@@ -233,8 +240,9 @@ updates + shared components/tokens + light/dark/narrow verification.
       unless business rules change, in which case add a version-specific implementation behind the
       existing contract rather than duplicating logic.
 - [ ] `P5.3` — **remove demo scaffolding after parity:** delete `src/data/seed.js`, `loadState()` /
-      `resetDemoData()`, the `$state` persistence watcher in `App.vue` and the `zoniq-auth` flag; drop
-      demo-only UI (credentials box, Reset demo data); remove the `lease_tenants` compatibility
+      `resetDemoData()` and the `zoniq-auth` flag (the `$state` watcher and auth/login demo UI were
+      already removed in Phase 2); drop remaining demo UI (Reset demo data, sidebar/landing hints);
+      remove the `lease_tenants` compatibility
       mapping if views no longer need it; verify `AGENTS.md` / `docs/SPEC.md` final API-only wording;
       verify `npm run test` and `npm run build`.
 
@@ -316,7 +324,7 @@ storage keys that the pinned contract and this plan do not cover.
 | `P0.3` | **HUMAN DECISION** — resolve §5 gates, record answers in §8 | sign-off recorded |
 | `P1.0` | Approve/install test toolchain, add scripts | `npm run test`, build |
 | `P1.1`–`P1.4` | API client, error mapping, token storage, resource modules (incl. uploads + signed URLs) | client tests, build |
-| `P2.1`–`P2.3` | Real token auth, guard/login view, remove persistence, i18n | auth + component tests, build |
+| `P2.1`–`P2.3` | Real token auth, guard/login/signup views, 401 redirect, remove persistence, i18n | auth + component tests, build |
 | `P3.1`–`P3.6` | Mappers, list state, `load*` actions, dashboard, currency, API-backed mutations, UI states | store/component tests, coverage, build |
 | `P4.1`–`P4.9` | One API-only module per task (route + nav + view + i18n + docs), incl. F-32/F-33/F-34 | module tests, `/review`, build |
 | `P5.1`–`P5.2` | Hardening, v2 readiness notes | full test suite, E2E, build |
@@ -375,9 +383,12 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
 - [x] After approval on 2026-11-29, `P1.0`/`P1.1` executed: toolchain installed, 25 tests passing,
       100% coverage of covered modules, `npm run build` passing.
 - [x] 2026-11-30 `P1.4` executed: surface-specific resource factories, `signedUrl` helper and
-      17 new tests; all 42 tests pass, `npm run build` passes. Reviewer found a dead
-      `/reports/export` method (binary CSV/XLSX was parsed as JSON); fixed with `responseType: 'blob'`
-      and a regression test.
+      17 new tests; reviewer found a dead `/reports/export` method (binary CSV/XLSX was parsed as
+      JSON); fixed with `responseType: 'blob'` and a regression test.
+- [x] 2026-11-30 Phase 2 executed: token auth, 401 clearing, login/signup views, persistence removal
+      and i18n; phase-end review fixes applied (dead plan selector removed, single sign-out toast,
+      full-message `@` check, guard/redirect/SignupView tests, storage-safe token writes); 61 tests
+      passing and `npm run build` passing.
 - [x] Architecture decision 2026-11-29: **live-only** (no demo mode). Seed data stays only as a
       migration scaffold until parity (`P5.3`). `AGENTS.md` and `docs/SPEC.md` were rewritten to the
       API-only target with explicit temporary-migration notes; the unused `apiMode`/`isLive` exports
@@ -388,7 +399,7 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
 | --- | --- | --- | --- |
 | 0 — Groundwork | `P0.1`, `P0.2`, `P0.3` done | 2026-11-29 | Synced four specs from `http://zoniq.test`; re-synced after F-36 (`473cd7b`) so staff has 74 paths incl. `/dashboard/summary`. Dashboard decision: use the dedicated endpoint (no client-side aggregation). |
 | 1 — API client | All tasks done | 2026-11-30 | Toolchain, `src/api/{client,errors,index,token,signedUrl}.js`, `resources/*`, en/bn errors and 42 tests. Every resource verb+path is checked against the pinned specs; report exports return raw bytes. `npm run build` passes. Phase 1 commits `64afb71` onward. |
-| 2 — Auth & mode switch | Not started | — | |
+| 2 — Auth & mode switch | Done | 2026-11-30 | Real login/register/logout with bearer tokens, 401 clearing, App.vue redirect, persistence removed. Review fixes: plan selector removed (no pinned plan field), stale demo copy replaced, single toast on sign-out, guard/redirect/SignupView tests, raw-@ check over all messages, storage-safe token writes. 61 tests pass; `npm run build` passes. |
 | 3 — Store API-backed | Not started | — | Largest phase; no demo branches. |
 | 4 — API-only modules | Not started | — | After core parity. |
 | 5 — Hardening + `P5.3` demo removal | Not started | — | Includes conventions rewrite in `AGENTS.md` / `SPEC.md`. |

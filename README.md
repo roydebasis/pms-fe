@@ -115,16 +115,16 @@ The Pinia store derives joined views (for example `unitsDetailed`, `leasesDetail
 
 **Target:** localStorage holds only the per-surface token (`zoniq-token-staff` / `-renter` / `-platform`), `zoniq-theme` and `zoniq-locale`. Domain data lives in Pinia memory from the API.
 
-**During migration:** the temporary `zoniq-ui-state-v1` watcher still persists the whole `$state`, and demo data can be restored from **Settings → Reset demo data**. Both are removed in `P5.3`.
+**During migration:** demo seed data still powers the gated views and can be restored from **Settings → Reset demo data**. The `$state` persistence watcher was removed in Phase 2; the remaining demo scaffold is removed in `P5.3`.
 
 ## Landing page & demo sign-in
 
-The app opens on a public landing page with navigation, a partner/client logo wall, customer testimonials, a contact form, and **Free tier / Pro / Max** pricing, plus sign-in/sign-up links. Visiting any dashboard route while signed out redirects to `/login`; submitting either form with non-empty fields signs you in locally and opens `/dashboard`. The contact form is a local demo: submitting valid fields clears the form and shows a confirmation toast, with no data sent anywhere.
+The app opens on a public landing page with navigation, capability chips, a contact form and **Free tier / Pro / Max** pricing, plus sign-in/sign-up links. Visiting any dashboard route while signed out redirects to `/login`; the sign-in and sign-up forms call `POST /auth/login` and `POST /auth/register` and open `/dashboard` on success. The contact form is a local demo: submitting valid fields clears the form and shows a confirmation toast, with no data sent anywhere.
 
 - Public routes: `/landing`, `/login`, `/signup` (rendered without the admin shell)
 - App routes: `/dashboard` and the existing pages, all gated by `src/composables/useAuth.js`
-- Auth state is currently a temporary `zoniq-auth` flag; it becomes a real staff token via `POST /auth/login` during Phase 2 and the flag is removed in `P5.3`
-- Plan CTAs link to `/signup?plan=free|pro|max`, and the signup page preselects that plan
+- Auth uses a real staff bearer token from `POST /auth/login` (or `/auth/register`); the temporary `zoniq-auth` flag is cleared on session changes and removed in `P5.3`
+- Pricing CTAs link to `/signup`; the pinned registration endpoint has no plan field, so no plan is preselected
 
 ## Styling with Tailwind
 

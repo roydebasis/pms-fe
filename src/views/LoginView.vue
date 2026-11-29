@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from 'lucide-vue-next'
 import { login } from '@/composables/useAuth'
+import { ApiError } from '@/api/errors'
 import { notify } from '@/composables/useUi'
 import { SUPPORTED_LOCALES, setLocale } from '@/i18n'
 
@@ -24,8 +25,8 @@ const router = useRouter()
 
 const email = ref('')
 const password = ref('')
-const remember = ref(false)
 const showPassword = ref(false)
+const submitting = ref(false)
 
 const otherLocale = computed(
   () => SUPPORTED_LOCALES.find((item) => item.code !== locale.value) || SUPPORTED_LOCALES[0],
@@ -35,14 +36,22 @@ function toggleLocale() {
   setLocale(otherLocale.value.code)
 }
 
-function submit() {
+async function submit() {
+  if (submitting.value) return
   if (!email.value.trim() || !password.value.trim()) {
     notify(t('auth.login.required'), 'error')
     return
   }
-  login()
-  notify(t('auth.login.success'))
-  router.push({ name: 'dashboard' })
+  submitting.value = true
+  try {
+    await login({ email: email.value.trim(), password: password.value })
+    notify(t('auth.login.success'))
+    await router.push({ name: 'dashboard' })
+  } catch (error) {
+    notify(t(error instanceof ApiError ? error.i18nKey : 'errors.SERVER_ERROR'), 'error')
+  } finally {
+    submitting.value = false
+  }
 }
 </script>
 
@@ -137,13 +146,9 @@ function submit() {
                 </div>
               </div>
 
-              <label class="checkbox-label">
-                <input v-model="remember" type="checkbox" />
-                {{ t('auth.login.remember') }}
-              </label>
-
-              <button class="btn btn-primary submit-btn" type="submit">
-                {{ t('auth.login.submit') }} <ArrowRight :size="16" />
+              <button class="btn btn-primary submit-btn" type="submit" :disabled="submitting">
+                {{ t(submitting ? 'auth.login.submitting' : 'auth.login.submit') }}
+                <ArrowRight v-if="!submitting" :size="16" />
               </button>
             </form>
 
@@ -152,11 +157,6 @@ function submit() {
               <RouterLink :to="{ name: 'signup' }" class="link">{{ t('auth.login.signUp') }}</RouterLink>
             </p>
 
-            <div class="demo-box">
-              <span class="demo-box-title"><Sparkles :size="13" /> {{ t('auth.login.demoTitle') }}</span>
-              <code class="demo-creds">{{ t('auth.login.demoEmail') }} / {{ t('auth.login.demoPassword') }}</code>
-              <p>{{ t('auth.login.demoHint') }}</p>
-            </div>
           </section>
         </div>
       </main>
@@ -420,20 +420,6 @@ function submit() {
   background: var(--surface-3);
   color: var(--text);
 }
-.checkbox-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-muted);
-  font-size: 12.5px;
-  cursor: pointer;
-}
-.checkbox-label input {
-  width: 15px;
-  height: 15px;
-  margin: 0;
-  accent-color: var(--primary);
-}
 .submit-btn {
   width: 100%;
   height: 42px;
@@ -451,36 +437,6 @@ function submit() {
 .auth-switch .link {
   margin-left: 4px;
 }
-.demo-box {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin-top: 22px;
-  padding: 14px 16px;
-  border: 1px dashed var(--border-strong);
-  border-radius: 10px;
-  background: var(--surface-2);
-}
-.demo-box-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--text-subtle);
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-.demo-creds {
-  color: var(--text);
-  font-size: 12.5px;
-  font-weight: 600;
-}
-.demo-box p {
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
 @media (max-width: 900px) {
   .auth-layout {
     grid-template-columns: 1fr;

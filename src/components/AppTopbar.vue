@@ -143,11 +143,15 @@ function changeLocale(code) {
   closeMenus()
 }
 
-function signOut() {
-  logout()
+async function signOut() {
   closeMenus()
-  router.push({ name: 'login' })
-  notify(t('auth.signedOut'), 'info')
+  try {
+    await logout()
+    notify(t('auth.signedOut'), 'info')
+  } catch {
+    notify(t('errors.SERVER_ERROR'), 'error')
+  }
+  await router.push({ name: 'login' })
 }
 </script>
 

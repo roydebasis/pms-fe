@@ -36,7 +36,8 @@ const mobileOpen = ref(false)
 const activeSection = ref('')
 const year = new Date().getFullYear()
 
-const signupTo = (plan) => ({ name: 'signup', query: { plan } })
+// The pinned registration endpoint has no plan field; pricing CTAs lead to signup only.
+const signupTo = () => ({ name: 'signup' })
 
 const partners = computed(() => [
   { name: 'Northwind Realty', icon: Building2, tone: 'primary' },

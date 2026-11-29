@@ -1,6 +1,6 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
   ArrowLeft,
@@ -16,28 +16,23 @@ import {
   Sparkles,
   User,
 } from 'lucide-vue-next'
-import { login } from '@/composables/useAuth'
+import { register } from '@/composables/useAuth'
+import { ApiError } from '@/api/errors'
 import { notify } from '@/composables/useUi'
 import { SUPPORTED_LOCALES, setLocale } from '@/i18n'
 
 const { t, locale } = useI18n()
-const route = useRoute()
 const router = useRouter()
 
 const name = ref('')
+const organization = ref('')
 const email = ref('')
+const billingEmail = ref('')
+const phone = ref('')
 const password = ref('')
+const passwordConfirmation = ref('')
 const showPassword = ref(false)
-
-const planOptions = [
-  { id: 'free', nameKey: 'auth.signup.planFree', noteKey: 'auth.signup.planFreeNote' },
-  { id: 'pro', nameKey: 'auth.signup.planPro', noteKey: 'auth.signup.planProNote' },
-  { id: 'max', nameKey: 'auth.signup.planMax', noteKey: 'auth.signup.planMaxNote' },
-]
-const validPlans = planOptions.map((option) => option.id)
-const normalizePlan = (value) => (validPlans.includes(value) ? value : 'free')
-const plan = ref(normalizePlan(route.query.plan))
-watch(() => route.query.plan, (value) => { plan.value = normalizePlan(value) })
+const submitting = ref(false)
 
 const otherLocale = computed(
   () => SUPPORTED_LOCALES.find((item) => item.code !== locale.value) || SUPPORTED_LOCALES[0],
@@ -47,14 +42,35 @@ function toggleLocale() {
   setLocale(otherLocale.value.code)
 }
 
-function submit() {
-  if (!name.value.trim() || !email.value.trim() || !password.value.trim()) {
+async function submit() {
+  if (submitting.value) return
+  const required = [name, organization, email, billingEmail, phone, password, passwordConfirmation]
+  if (required.some((field) => !String(field.value).trim())) {
     notify(t('auth.signup.required'), 'error')
     return
   }
-  login()
-  notify(t('auth.signup.success'))
-  router.push({ name: 'dashboard' })
+  if (password.value !== passwordConfirmation.value) {
+    notify(t('errors.VALIDATION_ERROR'), 'error')
+    return
+  }
+  submitting.value = true
+  try {
+    await register({
+      owner_name: name.value.trim(),
+      organization_name: organization.value.trim(),
+      email: email.value.trim(),
+      billing_email: billingEmail.value.trim(),
+      phone: Number(phone.value),
+      password: password.value,
+      password_confirmation: passwordConfirmation.value,
+    })
+    notify(t('auth.signup.success'))
+    await router.push({ name: 'dashboard' })
+  } catch (error) {
+    notify(t(error instanceof ApiError ? error.i18nKey : 'errors.SERVER_ERROR'), 'error')
+  } finally {
+    submitting.value = false
+  }
 }
 </script>
 
@@ -127,6 +143,21 @@ function submit() {
               </div>
 
               <div class="field">
+                <label class="field-label" for="signup-organization">{{ t('auth.signup.organizationLabel') }}</label>
+                <div class="input-icon">
+                  <Building2 :size="16" />
+                  <input
+                    id="signup-organization"
+                    v-model="organization"
+                    class="input"
+                    type="text"
+                    autocomplete="organization"
+                    :placeholder="t('auth.signup.organizationPlaceholder')"
+                  />
+                </div>
+              </div>
+
+              <div class="field">
                 <label class="field-label" for="signup-email">{{ t('auth.signup.emailLabel') }}</label>
                 <div class="input-icon">
                   <Mail :size="16" />
@@ -137,6 +168,35 @@ function submit() {
                     type="email"
                     autocomplete="email"
                     :placeholder="t('auth.signup.emailPlaceholder')"
+                  />
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="signup-billing-email">{{ t('auth.signup.billingEmailLabel') }}</label>
+                <div class="input-icon">
+                  <Mail :size="16" />
+                  <input
+                    id="signup-billing-email"
+                    v-model="billingEmail"
+                    class="input"
+                    type="email"
+                    autocomplete="email"
+                    :placeholder="t('auth.signup.emailPlaceholder')"
+                  />
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="signup-phone">{{ t('auth.signup.phoneLabel') }}</label>
+                <div class="input-icon">
+                  <input
+                    id="signup-phone"
+                    v-model="phone"
+                    class="input"
+                    type="tel"
+                    autocomplete="tel"
+                    :placeholder="t('auth.signup.phonePlaceholder')"
                   />
                 </div>
               </div>
@@ -165,27 +225,23 @@ function submit() {
               </div>
 
               <div class="field">
-                <span class="field-label">{{ t('auth.signup.planLabel') }}</span>
-                <div class="plan-row" role="group" :aria-label="t('auth.signup.planLabel')">
-                  <button
-                    v-for="option in planOptions"
-                    :key="option.id"
-                    class="plan-chip"
-                    :class="{ selected: plan === option.id }"
-                    type="button"
-                    :aria-pressed="plan === option.id"
-                    @click="plan = option.id"
-                  >
-                    <span class="plan-chip-name">{{ t(option.nameKey) }}</span>
-                    <span class="plan-chip-note">{{ t(option.noteKey) }}</span>
-                  </button>
+                <label class="field-label" for="signup-password-confirmation">{{ t('auth.signup.passwordConfirmationLabel') }}</label>
+                <div class="input-icon">
+                  <Lock :size="16" />
+                  <input
+                    id="signup-password-confirmation"
+                    v-model="passwordConfirmation"
+                    class="input"
+                    type="password"
+                    autocomplete="new-password"
+                    :placeholder="t('auth.signup.passwordConfirmationPlaceholder')"
+                  />
                 </div>
-                <p class="plan-desc">{{ t(`auth.signup.planDesc.${plan}`) }}</p>
-                <p class="field-hint">{{ t('auth.signup.planHint') }}</p>
               </div>
 
-              <button class="btn btn-primary submit-btn" type="submit">
-                {{ t('auth.signup.submit') }} <ArrowRight :size="16" />
+              <button class="btn btn-primary submit-btn" type="submit" :disabled="submitting">
+                {{ t(submitting ? 'auth.signup.submitting' : 'auth.signup.submit') }}
+                <ArrowRight v-if="!submitting" :size="16" />
               </button>
             </form>
 
@@ -194,10 +250,6 @@ function submit() {
               <RouterLink :to="{ name: 'login' }" class="link">{{ t('auth.signup.signIn') }}</RouterLink>
             </p>
 
-            <div class="demo-note">
-              <Sparkles :size="14" />
-              <span>{{ t('auth.signup.demoNote') }}</span>
-            </div>
           </section>
         </div>
       </main>
@@ -462,52 +514,6 @@ function submit() {
   color: var(--text);
 }
 
-.plan-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.plan-chip {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  padding: 10px 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  background: var(--surface);
-  text-align: left;
-  transition: background 0.16s, border-color 0.16s;
-}
-.plan-chip:hover {
-  background: var(--surface-3);
-}
-.plan-chip.selected {
-  border-color: var(--primary);
-  background: var(--primary-soft);
-}
-.plan-chip-name {
-  font-size: 13px;
-  font-weight: 650;
-  color: var(--text);
-}
-.plan-chip.selected .plan-chip-name {
-  color: var(--primary-text);
-}
-.plan-chip-note {
-  color: var(--text-subtle);
-  font-size: 10.5px;
-  line-height: 1.3;
-}
-.plan-desc {
-  margin-top: 8px;
-  color: var(--text-muted);
-  font-size: 12px;
-}
-.field-hint {
-  color: var(--text-subtle);
-  font-size: 11.5px;
-}
 .submit-btn {
   width: 100%;
   height: 42px;
@@ -525,25 +531,6 @@ function submit() {
 .auth-switch .link {
   margin-left: 4px;
 }
-.demo-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  margin-top: 20px;
-  padding: 12px 14px;
-  border: 1px dashed var(--border-strong);
-  border-radius: 10px;
-  background: var(--surface-2);
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 1.5;
-}
-.demo-note svg {
-  flex: none;
-  margin-top: 1px;
-  color: var(--primary-text);
-}
-
 @media (max-width: 900px) {
   .auth-layout {
     grid-template-columns: 1fr;

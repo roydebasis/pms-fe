@@ -4,7 +4,7 @@ import {
   createRenterResources,
   createStaffResources,
 } from './resources'
-import { getToken } from './token'
+import { getToken, handleUnauthenticated } from './token'
 
 // Live-only: every surface client reads the runtime base URL directly.
 const baseUrl = String(import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')
@@ -14,6 +14,7 @@ function clientFor(surface, suffix = '') {
     baseUrl: `${baseUrl}${suffix}`,
     surface,
     token: () => getToken(surface),
+    onUnauthenticated: handleUnauthenticated,
   })
 }
 

@@ -4,7 +4,7 @@
 
 Zoniq UI is a single-page property-management admin UI backed by the `pms-be` API — **live-only is the target architecture**. Pinia is the runtime state container; its actions call a single API client and API DTOs are authoritative.
 
-**Migration state:** `src/data/seed.js`, the demo auth flag and the localStorage domain-state watcher remain temporarily until live API parity is reached. They must not be extended. Their removal is task `P5.3` in `docs/LIVE_API_IMPLEMENTATION_PLAN.md`; after that, localStorage holds only token, theme and locale.
+**Migration state:** `src/data/seed.js`, `loadState()` / `resetDemoData()` and the `zoniq-auth` flag remain temporarily until live API parity is reached; they must not be extended. The domain-state persistence watcher and the auth/login demo UI were removed in Phase 2. Final removal is task `P5.3` in `docs/LIVE_API_IMPLEMENTATION_PLAN.md`.
 
 Out of scope: implementing backend endpoints, calling webhook routes from the UI, or fetching OpenAPI specs at runtime. Contracts are pinned in `docs/api/openapi/` and refreshed with `npm run api:sync`; see `docs/API_INTEGRATION.md`.
 
@@ -21,7 +21,7 @@ localStorage (target): token / zoniq-theme / zoniq-locale — no domain data
 
 - `src/api/` — one HTTP client per surface (`client.js`, `errors.js`, `token.js`, `index.js`), plus `resources/*.js` built only from pinned paths.
 - `src/stores/app.js` — one store (`app`). State holds API DTOs plus `activeOrganizationId`. Getters join entities and scope results to the active organization; actions call the API client and are the only mutation path.
-- `src/App.vue` — shell, toast stack, theme application. The temporary `$state` persistence watcher is removed in `P5.3`.
+- `src/App.vue` — shell, toast stack, theme application, and redirect on session loss. No domain-state persistence.
 - `src/router/index.js` — public routes (`/landing`, `/login`, `/signup`, marked `meta.public`) plus 12 gated app routes under `/dashboard` and beyond. App routes have `titleKey`, `subtitleKey`, `groupKey` metadata resolving through `route.*` / `nav.*` keys in `shell.js`. A `beforeEach` guard redirects signed-out users to `/login` and signed-in users away from the auth pages.
 - `src/data/navigation.js` — sidebar groups and icons; must stay in sync with the router.
 - `src/styles/main.css` — design tokens (light + `html[data-mode="dark"]`) and shared primitives.
@@ -73,7 +73,7 @@ Relationships are expressed with the ERD foreign keys and resolved in getters (`
 - No domain data in localStorage; all entities come from the API and are held in Pinia memory.
 - Auth is derived from a valid token and enforced by the router guard via `src/composables/useAuth.js`.
 
-**Temporary migration keys (removed in `P5.3`):** `zoniq-ui-state-v1` (entire `$state`) and `zoniq-auth` (demo boolean). `loadState()` and `resetDemoData()` exist only to keep the demo scaffold running until parity; do not extend them.
+**Temporary migration keys (removed in `P5.3`):** `zoniq-auth` (demo boolean, cleared on session changes) and any legacy `zoniq-ui-state-v1` payload left in a browser. `loadState()` and `resetDemoData()` exist only to keep the demo scaffold running until parity; do not extend them. The app no longer writes `zoniq-ui-state-v1`.
 
 ### Mutation actions
 

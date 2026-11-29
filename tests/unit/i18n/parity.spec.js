@@ -25,8 +25,11 @@ describe('locale parity', () => {
 
   it('does not leave raw @ messages that break the vue-i18n compiler', () => {
     for (const messages of [en, bn]) {
-      for (const value of Object.values(messages.errors)) {
-        expect(value).not.toMatch(/@(?!\{)/)
+      for (const key of flatten(messages)) {
+        const value = key.split('.').reduce((node, part) => node?.[part], messages)
+        if (typeof value === 'string') {
+          expect(value.replace(/\{'@'\}/g, ''), key).not.toContain('@')
+        }
       }
     }
   })

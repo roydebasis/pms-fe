@@ -1,31 +1,28 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { CheckCircle2, AlertTriangle, Info } from 'lucide-vue-next'
 import AppSidebar from '@/components/AppSidebar.vue'
 import AppTopbar from '@/components/AppTopbar.vue'
-import { useAppStore } from '@/stores/app'
+import { isAuthenticated, isLoggingOut } from '@/composables/useAuth'
 import { i18n } from '@/i18n'
-import { applyTheme, toastStack } from '@/composables/useUi'
+import { applyTheme, notify, toastStack } from '@/composables/useUi'
 
-const store = useAppStore()
 const route = useRoute()
+const router = useRouter()
 const { t: translate } = useI18n()
 const isPublicPage = computed(() => route.meta.public === true)
 const mobileOpen = ref(false)
 
-watch(
-  () => store.$state,
-  (state) => {
-    try {
-      localStorage.setItem('zoniq-ui-state-v1', JSON.stringify(state))
-    } catch (err) {
-      console.warn('Could not save Zoniq state:', err)
-    }
-  },
-  { deep: true },
-)
+// A 401 from any API client clears the session; leave gated pages immediately.
+// No domain data is persisted — only token/theme/locale live in localStorage.
+watch(isAuthenticated, (authenticated) => {
+  if (!authenticated && !isLoggingOut.value && !isPublicPage.value) {
+    notify(translate('errors.UNAUTHENTICATED'), 'error')
+    router.push({ name: 'login' })
+  }
+})
 
 watch(
   () => i18n.global.locale.value,
