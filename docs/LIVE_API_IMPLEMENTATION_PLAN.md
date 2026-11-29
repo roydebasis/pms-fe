@@ -1,7 +1,8 @@
 # Live API implementation plan — Zoniq UI
 
-**Status:** plan only · **Created:** 2026-11-28 · **Owner:** frontend
-**Target:** implement the API-backed (`live`) mode in `zoniq-ui` against the pinned **v1** contracts.
+**Status:** active — Phase 1 in progress (`P1.0` committed as `64afb71`) · **Created:** 2026-11-28 · **Owner:** frontend
+**Target:** make `zoniq-ui` a **live-only** app backed by the pinned **v1** contracts. There is no
+permanent demo mode; seed data is a temporary migration scaffold removed in `P5.3`.
 **Source of truth:** `docs/api/openapi/*.json`, `docs/api/_conventions.md`, `docs/API_INTEGRATION.md`.
 Backend feature plans already exist in the sibling repo at `zoniq/docs/features/F-*.md`; this document
 covers the UI work and lists the backend prerequisites it depends on.
@@ -10,11 +11,12 @@ covers the UI work and lists the backend prerequisites it depends on.
 
 ## 0. Current state (analysis)
 
-### Frontend — fully self-contained demo
+### Frontend — demo scaffold today, live-only target
 - `src/stores/app.js`: 18 state keys (17 ERD arrays + `activeOrganizationId`), 28 getters, 16 actions.
   **All actions are synchronous local mutations**; no `fetch`, no async, no DTO mapping.
-- `src/api/` **does not exist** (`docs/SPEC.md` marks it *planned*). No `import.meta.env` reads anywhere
-  in `src/`; `VITE_API_BASE_URL` is only referenced in docs and `.env.example`.
+- `src/api/` now exists (added in `P1.0`): `client.js`, `errors.js`, `token.js`, `index.js` with
+  tests. Resource modules are still pending. `index.js` reads `VITE_API_BASE_URL` via
+  `import.meta.env`; views do not yet use it.
 - `src/composables/useAuth.js`: auth is a **boolean** in `localStorage['zoniq-auth']`; no token, no
   `POST /auth/login`. Router guard (`src/router/index.js`) only checks that boolean.
 - `src/App.vue`: deep `$state` watcher persists the **entire** Pinia state to
@@ -56,7 +58,9 @@ Progress is tracked with the checkboxes below; update this file as work lands.
 ### Phase 0 — Contract & config groundwork
 - [ ] Re-run `npm run api:sync` against a reachable backend (current pins are from `f6dec10`, backend
       has since moved to `1b0b66c`) and commit refreshed `docs/api/openapi/*.json` + `CONTRACT.md`.
-- [ ] Add missing variables to `.env.example`: `VITE_API_MODE=demo`, `OPENAPI_WEBHOOKS_URL` (optional).
+- [ ] Add `OPENAPI_WEBHOOKS_URL` (optional) to `.env.example`. **Do not add `VITE_API_MODE`** — the
+      target is live-only; the current `apiMode`/`isLive` exports in `src/api/index.js` are temporary
+      migration helpers, already removed (unused).
 - [ ] Resolve the discrepancy table above with the backend owner; re-sync again if specs change.
 - [ ] Decide the staff-dashboard approach (client-side aggregation vs new backend endpoint).
 - [ ] Confirm backend CORS allows the UI origin (`FRONTEND_URL`) before live E2E testing.
@@ -70,8 +74,8 @@ Progress is tracked with the checkboxes below; update this file as work lands.
   - JSON only, `AbortSignal.timeout`, small retry only for idempotent GETs (optional).
 - [x] `src/api/errors.js` — maps `error_code` to i18n keys (`UNAUTHENTICATED`, `VALIDATION_ERROR`,
       `NOT_FOUND`, `PLAN_EXPIRED`, `TOO_MANY_REQUESTS`, `INVALID_CREDENTIALS`, …). No message-text matching.
-- [x] `src/api/index.js` — exports `apiMode` (`import.meta.env.VITE_API_MODE ?? 'demo'`),
-      `isLive`, and preconfigured `staffApi` / `renterApi` / `platformApi` from `VITE_API_BASE_URL`.
+- [x] `src/api/index.js` — preconfigured `staffApi` / `renterApi` / `platformApi` from
+      `VITE_API_BASE_URL`; no mode switch (live-only).
 - [x] `src/api/token.js` — separate storage keys per surface (`zoniq-token-staff`, etc.); token
       never written into the `$state` persistence payload.
 - [ ] `src/api/resources/*.js` — one module per resource group built **only** from pinned paths:
@@ -82,35 +86,34 @@ Progress is tracked with the checkboxes below; update this file as work lands.
       coverage of the covered modules; see `docs/TESTING.md`).
 
 ### Phase 2 — Auth & mode switch
-- [ ] `src/composables/useApiMode.js` — reactive mode flag; `demo` is the default so existing setups
-      keep working.
-- [ ] `useAuth.js` — in live mode: `login()` calls `POST /auth/login`, stores the returned token,
-      derives `isAuthenticated` from token presence; `logout()` calls `POST /auth/logout` then clears
-      all surface tokens. Demo mode keeps the current boolean behavior.
+- [ ] `useAuth.js` — replace the demo boolean with real token auth: `login()` calls
+      `POST /auth/login`, stores the staff token, derives `isAuthenticated` from token presence;
+      `logout()` calls `POST /auth/logout` then clears all surface tokens. The temporary demo flag is
+      removed in `P5.3`; do not add a mode composable.
 - [ ] Router guard — check the real auth state; on `UNAUTHENTICATED` clear tokens and redirect to
       `/login`. Public pages unchanged.
-- [ ] `LoginView.vue` — live submit uses the API client; field/global errors rendered from
-      `error_code` i18n keys; demo credentials box shown only in demo mode.
-- [ ] `App.vue` watcher — persist `$state` **only in demo mode**; in live mode store no domain data in
-      localStorage (theme/locale/token live in their own keys).
+- [ ] `LoginView.vue` — submit uses the API client; field/global errors rendered from `error_code`
+      i18n keys; the temporary demo credentials box is hidden with the scaffold in `P5.3`.
+- [ ] `App.vue` watcher — remove domain-state persistence; localStorage keeps only token, theme and
+      locale. (The watcher still exists temporarily until `P5.3`; do not extend it.)
 - [ ] Add all new auth/error strings to **both** `src/i18n/locales/en/` and `bn/`; keep `@` escaped
       (e.g. `{'@'}`).
 
-### Phase 3 — Store dual-mode actions & read pipeline
-- [ ] `src/stores/mappers.js` — normalize API DTOs into the existing store shape so the 15 views keep
-      working: notably `lease_renters` → legacy `lease_tenants`, money strings → numbers only at the
-      formatting boundary, list payloads → arrays + `meta`/`links`.
+### Phase 3 — Store API-backed actions & read pipeline
+- [ ] `src/stores/mappers.js` — normalize API DTOs into the store shape so the 15 views keep working:
+      notably `lease_renters` → legacy `lease_tenants` (removed with the scaffold in `P5.3`), money
+      strings → numbers only at the formatting boundary, list payloads → arrays + `meta`/`links`.
 - [ ] Add per-resource state: `loading`, `error`, `meta`, `links` (do not change existing array keys).
 - [ ] Add `load*` actions (page 1 + pagination metadata) for: dashboard inputs, properties, units,
       leases, tenants, rent charges, payments, proposals, maintenance, users, roles, expenses,
-      reports, audit events, notifications, payment methods. Views call them from `onMounted` **only
-      in live mode**; demo mode remains instant seed data.
-- [ ] Replace hardcoded `dashboardStats` values: demo keeps illustrative values; live aggregates from
-      the API (dedicated endpoint if added, otherwise list/report endpoints). `activityFeed` maps from
-      real payments / maintenance / audit events.
+      reports, audit events, notifications, payment methods. Views call them from `onMounted`.
+- [ ] Replace hardcoded `dashboardStats` values with API aggregates (dedicated endpoint if added,
+      otherwise list/report endpoints). `activityFeed` maps from real payments / maintenance / audit
+      events.
 - [ ] Make money formatting currency-aware: extend `src/utils/format.js` to accept a currency code
       from the active organization (default `BDT`), without changing raw API values.
-- [ ] Convert all 16 actions to async dual-mode actions (endpoint parameter names are exactly as pinned):
+- [ ] Convert all 16 actions to async API-backed actions (endpoint parameter names are exactly as pinned;
+      demo branches are not added):
 
 | Store action | Live endpoint (v1) | Notes |
 | --- | --- | --- |
@@ -160,6 +163,11 @@ updates + shared components/tokens + light/dark/narrow verification.
       (routes/controllers/requests/resources/docs); keep `App\Actions\*` and `App\Modules\*` shared
       unless business rules change, in which case add a version-specific implementation behind the
       existing contract rather than duplicating logic.
+- [ ] `P5.3` — **remove demo scaffolding after parity:** delete `src/data/seed.js`, `loadState()` /
+      `resetDemoData()`, the `$state` persistence watcher in `App.vue` and the `zoniq-auth` flag; drop
+      demo-only UI (credentials box, Reset demo data); remove the `lease_tenants` compatibility
+      mapping if views no longer need it; verify `AGENTS.md` / `docs/SPEC.md` final API-only wording;
+      verify `npm run test` and `npm run build`.
 
 ---
 
@@ -183,7 +191,8 @@ updates + shared components/tokens + light/dark/narrow verification.
 
 ## 3. Testing strategy
 
-Full guide: [`TESTING.md`](TESTING.md). Chosen toolchain (approval required — §5, question 4):
+Full guide: [`TESTING.md`](TESTING.md). Toolchain approved 2026-11-29 and installed in `P1.0`
+(§5, question 4 resolved):
 
 | Layer | Tool |
 | --- | --- |
@@ -195,8 +204,8 @@ Full guide: [`TESTING.md`](TESTING.md). Chosen toolchain (approval required — 
 - [x] `P1.0` — toolchain approved and installed; `test`, `test:watch`, `test:coverage` scripts added.
       `test:e2e` is deferred until Playwright work starts.
 - [x] Tests shipped with the first slice: client envelope/errors/token isolation and en/bn i18n
-      parity (25 tests). Remaining: DTO mappers, both demo/live branches of every store action, and
-      one interaction test per changed view.
+      parity (25 tests). Remaining: DTO mappers, one test per API-backed store action (no demo branch),
+      and one interaction test per changed view.
 - [x] Coverage so far: 100% statements/branches/functions/lines for the covered `src/api/*` modules.
       Store ≥80% and per-view tests are still pending; record results here as they land.
 - [x] Verification ladder documented and used for `P1.0`/`P1.1`: `npm run test`,
@@ -227,14 +236,15 @@ storage keys that the pinned contract and this plan do not cover.
 | ID | Scope | Exit verification |
 | --- | --- | --- |
 | `P0.1` | Re-sync pinned contracts; update hashes in `CONTRACT.md` | `npm run api:sync`, hashes match, build |
-| `P0.2` | Add `VITE_API_MODE` / `OPENAPI_WEBHOOKS_URL` to `.env.example` | build |
+| `P0.2` | Add `OPENAPI_WEBHOOKS_URL` to `.env.example` (no `VITE_API_MODE`) | build |
 | `P0.3` | **HUMAN DECISION** — resolve §5 gates, record answers in §8 | sign-off recorded |
 | `P1.0` | Approve/install test toolchain, add scripts | `npm run test`, build |
 | `P1.1`–`P1.4` | API client, error mapping, token storage, resource modules | client tests, build |
-| `P2.1`–`P2.4` | Mode composable, real auth, guard/login view, watcher, i18n | auth + component tests, build |
-| `P3.1`–`P3.6` | Mappers, list state, `load*` actions, dashboard, currency, mutations, UI states | store/component tests, coverage, build |
+| `P2.1`–`P2.3` | Real token auth, guard/login view, remove persistence, i18n | auth + component tests, build |
+| `P3.1`–`P3.6` | Mappers, list state, `load*` actions, dashboard, currency, API-backed mutations, UI states | store/component tests, coverage, build |
 | `P4.1`–`P4.7` | One API-only module per task (route + nav + view + i18n + docs) | module tests, `/review`, build |
 | `P5.1`–`P5.2` | Hardening, v2 readiness notes | full test suite, E2E, build |
+| `P5.3` | Remove demo scaffold (seed, persistence, auth flag, mode exports) and finalize conventions | full suite + build, `/review` |
 
 ### Ambiguity rule
 If the pinned contract does not describe what a task needs, stop and ask — do not guess. Mark the
@@ -242,7 +252,7 @@ question in §5 and keep the affected checkbox open.
 
 ## 5. Open questions (blocking decisions)
 1. Staff dashboard: client-side aggregation or a new backend endpoint?
-2. Should live mode hide workspace creation and token management, or should the backend gain those endpoints?
+2. ~~Workspace creation / token management~~ **Resolved 2026-11-29 (live-only):** no pinned staff endpoint, so hide those controls; do not invent endpoints.
 3. Which API base should staging/production use — single `VITE_API_BASE_URL` or per-surface variables?
 4. ~~Do we add a test runner for the API client?~~ **Resolved 2026-11-29:** approved — Vitest 5 +
    @vue/test-utils 2 + happy-dom 21 + MSW 3 + coverage-v8 5; Playwright deferred. Installed in `P1.0`.
@@ -251,16 +261,15 @@ question in §5 and keep the affected checkbox open.
 ---
 
 ## 6. Definition of done
-- `VITE_API_MODE=demo` behaves exactly as today; `VITE_API_MODE=live` runs entirely from the API.
-- No domain data persisted to localStorage in live mode; no token logged or leaked into URLs.
+- The app runs entirely from the API; **no demo mode remains** and `src/data/seed.js` is deleted (`P5.3`).
+- No domain data persisted to localStorage; no token logged or leaked into URLs.
 - All user-facing strings translated in `en` and `bn`; no dead buttons (unsupported live actions hidden).
 - `npm run build` passes; both themes and a narrow viewport verified; no console errors.
 - This file updated with completion dates and any deviations from the plan.
 
 ## 7. Verification record (2026-11-28, rechecked 2026-11-29)
-Checked before implementation. No source code was changed — only documentation: this plan plus
-pointers added to `README.md`, `docs/SPEC.md`, `docs/API_INTEGRATION.md` and the new `docs/TESTING.md`.
-AI-workflow readiness rechecked on 2026-11-29.
+Contract/source facts below were checked on 2026-11-28 before implementation and rechecked on
+2026-11-29, when the `P1.0` source changes (API client, i18n errors, tests, CI) were also verified.
 - [x] Every existing file referenced by the plan exists.
 - [x] Pinned spec hashes and path counts match `docs/api/CONTRACT.md` exactly:
       staff `64 / 40481D6E611F6778`, renter `30 / C4C821E217B14429`,
@@ -274,7 +283,8 @@ AI-workflow readiness rechecked on 2026-11-29.
 - [x] Discrepancies confirmed: `POST /renter-invitations{,/{id}/resend,/{id}/cancel}` exist in
       `zoniq/routes/v1/api_v1.php` but not in `staff.json`; `renter.json` contains anomalous
       `/-invitations` paths; no staff `/dashboard`; no PAT or workspace-creation endpoint.
-- [x] `.env.example` confirmed missing `VITE_API_MODE` and `OPENAPI_WEBHOOKS_URL`.
+- [x] `.env.example` confirmed missing `OPENAPI_WEBHOOKS_URL`; `VITE_API_MODE` deliberately not added
+      (live-only decision, 2026-11-29).
 - [x] Pins are from backend `f6dec10`; backend HEAD is `1b0b66c` — Phase 0 re-sync is required.
 - [x] AI workflow: task IDs, per-task protocol, decision gates, ambiguity rule and progress-log
       protocol are explicit (§4); reviewer agent and `/review` command are wired in the repo.
@@ -283,13 +293,17 @@ AI-workflow readiness rechecked on 2026-11-29.
 - [x] `npm run build` passes after documentation changes.
 - [x] After approval on 2026-11-29, `P1.0`/`P1.1` executed: toolchain installed, 25 tests passing,
       100% coverage of covered modules, `npm run build` passing.
+- [x] Architecture decision 2026-11-29: **live-only** (no demo mode). Seed data stays only as a
+      migration scaffold until parity (`P5.3`). `AGENTS.md` and `docs/SPEC.md` were rewritten to the
+      API-only target with explicit temporary-migration notes; the unused `apiMode`/`isLive` exports
+      were removed from `src/api/index.js`.
 
 ## 8. Progress log
 | Phase | Status | Date | Notes |
 | --- | --- | --- | --- |
-| 0 — Groundwork | Not started | — | Re-sync pins first. |
-| 1 — API client | `P1.0`, `P1.1`–`P1.3` done; `P1.4` pending | 2026-11-29 | Toolchain installed; `src/api/{client,errors,index,token}.js`, en/bn error messages and 25 tests added. 100% coverage of covered modules; `npm run build` passes. Uncommitted. |
+| 0 — Groundwork | Not started | — | Re-sync pins first. Live-only decision recorded 2026-11-29 (no `VITE_API_MODE`). |
+| 1 — API client | `P1.0`, `P1.1`–`P1.3` done; `P1.4` pending | 2026-11-29 | Toolchain installed; `src/api/{client,errors,index,token}.js`, en/bn error messages and 25 tests added. 100% coverage of covered modules; `npm run build` passes. Committed as `64afb71`; CI/Node-pin follow-ups in `f24a2a8` and `95f3540`. |
 | 2 — Auth & mode switch | Not started | — | |
-| 3 — Store dual-mode | Not started | — | Largest phase. |
+| 3 — Store API-backed | Not started | — | Largest phase; no demo branches. |
 | 4 — API-only modules | Not started | — | After core parity. |
-| 5 — Hardening | Not started | — | |
+| 5 — Hardening + `P5.3` demo removal | Not started | — | Includes conventions rewrite in `AGENTS.md` / `SPEC.md`. |

@@ -66,8 +66,8 @@ tests/
    `zoniq-ui-state-v1`.
 4. **Reset global state** in `beforeEach`: `localStorage.clear()`, fresh Pinia, i18n locale back to
    `en`, toast stack emptied, MSW handlers reset. Use `afterAll` to stop the MSW server.
-5. **Demo and live are both tested.** Every dual-mode action needs a test for each mode; demo must
-   still mutate seed state, live must call the pinned endpoint and refresh state.
+5. **Test the live path only.** Every store action must be tested against its pinned endpoint and
+   state refresh. The temporary demo scaffold is not extended with new tests; it is removed in `P5.3`.
 6. **Pagination and error paths:** cover `meta`/`links`, `?page=`, 401 clearing tokens, 404 on
    foreign ids, 422 field errors, 429 and `PLAN_EXPIRED`.
 7. **i18n parity test:** fail if any key used by the app is missing from either `en` or `bn`, and

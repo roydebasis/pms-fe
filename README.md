@@ -1,6 +1,6 @@
 # Zoniq — Property Management UI
 
-A modern, responsive single-page application for property management, built with **Vue 3** and modelled directly after the Zoniq entity-relationship diagram. It currently runs as a self-contained front-end demo: all data is seeded locally and mutations are persisted in the browser, so no backend is required. The repository also carries the configuration, pinned API contracts and docs for a future API-backed (live) mode — see [Backend API](#backend-api-live-mode--preparation-only).
+A modern, responsive single-page application for property management, built with **Vue 3**. The target is a **live-only** app backed by the `pms-be` API; the bundled demo seed data is a temporary migration scaffold that is removed once API parity is reached. See [Backend API](#backend-api-live-mode--implementation-in-progress) and the [implementation plan](docs/LIVE_API_IMPLEMENTATION_PLAN.md).
 
 ## Features
 
@@ -16,11 +16,11 @@ A modern, responsive single-page application for property management, built with
 - **Maintenance** — kanban board and list views, status transitions, comments and a new-request form.
 - **Users** — team members and residents with invite, suspend and activate actions.
 - **Roles & permissions** — role cards with a live permission matrix and membership lists.
-- **Settings** — workspace details, light/dark appearance, API token management and demo-data reset.
+- **Settings** - workspace details and light/dark appearance (API token management and demo-data reset are demo-only and hidden in the live build).
 
 Shared UI touches: collapsible mobile sidebar, global search with `/` keyboard shortcut, notification feed, organization switcher (including **Create workspace**), toasts, detail drawers and modals. A new workspace starts on a Starter trial with cloned system roles and you as its Admin.
 
-The topbar language menu switches between **English** (default) and **বাংলা (Bangla)**. The choice is stored in `localStorage` under `zoniq-locale` and applied to `<html lang>`. UI strings live in `src/i18n/locales/{en,bn}/`; seeded data values (names, addresses, emails) are deliberately left untranslated.
+The topbar language menu switches between **English** (default) and **বাংলা (Bangla)**. The choice is stored in `localStorage` under `zoniq-locale` and applied to `<html lang>`. UI strings live in `src/i18n/locales/{en,bn}/`; API data values (names, addresses, emails) are deliberately left untranslated.
 
 ## Tech stack
 
@@ -33,7 +33,7 @@ The topbar language menu switches between **English** (default) and **বাং�
 | Internationalization | Vue I18n 11 (English default, Bengali) |
 | Icons | `lucide-vue-next` |
 | Styling | Hand-written CSS design system + Tailwind CSS v4 utilities (shared tokens, no preflight) |
-| Persistence | `localStorage` (demo mode); API DTOs planned for live mode |
+| Persistence | Target: token/theme/locale only in `localStorage`; domain data lives in Pinia from API DTOs |
 
 ## Quick start
 
@@ -58,11 +58,11 @@ npm run test      # Vitest unit/component tests (MSW-mocked, no live backend)
 npm run test:coverage  # V8 coverage report in coverage/
 ```
 
-## Backend API (live mode — preparation only)
+## Backend API (live mode — implementation in progress)
 
-Live mode is **not implemented yet**. The app currently always runs in demo
-mode: there is no HTTP client, no `VITE_API_MODE` switch and no backend-backed
-token/org handling. What is in place is the contract workflow:
+The target is a **live-only** app. The API client foundation (`src/api/`) and its
+tests are in place; auth, store actions and views are being migrated from the
+temporary demo scaffold. There is no permanent `VITE_API_MODE` switch.
 
 - `.env.example` defines `VITE_API_BASE_URL` and the `OPENAPI_*` sync URLs.
   Copy it to `.env` and point it at a shared backend (for example an ngrok host).
@@ -72,12 +72,13 @@ token/org handling. What is in place is the contract workflow:
 - `npm run api:sync` refreshes those files from the live URLs after a backend
   release — commit the result.
 - `docs/API_INTEGRATION.md` and `docs/api/_conventions.md` describe envelopes,
-  pagination, auth and the module→surface map for when the client is built.
-- `docs/LIVE_API_IMPLEMENTATION_PLAN.md` is the tracked, phased plan for building
-  live mode (client, auth, dual-mode store actions, API-only modules, hardening).
+  pagination, auth and the module→surface map.
+- `docs/LIVE_API_IMPLEMENTATION_PLAN.md` is the tracked task-by-task plan (API
+  client, token auth, API-backed store actions, API-only modules, hardening and
+  final demo removal in `P5.3`).
 
-The app never fetches specs at runtime, so `npm run dev` and `npm run build`
-work without the backend running.
+The app never fetches specs at runtime, so `npm run build` works without the
+backend. Until `P5.3`, the demo scaffold still powers the gated views.
 
 ## Project structure
 
@@ -104,7 +105,7 @@ zoniq-ui/
 
 ## Data model
 
-The demo dataset in `src/data/seed.js` contains every entity from the ERD, using the same foreign keys (the live API differs in places, e.g. `lease_renters` replaces `LEASE_TENANT`):
+The temporary demo dataset in `src/data/seed.js` mirrors the ERD (the API differs in places, e.g. `lease_renters` replaces `LEASE_TENANT`). It is removed in `P5.3`; API DTOs are authoritative:
 
 `ORGANIZATION`, `USER`, `PROPERTY`, `UNIT`, `LEASE`, `LEASE_TENANT`, `LEASE_RENT_REVISION`, `RENT_INCREMENT_PROPOSAL`, `RENT_CHARGE`, `PAYMENT`, `MAINTENANCE_REQUEST`, `MAINTENANCE_REQUEST_COMMENT`, `ROLE`, `PERMISSION`, `MODEL_HAS_ROLE`, `ROLE_HAS_PERMISSION`, `PERSONAL_ACCESS_TOKEN`.
 
@@ -112,7 +113,9 @@ The Pinia store derives joined views (for example `unitsDetailed`, `leasesDetail
 
 ### Persistence
 
-Every state change is saved under the `zoniq-ui-state-v1` localStorage key. Theme preference is stored separately under `zoniq-theme`. To restore the original sample data, use **Settings → Reset demo data** or the **Reset demo data** button at the bottom of the sidebar.
+**Target:** localStorage holds only the per-surface token (`zoniq-token-staff` / `-renter` / `-platform`), `zoniq-theme` and `zoniq-locale`. Domain data lives in Pinia memory from the API.
+
+**During migration:** the temporary `zoniq-ui-state-v1` watcher still persists the whole `$state`, and demo data can be restored from **Settings → Reset demo data**. Both are removed in `P5.3`.
 
 ## Landing page & demo sign-in
 
@@ -120,7 +123,7 @@ The app opens on a public landing page with navigation, a partner/client logo wa
 
 - Public routes: `/landing`, `/login`, `/signup` (rendered without the admin shell)
 - App routes: `/dashboard` and the existing pages, all gated by `src/composables/useAuth.js`
-- Auth state is stored in `localStorage` under `zoniq-auth`; no real authentication is performed
+- Auth state is currently a temporary `zoniq-auth` flag; it becomes a real staff token via `POST /auth/login` during Phase 2 and the flag is removed in `P5.3`
 - Plan CTAs link to `/signup?plan=free|pro|max`, and the signup page preselects that plan
 
 ## Styling with Tailwind
@@ -157,7 +160,7 @@ Three agents are available; use one at a time and follow the per-task protocol i
 
 ## Notes and limitations
 
-- In demo mode there is no API, authentication or real authorization layer; role permissions are demonstration data. Live mode is prepared (config, pinned contracts and docs) but not implemented.
+- Until `P5.3`, the demo scaffold still powers the gated views and role permissions are display data. The target is live-only: all data and mutations come from the pinned v1 API, and the backend enforces permissions.
 - Monetary amounts and dates are sample values; the current billing period is November 2026.
 - Tables with many columns scroll horizontally on narrow screens; the layout is responsive from mobile upward.
 - The source ERD lives at `D:\Projects\HERD\zoniq\zoniq_erd.html`.

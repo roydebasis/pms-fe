@@ -36,20 +36,16 @@ backend). Bearer tokens are used, so cross-origin cookies are not required.
   by posting the matching `method` (`card` → Stripe, `sslcommerz`/`bkash`/
   `nagad`/`bank_transfer` → SSLCommerz).
 
-## State strategy (planned — not implemented)
+## State strategy (live-only target)
 
-The app currently runs only in demo mode (`seed.js` + `localStorage`). There is
-no `src/api/` client and no `VITE_API_MODE` switch yet (the variable is listed
-in the plan but is not in `.env.example` or read by the app). The planned
-migration keeps the existing Pinia store shape and introduces a single
-`src/api/` client:
+The target is a live-only app: store actions call the `src/api/` client and
+replace store state with API DTOs. There is **no** `VITE_API_MODE` switch.
+localStorage keeps only the per-surface token, theme and locale.
 
-- `demo` mode (`VITE_API_MODE=demo`, planned): current seeded/local behavior.
-- `live` mode (`VITE_API_MODE=live`, planned): store actions call the API client
-  and replace local state with API DTOs; localStorage keeps only token/theme/locale.
-
-Views should keep calling store actions, so the migration is incremental. See
-[`LIVE_API_IMPLEMENTATION_PLAN.md`](LIVE_API_IMPLEMENTATION_PLAN.md) for phases.
+The bundled `seed.js` / `$state` persistence / `zoniq-auth` flag are temporary
+migration scaffolding, not a supported mode. They are removed in `P5.3` of
+[`LIVE_API_IMPLEMENTATION_PLAN.md`](LIVE_API_IMPLEMENTATION_PLAN.md), which also
+describes the phases. Views keep calling store actions throughout.
 
 ## Module → surface map
 

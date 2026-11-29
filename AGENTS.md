@@ -4,7 +4,9 @@ Applies to all work in `D:\Projects\HERD\zoniq-ui`. Read `README.md`, `docs/SPEC
 
 ## Scope
 
-This is a Vue 3 SPA with two modes: `demo` (seeded local data, as before) and `live` (backed by the `pms-be` API). API contracts are pinned in `docs/api/openapi/` and refreshed with `npm run api:sync`. Do not invent endpoints, fields or enum values; if the pinned contract does not cover what is needed, stop and ask.
+This is a Vue 3 SPA backed by the `pms-be` API — **live-only is the target architecture**. API contracts are pinned in `docs/api/openapi/` and refreshed with `npm run api:sync`. Do not invent endpoints, fields or enum values; if the pinned contract does not cover what is needed, stop and ask.
+
+**Migration state:** `src/data/seed.js`, the demo auth flag and the localStorage domain-state watcher are temporary scaffolds kept only until live API parity is reached. They must not be extended with new entities or features. Their removal and the final convention updates are tracked as task `P5.3` in `docs/LIVE_API_IMPLEMENTATION_PLAN.md`. Do not add demo-only code while implementing live features.
 
 ## API-backed conventions
 
@@ -19,10 +21,10 @@ This is a Vue 3 SPA with two modes: `demo` (seeded local data, as before) and `l
 
 ## Non-negotiable conventions
 
-1. **Data is canonical in `src/data/seed.js`.** Entities mirror the ERD and use the same foreign keys. Add fields/entities there, never in view-local fixtures.
+1. **API DTOs are canonical.** Data comes from the pinned v1 endpoints through `src/api/`; never add entities or view-local fixtures. `src/data/seed.js` is a temporary migration scaffold only — see the migration note in Scope.
 2. **State changes belong in the Pinia store** (`src/stores/app.js`). Views call store actions; they never mutate store arrays/objects directly. Add a getter for every derived/joined view.
 3. **All views are query-scoped to `activeOrganizationId`.** Use the existing `org*` getters when adding data to a page.
-4. **Persistence is handled centrally** by the `$state` watcher in `src/App.vue` (`zoniq-ui-state-v1`). Do not add per-view storage logic.
+4. **No domain data is persisted.** The target state keeps only token, theme (`zoniq-theme`) and locale (`zoniq-locale`) in localStorage. Do not add per-view storage logic; the temporary `zoniq-ui-state-v1` watcher is removed in `P5.3`.
 5. **One SFC per route** in `src/views/`, registered in `src/router/index.js` with `titleKey`, `subtitleKey` and `groupKey` metadata resolving to `route.*` / `nav.*` keys in `shell.js`. Add matching `labelKey` entries to `src/data/navigation.js` and update `docs/SPEC.md`.
 6. **Reuse shared components**: `BaseModal`, `DetailDrawer`, `StatCard`, `StatusBadge`. Do not rebuild modals, drawers, badges or KPI cards inline — use `<StatCard compact>` for tight KPI strips.
 7. **Use the design tokens in both styling systems.** Hand-written CSS uses `var(--...)` from `src/styles/main.css`; Tailwind v4 utilities use the bridged tokens from `src/styles/tailwind.css` (`bg-primary`, `text-muted`, `border-border`, `dark:text-ink`, etc.). Never hardcode colors or use arbitrary hex values. Prefer the existing shared classes (`card`, `btn`, `badge`, `table`, `toolbar`, `progress`, `field`) and shared components for consistent screens; reach for Tailwind utilities for layout/spacing and new code, with page-specific CSS in a scoped `<style>` block. Tailwind preflight is disabled — do not enable it, since it would reset the existing UI.
@@ -30,32 +32,34 @@ This is a Vue 3 SPA with two modes: `demo` (seeded local data, as before) and `l
 9. **Use `src/utils/format.js`** for currency, dates, initials and title case. Do not duplicate Intl formatting.
 10. **Give feedback with `notify()`** from `src/composables/useUi.js` after user actions.
 11. **Search state comes from `route.query.q`** so global search can deep-link into a page. Keep that contract when adding tables.
-12. **No placeholder or dead controls.** Every visible button should perform a real local action or navigate somewhere meaningful.
-13. **All UI text is translated.** Use `t('key')` from `vue-i18n` for every user-facing string and add the matching key to **both** `src/i18n/locales/en/` and `src/i18n/locales/bn/` fragments. Reuse the shared `nav.*`, `status.*`, `common.*`, `topbar.*` and `route.*` keys in `shell.js`. Never translate seeded data values (names, addresses, emails, IDs). Escape vue-i18n special characters in messages — for example write `@` as `{'@'}`; a raw `@` is parsed as a linked message and throws "Invalid linked format", which breaks the whole component.
+12. **No placeholder or dead controls.** Every visible button should perform a real API-backed action or navigate somewhere meaningful. If the pinned contract has no endpoint for an action, hide the control rather than simulating it.
+13. **All UI text is translated.** Use `t('key')` from `vue-i18n` for every user-facing string and add the matching key to **both** `src/i18n/locales/en/` and `src/i18n/locales/bn/` fragments. Reuse the shared `nav.*`, `status.*`, `common.*`, `topbar.*` and `route.*` keys in `shell.js`. Never translate API data values (names, addresses, emails, IDs). Escape vue-i18n special characters in messages — for example write `@` as `{'@'}`; a raw `@` is parsed as a linked message and throws "Invalid linked format", which breaks the whole component.
 14. **Advanced filters use the shared pattern.** Toolbar **Filters** button + active-count badge + **Clear**, with `.filter-panel` / `.filter-grid` / `.preset-row` / `.filter-count` from `main.css`. When counting active filters, never call `.trim()` on numeric refs — compare against `''` / `null` / `undefined` instead.
-15. **Public pages vs app pages.** `/landing`, `/login` and `/signup` are `meta.public` and render without the admin shell; everything else requires the demo auth flag from `useAuth.js` and goes through the router guard. New app routes point to `/dashboard`-based paths, and their nav entries must use the same path.
+15. **Public pages vs app pages.** `/landing`, `/login` and `/signup` are `meta.public` and render without the admin shell; everything else requires a valid staff token from `useAuth.js` and goes through the router guard. New app routes point to `/dashboard`-based paths, and their nav entries must use the same path.
 
 ## Adding a new module (checklist)
 
 - [ ] Pinned API contract checked (`docs/api/openapi/*`) or `npm run api:sync` run after a backend release
-- [ ] Entity + sample rows in `src/data/seed.js` and `createSeedState()`
-- [ ] Getters/actions in `src/stores/app.js`, scoped to the active organization
+- [ ] Resource module in `src/api/resources/` built only from pinned paths + MSW tests
+- [ ] Getters/actions in `src/stores/app.js`, scoped to the active organization, calling the API client
 - [ ] Route in `src/router/index.js` + nav item in `src/data/navigation.js`
 - [ ] View in `src/views/` using shared components and existing CSS primitives
 - [ ] Formatting helpers in `src/utils/format.js` if needed
 - [ ] Update `docs/SPEC.md` (module table + ERD mapping) and `README.md` feature list
-- [ ] Verify light **and** dark themes, a narrow viewport, and `npm run build`
+- [ ] Verify light **and** dark themes, a narrow viewport, `npm run test` and `npm run build`
 
 ## Verification
 
 Always finish with:
 
 ```powershell
+npm run test
 npm run build
 ```
 
-Then check the running app in the browser for console errors and exercise any new interaction. Demo data can be restored from Settings → Reset demo data.
+Then check the running app in the browser (light + dark, narrow viewport) for console errors and
+exercise any new interaction against the API. Do not rely on demo reset; live data comes from the backend.
 
 ## Review expectations
 
-A review should reject changes that: bypass store actions, hardcode colors, break dark mode, add unused dependencies, leave dead buttons, desync router/navigation, or change the localStorage contract without updating `docs/SPEC.md`.
+A review should reject changes that: bypass store actions or the API client, add demo-only fixtures, hardcode colors, break dark mode, add unused dependencies, leave dead/simulated buttons, desync router/navigation, persist domain data to localStorage, fetch a contract from a live URL, or branch on error messages instead of `error_code`.
