@@ -1,7 +1,7 @@
 # Live API implementation plan — Zoniq UI
 
 **Status:** active — Phase 1 in progress (`P1.0` committed as `64afb71`) · **Created:** 2026-11-28 · **Owner:** frontend
-**Updated:** 2026-11-29 against backend `bdbe50a` (F-00…F-35 released).
+**Updated:** 2026-11-29 against backend `473cd7b` (F-00…F-36 released; F-36 is the staff dashboard summary).
 **Target:** make `zoniq-ui` a **live-only** app backed by the pinned **v1** contracts. There is no
 permanent demo mode; seed data is a temporary migration scaffold removed in `P5.3`.
 **Source of truth:** `docs/api/openapi/*.json`, `docs/api/_conventions.md`, `docs/API_INTEGRATION.md`.
@@ -9,9 +9,9 @@ Backend feature plans already exist in the sibling repo at `zoniq/docs/features/
 covers the UI work and lists the backend prerequisites it depends on.
 
 > **Backend moved.** Since this plan was first written the backend advanced from `1b0b66c` to
-> `bdbe50a`: F-32 occupant identity documents, F-33 typed lease documents/checklist, F-34 avatars &
-> logos, and F-35 an internal upload helper were released. The pinned frontend specs are stale and
-> must be re-synced in `P0.1` before any endpoint work — see the contract table below.
+> `473cd7b`: F-32 occupant identity documents, F-33 typed lease documents/checklist, F-34 avatars &
+> logos, F-35 an internal upload helper, and **F-36 staff dashboard summary** were released. The
+> frontend specs were re-synced in `P0.1`; see the contract table below.
 
 ---
 
@@ -35,21 +35,27 @@ covers the UI work and lists the backend prerequisites it depends on.
   store getters. No renter, platform, expenses, reports or audit UI.
 - i18n: 16 locale fragments per language under `src/i18n/locales/{en,bn}/`, currently in sync.
 
-### Backend — documented and versioned (released `bdbe50a`, F-00…F-35)
+### Backend — documented and versioned (released `473cd7b`, F-00…F-36)
 - Four Scramble surfaces: staff `/api/v1`, renter `/api/v1/renter`, platform `/api/v1/platform`,
   webhooks `/api/v1/webhooks`. Backend now exports with a **pinned `scramble.server_base_url`**
   (`http://localhost:8000`) so a developer's local `APP_URL` never leaks into contracts; the SPA still
   uses `VITE_API_BASE_URL` at runtime.
 - Current backend specs (target hashes for `P0.1`):
 
-| Spec | Paths (old → new) | Ops (old → new) | SHA-256 prefix |
-| --- | --- | --- | --- |
-| `staff.json` | 64 → **73** | 102 → **114** | `4bfcc3ee8d7039bb` |
-| `renter.json` | 30 → **32** | 32 → **35** | `f94e28c5055648f4` |
-| `platform.json` | 8 → **10** | 13 → **16** | `d2b07a7edff173c9` |
-| `webhooks.json` | 5 → 5 | 5 → 5 | `b0830c9d949de891` |
+| Spec | Paths (old → new) | Ops (old → new) | Backend file hash | **Pinned (synced) hash** |
+| --- | --- | --- | --- | --- |
+| `staff.json` | 64 → **74** | 102 → **115** | `8e2343cccae6c3bb` | `2662a6b444d4dbb3` |
+| `renter.json` | 30 → **32** | 32 → **35** | `f94e28c5055648f4` | `465a52858b07f67a` |
+| `platform.json` | 8 → **10** | 13 → **16** | `d2b07a7edff173c9` | `3044dea84f67897e` |
+| `webhooks.json` | 5 → 5 | 5 → 5 | `b0830c9d949de891` | `ec15f0ef4d8067b3` |
 
-  No paths were removed; +13 paths / +18 operations overall.
+  No paths were removed; +14 paths / +19 operations overall (the extra path is F-36
+  `GET /dashboard/summary`). Hashes differ from the backend's
+  committed files because `api:sync` rewrites JSON with 2-space indentation (backend uses 4 spaces);
+  `renter`/`platform`/`webhooks` are otherwise semantically identical. `staff.json` additionally
+  differs in two fields: the live API serves `PaymentResource.paid_by_user_id` and
+  `paid_by_tenant_id` as `["integer","null"]` instead of the committed `integer`/`string`. The pinned
+  synced document is authoritative for the frontend.
 - Route files live in `zoniq/routes/v1/` (three modified, none added); v2 block in
   `zoniq/bootstrap/app.php` is intentionally commented out. **No v2 contract exists** — plan targets v1.
 - Auth: staff `auth:sanctum`, renter `auth:tenant`, platform `auth:platform`; tokens must never mix.
@@ -67,15 +73,16 @@ covers the UI work and lists the backend prerequisites it depends on.
 | Invitation routes missing from staff spec | `POST /renter-invitations`, `/resend`, `/cancel` exist in `routes/v1/api_v1.php` but not in `staff.json`; renter spec has anomalous `/-invitations` paths. | Verify with `php artisan route:list`, then re-sync specs. Do not code from the anomalous paths. |
 | Webhook methods | Spec shows `GET` only for SSLCommerz redirects; routes accept `GET\|POST`. | UI never calls webhooks — informational only. |
 | `PUT` vs `PATCH` | Spec shows only `PUT` for several `apiResource` updates; routes accept both. | Use `PUT` from the UI to stay within the pinned contract. |
-| No staff dashboard endpoint | Staff spec has no `/dashboard`; renter spec does. | Decide: assemble staff KPIs client-side from list/report endpoints, or add a backend endpoint (backend change). |
+| ~~No staff dashboard endpoint~~ | **Resolved 2026-11-29:** F-36 added `GET /api/v1/dashboard/summary` to the staff spec. Backend doc 20 explicitly says "never aggregate paginated lists in the client". | Use the dedicated endpoint; see the decision in §5. |
 | No staff API for workspace creation / PATs | `createWorkspace`, `createToken`, `revokeToken` have no staff endpoint. | Hide or disable those controls in live mode; do not invent endpoints. |
-| Stale pinned specs | Frontend specs are still `f6dec10`; backend is `bdbe50a` with +13 paths. | `P0.1` re-sync must land before any new endpoint work. |
+| ~~Stale pinned specs~~ | **Resolved:** re-synced from `http://zoniq.test` (`473cd7b`) with 74 staff paths. | `P0.1` complete. |
 | Signed URL errors | Tampered signature → `403`; revoked/foreign → `404`. | UI must offer "request fresh link" instead of treating `404` as a missing entity. |
 
-### New backend endpoints since `f6dec10` (F-32…F-34)
+### New backend endpoints since `f6dec10` (F-32…F-36)
 
 | Surface | New paths | Frontend use |
 | --- | --- | --- |
+| staff | `GET /dashboard/summary` | Dashboard KPIs + permission-gated sections (F-36) |
 | staff | `POST\|GET /leases/{lease}/occupants/{occupant}/identity-document`, `GET /occupant-identity-documents/{occupant}/serve` | Occupant identity document upload/download (F-32) |
 | staff | `GET /leases/{lease}/document-checklist`, `GET /leases/{lease}/documents/{document}/download`, `GET /lease-documents/{document}/serve` | Typed lease documents + checklist (F-33) |
 | staff | `POST\|GET /users/{targetUser}/avatar`, `POST\|GET /organizations/{organization}/logo`, `GET /user-avatars/{user}/serve`, `GET /organization-logos/{organization}/serve` | Avatars & logos (F-34) |
@@ -93,13 +100,13 @@ header** (signature + actor id in query string) and expire in **10 minutes**. Re
 Progress is tracked with the checkboxes below; update this file as work lands.
 
 ### Phase 0 — Contract & config groundwork
-- [ ] `P0.1` — re-run `npm run api:sync` against backend `bdbe50a` (current pins are `f6dec10`) and
-      commit refreshed `docs/api/openapi/*.json` + `CONTRACT.md`. **Verify the new hashes** in the
-      table above; do not hand-edit spec files. Note the backend exports a pinned localhost server URL
-      deliberately — runtime base still comes from `VITE_API_BASE_URL`.
-- [ ] Add `OPENAPI_WEBHOOKS_URL` (optional) to `.env.example`. **Do not add `VITE_API_MODE`** — the
-      target is live-only; the current `apiMode`/`isLive` exports in `src/api/index.js` are temporary
-      migration helpers, already removed (unused).
+- [x] `P0.1` — re-ran `npm run api:sync` against `http://zoniq.test` on 2026-11-29, twice: first at
+      backend `bdbe50a`, then again after F-36 landed at `473cd7b` so `GET /dashboard/summary` is
+      pinned. `CONTRACT.md` records the final hashes (74 staff paths). Backend exports a pinned
+      localhost server URL deliberately — runtime base still comes from `VITE_API_BASE_URL`.
+- [x] `P0.2` — `.env.example` now includes all four `OPENAPI_*` URLs (including
+      `OPENAPI_WEBHOOKS_URL`) and `BACKEND_COMMIT=bdbe50a`, pointed at `http://zoniq.test`. No
+      `VITE_API_MODE` — the target is live-only.
 - [ ] Resolve the discrepancy table above with the backend owner; re-sync again if specs change.
 - [ ] Decide the staff-dashboard approach (client-side aggregation vs new backend endpoint).
 - [ ] Confirm backend CORS allows the exact SPA origin (`FRONTEND_URL`, scheme/host/port, no path).
@@ -155,9 +162,10 @@ Progress is tracked with the checkboxes below; update this file as work lands.
 - [ ] Add `load*` actions (page 1 + pagination metadata) for: dashboard inputs, properties, units,
       leases, tenants, rent charges, payments, proposals, maintenance, users, roles, expenses,
       reports, audit events, notifications, payment methods. Views call them from `onMounted`.
-- [ ] Replace hardcoded `dashboardStats` values with API aggregates (dedicated endpoint if added,
-      otherwise list/report endpoints). `activityFeed` maps from real payments / maintenance / audit
-      events.
+- [ ] Replace hardcoded `dashboardStats` values with `GET /dashboard/summary` (F-36) — **no client-side
+      aggregation of paginated lists**. Map `kpis` (decimal strings + `currency`), and treat `null`
+      sections as "not permitted" (hide them) versus `[]` as "permitted but empty". `period` is the
+      server's current month; revenue history can still use `/reports/monthly-income` for the chart.
 - [ ] Make money formatting currency-aware: extend `src/utils/format.js` to accept a currency code
       from the active organization (default `BDT`), without changing raw API values.
 - [ ] Convert all 16 actions to async API-backed actions (endpoint parameter names are exactly as pinned;
@@ -315,7 +323,9 @@ If the pinned contract does not describe what a task needs, stop and ask — do 
 question in §5 and keep the affected checkbox open.
 
 ## 5. Open questions (blocking decisions)
-1. Staff dashboard: client-side aggregation or a new backend endpoint?
+1. ~~Staff dashboard: client-side aggregation or a new backend endpoint?~~ **Resolved 2026-11-29:**
+   backend F-36 added `GET /dashboard/summary` with org-scoped KPIs and permission-gated sections;
+   backend doc 20 forbids client-side aggregation of paginated lists. Use the endpoint.
 2. ~~Workspace creation / token management~~ **Resolved 2026-11-29 (live-only):** no pinned staff endpoint, so hide those controls; do not invent endpoints.
 3. Which API base should staging/production use — single `VITE_API_BASE_URL` or per-surface variables?
 4. ~~Do we add a test runner for the API client?~~ **Resolved 2026-11-29:** approved — Vitest 5 +
@@ -337,9 +347,10 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
 - [x] Every existing file referenced by the plan exists.
 - [x] (2026-11-28) Old frontend pins matched `docs/api/CONTRACT.md`: staff `64 / 40481D6E611F6778`,
       renter `30 / C4C821E217B14429`, platform `8 / 199B6AE6FEEB60F3`, webhooks `5 / D8EB68CBB462BC10`.
-- [x] (2026-11-29) Backend re-audited at `bdbe50a`: new target hashes are staff `73 / 4bfcc3ee8d7039bb`,
-      renter `32 / f94e28c5055648f4`, platform `10 / d2b07a7edff173c9`, webhooks `5 / b0830c9d949de891`.
-      The frontend pins are stale; `P0.1` is now a blocker for new endpoint work.
+- [x] (2026-11-29) Backend re-audited at `473cd7b`; `P0.1` re-synced all four specs from
+      `http://zoniq.test`. Final counts: 74/32/10/5 paths and 115/35/16/5 operations. Pinned hashes
+      are in `docs/api/CONTRACT.md`; the two `PaymentResource` nullable-type deltas vs the backend's
+      committed file are documented in §0. F-36 `GET /dashboard/summary` is present in the pin.
 - [x] Every concrete endpoint path and method in the mapping tables exists in the pinned specs; parameter names
       were corrected to the pinned names (`{proposal}`, `{paymentSession}`, `{maintenanceRequest}`,
       `{targetUser}`, `{role}`, `{expense}`).
@@ -351,7 +362,7 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
       `/-invitations` paths; no staff `/dashboard`; no PAT or workspace-creation endpoint.
 - [x] `.env.example` confirmed missing `OPENAPI_WEBHOOKS_URL`; `VITE_API_MODE` deliberately not added
       (live-only decision, 2026-11-29).
-- [x] Pins are from backend `f6dec10`; backend HEAD is `bdbe50a` — Phase 0 `P0.1` re-sync is a blocker.
+- [x] Pins were from backend `f6dec10`; `P0.1` re-synced them from `bdbe50a` via `http://zoniq.test`.
 - [x] AI workflow: task IDs, per-task protocol, decision gates, ambiguity rule and progress-log
       protocol are explicit (§4); reviewer agent and `/review` command are wired in the repo.
 - [x] Testing: toolchain chosen, versions checked against npm on 2026-11-29, install/scripts/layout/
@@ -367,7 +378,7 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
 ## 8. Progress log
 | Phase | Status | Date | Notes |
 | --- | --- | --- | --- |
-| 0 — Groundwork | Not started | — | `P0.1` re-sync to backend `bdbe50a` is the first blocker (new hashes in §0). Live-only decision recorded 2026-11-29. |
+| 0 — Groundwork | `P0.1`, `P0.2`, `P0.3` done | 2026-11-29 | Synced four specs from `http://zoniq.test`; re-synced after F-36 (`473cd7b`) so staff has 74 paths incl. `/dashboard/summary`. Dashboard decision: use the dedicated endpoint (no client-side aggregation). |
 | 1 — API client | `P1.0`, `P1.1`–`P1.3` done; `P1.4` pending | 2026-11-29 | Toolchain installed; `src/api/{client,errors,index,token}.js`, en/bn error messages and 25 tests added. 100% coverage of covered modules; `npm run build` passes. Committed as `64afb71`; CI/Node-pin follow-ups in `f24a2a8` and `95f3540`. |
 | 2 — Auth & mode switch | Not started | — | |
 | 3 — Store API-backed | Not started | — | Largest phase; no demo branches. |

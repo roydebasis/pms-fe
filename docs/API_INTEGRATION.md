@@ -35,6 +35,9 @@ backend). Bearer tokens are used, so cross-origin cookies are not required.
 - Payment method catalogue includes `gateway`; the frontend picks the gateway
   by posting the matching `method` (`card` → Stripe, `sslcommerz`/`bkash`/
   `nagad`/`bank_transfer` → SSLCommerz).
+- Dashboard: `GET /dashboard/summary` is the only supported way to build the staff
+  dashboard — never aggregate paginated lists in the client. `null` sections mean
+  not permitted; `[]` means permitted but empty.
 - File uploads are multipart with field `file` (no manual `Content-Type`); metadata
   endpoints return a 10-minute signed URL, never a storage path. Signed serve routes
   take no bearer header: `403` means a bad signature, `404` means revoked/foreign —

@@ -1,28 +1,17 @@
 # Frontend API contract
 
-Pinned OpenAPI documents used by this UI. The initial snapshot was copied from
-`pms-be@f6dec10`; `npm run api:sync` refreshes them from the live URLs in
-`.env` and rewrites this file.
+Synced from the live backend by `npm run api:sync`. AI assistants should read
+these local files plus `docs/api/_conventions.md`, not a network URL.
 
-AI assistants should read these local files plus [`_conventions.md`](_conventions.md)
-and [`../API_INTEGRATION.md`](../API_INTEGRATION.md) — never a network URL.
-
-- Backend commit: `f6dec10`
-- Initial snapshot date: 2026-11-28
+- Backend commit: `473cd7b`
+- Synced at: 2026-11-29T17:09:39.556Z
 
 | File | Paths | SHA-256 (first 16) | Source |
 |------|-------|--------------------|--------|
-| `staff.json` | 64 | `40481D6E611F6778` | `OPENAPI_STAFF_URL` |
-| `renter.json` | 30 | `C4C821E217B14429` | `OPENAPI_RENTER_URL` |
-| `platform.json` | 8 | `199B6AE6FEEB60F3` | `OPENAPI_PLATFORM_URL` |
-| `webhooks.json` | 5 | `D8EB68CBB462BC10` | pinned snapshot; `OPENAPI_WEBHOOKS_URL` (optional) |
+| staff.json | 74 | `2662a6b444d4dbb3` | http://zoniq.test/docs/api.json |
+| renter.json | 32 | `465a52858b07f67a` | http://zoniq.test/docs/renter.json |
+| platform.json | 10 | `3044dea84f67897e` | http://zoniq.test/docs/platform.json |
+| webhooks.json | 5 | `ec15f0ef4d8067b3` | http://zoniq.test/docs/webhooks.json |
 
-## Refresh procedure
-
-1. Point `.env` at the shared backend (ngrok or staging host).
-2. Run `npm run api:sync`.
-3. Commit `docs/api/openapi/*.json` and this file.
-4. Update the backend commit recorded above.
-
-The app itself only needs `VITE_API_BASE_URL`; it never reads these specs at
-runtime, so developers can build and run the UI without the backend running.
+Re-run `npm run api:sync` after a backend contract release, then commit the
+updated files.
