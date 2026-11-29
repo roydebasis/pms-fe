@@ -32,7 +32,7 @@ localStorage (target): token / zoniq-theme / zoniq-locale — no domain data
 
 ### API-backed additions
 
-- `docs/api/openapi/*.json` — pinned OpenAPI documents for staff, renter, platform and webhooks, refreshed from live URLs by `npm run api:sync` (see `docs/api/CONTRACT.md`).
+- `docs/api/openapi/*.json` — pinned OpenAPI documents for staff, renter, platform and webhooks, refreshed from live URLs by `npm run api:sync` (see `docs/api/CONTRACT.md`). Current pins are from `pms-be@f6dec10`; backend `bdbe50a` added F-32…F-35 (+13 paths) and requires a re-sync (`P0.1`).
 - `docs/API_INTEGRATION.md` — environment variables, auth, envelope, pagination, module→surface map and contract workflow.
 - `src/api/` (in progress) — single HTTP client used by store actions; views continue to call store actions. `client.js`, `errors.js`, `token.js` and `index.js` landed in `P1.0`–`P1.3`; resource modules are pending.
 - `docs/LIVE_API_IMPLEMENTATION_PLAN.md` — tracked, phased implementation plan for live mode, with task IDs, AI execution protocol and decision gates.
@@ -112,3 +112,5 @@ Approving a proposal additionally appends a `LEASE_RENT_REVISION`, updates the l
 - Workspace creation and personal access tokens have no pinned staff endpoint, so those controls are hidden in live mode.
 - The renter portal and platform admin surfaces are planned but not implemented in this UI.
 - The UI never calls webhook routes; gateway settlement is backend-only.
+- Backend F-32…F-35 (occupant identity documents, typed lease documents/checklist, avatars & logos)
+  are released but not yet in the pinned frontend specs; `P0.1` must re-sync before they are built.

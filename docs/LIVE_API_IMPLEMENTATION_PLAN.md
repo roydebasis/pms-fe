@@ -1,11 +1,17 @@
 # Live API implementation plan — Zoniq UI
 
 **Status:** active — Phase 1 in progress (`P1.0` committed as `64afb71`) · **Created:** 2026-11-28 · **Owner:** frontend
+**Updated:** 2026-11-29 against backend `bdbe50a` (F-00…F-35 released).
 **Target:** make `zoniq-ui` a **live-only** app backed by the pinned **v1** contracts. There is no
 permanent demo mode; seed data is a temporary migration scaffold removed in `P5.3`.
 **Source of truth:** `docs/api/openapi/*.json`, `docs/api/_conventions.md`, `docs/API_INTEGRATION.md`.
 Backend feature plans already exist in the sibling repo at `zoniq/docs/features/F-*.md`; this document
 covers the UI work and lists the backend prerequisites it depends on.
+
+> **Backend moved.** Since this plan was first written the backend advanced from `1b0b66c` to
+> `bdbe50a`: F-32 occupant identity documents, F-33 typed lease documents/checklist, F-34 avatars &
+> logos, and F-35 an internal upload helper were released. The pinned frontend specs are stale and
+> must be re-synced in `P0.1` before any endpoint work — see the contract table below.
 
 ---
 
@@ -29,16 +35,31 @@ covers the UI work and lists the backend prerequisites it depends on.
   store getters. No renter, platform, expenses, reports or audit UI.
 - i18n: 16 locale fragments per language under `src/i18n/locales/{en,bn}/`, currently in sync.
 
-### Backend — documented and versioned
-- Four Scramble surfaces, all server URLs now derived from `APP_URL`:
-  staff `/api/v1`, renter `/api/v1/renter`, platform `/api/v1/platform`, webhooks `/api/v1/webhooks`.
-- Pinned specs: staff **64 paths / 102 ops**, renter **30 / 32**, platform **8 / 13**, webhooks **5 / 5**.
-- Route files live in `zoniq/routes/v1/`; v2 block in `zoniq/bootstrap/app.php` is intentionally
-  commented out and points to `routes/v2/api_v2.php`. **No v2 contract exists** — plan targets v1.
+### Backend — documented and versioned (released `bdbe50a`, F-00…F-35)
+- Four Scramble surfaces: staff `/api/v1`, renter `/api/v1/renter`, platform `/api/v1/platform`,
+  webhooks `/api/v1/webhooks`. Backend now exports with a **pinned `scramble.server_base_url`**
+  (`http://localhost:8000`) so a developer's local `APP_URL` never leaks into contracts; the SPA still
+  uses `VITE_API_BASE_URL` at runtime.
+- Current backend specs (target hashes for `P0.1`):
+
+| Spec | Paths (old → new) | Ops (old → new) | SHA-256 prefix |
+| --- | --- | --- | --- |
+| `staff.json` | 64 → **73** | 102 → **114** | `4bfcc3ee8d7039bb` |
+| `renter.json` | 30 → **32** | 32 → **35** | `f94e28c5055648f4` |
+| `platform.json` | 8 → **10** | 13 → **16** | `d2b07a7edff173c9` |
+| `webhooks.json` | 5 → 5 | 5 → 5 | `b0830c9d949de891` |
+
+  No paths were removed; +13 paths / +18 operations overall.
+- Route files live in `zoniq/routes/v1/` (three modified, none added); v2 block in
+  `zoniq/bootstrap/app.php` is intentionally commented out. **No v2 contract exists** — plan targets v1.
 - Auth: staff `auth:sanctum`, renter `auth:tenant`, platform `auth:platform`; tokens must never mix.
-- Conventions: success `{status,message,data}`, error `{status:"error",error_code,message,errors}`,
-  branch on `error_code`; lists `data` array + `meta`/`links`, `?page=` only, 20 per page; money decimal
-  string (BDT default); dates `YYYY-MM-DD`; foreign ids → 404; gateway chosen via `method.gateway`.
+  Backend docs now make clear the SPA uses **bearer tokens, no CSRF cookie / `withCredentials`**;
+  `FRONTEND_URL` must be the exact SPA origin for CORS. `CheckPlanStatus` returns **402 `PLAN_EXPIRED`**
+  on the staff group.
+- Conventions unchanged for envelope, pagination, money, dates and gateways, **plus new rules**:
+  multipart `file` uploads, private storage, 10-minute signed URLs (never expose a storage path),
+  `shared`/`staff_only` document visibility, and avatar/logo `path_set`/`mime`/`size`/`uploaded_at`.
+- F-35 (`App\Shared\Uploads\PrivateUpload`) is an internal refactor: **no endpoint or payload change**.
 
 ### Contract discrepancies to resolve before implementation
 | Issue | Detail | Action |
@@ -48,6 +69,22 @@ covers the UI work and lists the backend prerequisites it depends on.
 | `PUT` vs `PATCH` | Spec shows only `PUT` for several `apiResource` updates; routes accept both. | Use `PUT` from the UI to stay within the pinned contract. |
 | No staff dashboard endpoint | Staff spec has no `/dashboard`; renter spec does. | Decide: assemble staff KPIs client-side from list/report endpoints, or add a backend endpoint (backend change). |
 | No staff API for workspace creation / PATs | `createWorkspace`, `createToken`, `revokeToken` have no staff endpoint. | Hide or disable those controls in live mode; do not invent endpoints. |
+| Stale pinned specs | Frontend specs are still `f6dec10`; backend is `bdbe50a` with +13 paths. | `P0.1` re-sync must land before any new endpoint work. |
+| Signed URL errors | Tampered signature → `403`; revoked/foreign → `404`. | UI must offer "request fresh link" instead of treating `404` as a missing entity. |
+
+### New backend endpoints since `f6dec10` (F-32…F-34)
+
+| Surface | New paths | Frontend use |
+| --- | --- | --- |
+| staff | `POST\|GET /leases/{lease}/occupants/{occupant}/identity-document`, `GET /occupant-identity-documents/{occupant}/serve` | Occupant identity document upload/download (F-32) |
+| staff | `GET /leases/{lease}/document-checklist`, `GET /leases/{lease}/documents/{document}/download`, `GET /lease-documents/{document}/serve` | Typed lease documents + checklist (F-33) |
+| staff | `POST\|GET /users/{targetUser}/avatar`, `POST\|GET /organizations/{organization}/logo`, `GET /user-avatars/{user}/serve`, `GET /organization-logos/{organization}/serve` | Avatars & logos (F-34) |
+| renter | `POST\|GET /avatar`, `GET /avatars/{tenant}/serve` | Tenant avatar (separate surface/token) |
+| platform | `POST\|GET /me/avatar`, `GET /avatars/{admin}/serve` | Platform admin avatar (separate surface/token) |
+
+`GET /document-categories` now returns `{value,label,visibility}`; signed serve routes take **no auth
+header** (signature + actor id in query string) and expire in **10 minutes**. Renter listings omit
+`staff_only` document types.
 
 ---
 
@@ -56,14 +93,18 @@ covers the UI work and lists the backend prerequisites it depends on.
 Progress is tracked with the checkboxes below; update this file as work lands.
 
 ### Phase 0 — Contract & config groundwork
-- [ ] Re-run `npm run api:sync` against a reachable backend (current pins are from `f6dec10`, backend
-      has since moved to `1b0b66c`) and commit refreshed `docs/api/openapi/*.json` + `CONTRACT.md`.
+- [ ] `P0.1` — re-run `npm run api:sync` against backend `bdbe50a` (current pins are `f6dec10`) and
+      commit refreshed `docs/api/openapi/*.json` + `CONTRACT.md`. **Verify the new hashes** in the
+      table above; do not hand-edit spec files. Note the backend exports a pinned localhost server URL
+      deliberately — runtime base still comes from `VITE_API_BASE_URL`.
 - [ ] Add `OPENAPI_WEBHOOKS_URL` (optional) to `.env.example`. **Do not add `VITE_API_MODE`** — the
       target is live-only; the current `apiMode`/`isLive` exports in `src/api/index.js` are temporary
       migration helpers, already removed (unused).
 - [ ] Resolve the discrepancy table above with the backend owner; re-sync again if specs change.
 - [ ] Decide the staff-dashboard approach (client-side aggregation vs new backend endpoint).
-- [ ] Confirm backend CORS allows the UI origin (`FRONTEND_URL`) before live E2E testing.
+- [ ] Confirm backend CORS allows the exact SPA origin (`FRONTEND_URL`, scheme/host/port, no path).
+      Backend uses bearer tokens with `supports_credentials = false` — no CSRF cookie or
+      `withCredentials` in the client.
 
 ### Phase 1 — HTTP client (`src/api/`)
 - [x] `src/api/client.js` — one `fetch` wrapper per surface:
@@ -81,7 +122,14 @@ Progress is tracked with the checkboxes below; update this file as work lands.
 - [ ] `src/api/resources/*.js` — one module per resource group built **only** from pinned paths:
       `auth`, `organizations`, `properties`, `units`, `leases`, `tenants`, `rentCharges`, `payments`,
       `proposals`, `maintenance`, `users`, `roles`, `notifications`, `documents`, `expenses`,
-      `reports`, `auditEvents`, `paymentMethods`.
+      `reports`, `auditEvents`, `paymentMethods`, plus the new surfaces:
+      `identityDocuments` (F-32), `documentChecklist` (F-33), `avatars` (F-34). Upload calls must
+      send `FormData` with field `file` and must not set `Content-Type` manually — extend
+      `client.js` to detect `FormData`.
+- [ ] `src/api/signedUrl.js` — single helper for serve/download URLs: open in a new tab or trigger a
+      download, never cache the signed URL (10-minute TTL), and expose a "request fresh link" path
+      when a serve request returns `403` (bad signature) or `404` (revoked/foreign). Never append a
+      bearer token to signed serve URLs.
 - [x] Unit checks for envelope unwrapping and error-code mapping (Vitest + MSW, 25 tests, 100%
       coverage of the covered modules; see `docs/TESTING.md`).
 
@@ -148,12 +196,23 @@ updates + shared components/tokens + light/dark/narrow verification.
 - [ ] Payment methods & gateway checkout (F-27/F-31) — read `GET /payment-methods`, pick by `gateway`;
       no webhook routes from the UI.
 - [ ] Vacant units (F-26) — `GET /units/vacant`.
-- [ ] Documents (F-19/F-28) — categories, scoped downloads, signed URLs.
+- [ ] Documents (F-19/F-28/F-33) — config-driven categories with `visibility`; hide `staff_only`
+      types on the renter surface; typed lease documents, advisory checklist (`type`,`label`,
+      `uploaded`,`count`) and signed downloads/serve.
+- [ ] Occupant identity documents (F-32) — upload/replace + "No document uploaded" empty state;
+      metadata `{original_name,mime,size,uploaded_at}`; fresh-link on expired signature.
+- [ ] Avatars & logos (F-34) — user/org/staff upload, tenant (`/renter/avatar`) and platform
+      (`/platform/me/avatar`) on their own surfaces; initials fallback while `path_set === false`;
+      metadata `{path_set,mime,size,uploaded_at}`; never display a storage path.
+- [ ] F-35 needs no UI (internal refactor); existing expense/payment-proof/document uploads keep the
+      same payloads and signed-URL flows.
 - [ ] Renter portal and platform admin are **separate surfaces with separate tokens** — plan as a
       distinct effort; never reuse a staff token there.
 
 ### Phase 5 — Hardening, versioning & release
-- [ ] Handle 401/404/422/429 and `PLAN_EXPIRED` globally; no token or invitation token in URLs/logs.
+- [ ] Handle 401/402 (`PLAN_EXPIRED` from `CheckPlanStatus`)/403/404/422/429 globally; no token or
+      invitation token in URLs/logs. Signed serve URLs use no bearer header and need the fresh-link
+      path described in Phase 1.
 - [ ] Verify no cross-organization data leaks: every read is scoped by the server-resolved active
       organization, not a client-provided id.
 - [ ] Light **and** dark themes, narrow viewport, `npm run build`, no console errors in either mode.
@@ -182,9 +241,11 @@ updates + shared components/tokens + light/dark/narrow verification.
 | Users / Roles | staff | `/users`, `/users/{targetUser}`, `/roles`, `/roles/available-permissions` |
 | Maintenance | staff (+ renter) | `/maintenance-requests`, `/maintenance-requests/{maintenanceRequest}/comment` |
 | Expenses / Reports / Audit | staff | `/expenses`, `/reports/monthly-income`, `/reports/property-income`, `/reports/income-vs-expense`, `/reports/export`, `/audit-events` |
-| Notifications / Documents | staff (+ renter) | `/notifications`, `/document-categories`, `/properties/{property}/documents`, `/tenant-documents/{document}/serve` |
-| Renter portal | renter | `/dashboard`, `/leases`, `/payments`, `/invitations`, `/maintenance-requests`, `/documents/tenant` |
-| Platform admin | platform | `/me`, `/organizations`, `/plans`, `/support-grants` |
+| Notifications / Documents | staff (+ renter) | `/notifications`, `/document-categories`, `/leases/{lease}/documents`, `/leases/{lease}/document-checklist`, `/leases/{lease}/documents/{document}/download`, `/lease-documents/{document}/serve` |
+| Occupant identity docs | staff | `/leases/{lease}/occupants/{occupant}/identity-document`, `/occupant-identity-documents/{occupant}/serve` |
+| Avatars & logos | staff / renter / platform | `/users/{targetUser}/avatar`, `/organizations/{organization}/logo`, `/renter/avatar`, `/platform/me/avatar` (+ `*/serve`) |
+| Renter portal | renter | `/dashboard`, `/leases`, `/payments`, `/invitations`, `/maintenance-requests`, `/documents/tenant`, `/avatar` |
+| Platform admin | platform | `/me`, `/organizations`, `/plans`, `/support-grants`, `/me/avatar` |
 | Webhooks | — | **Never called from the UI** (gateway → backend only) |
 
 ---
@@ -206,6 +267,9 @@ Full guide: [`TESTING.md`](TESTING.md). Toolchain approved 2026-11-29 and instal
 - [x] Tests shipped with the first slice: client envelope/errors/token isolation and en/bn i18n
       parity (25 tests). Remaining: DTO mappers, one test per API-backed store action (no demo branch),
       and one interaction test per changed view.
+- [ ] Add MSW tests for the new surfaces: `FormData` upload (field `file`, no manual Content-Type),
+      signed URL refresh on `403`/`404`, `staff_only` visibility, avatar initials fallback, and 402
+      `PLAN_EXPIRED`. All handlers derive from the re-synced specs.
 - [x] Coverage so far: 100% statements/branches/functions/lines for the covered `src/api/*` modules.
       Store ≥80% and per-view tests are still pending; record results here as they land.
 - [x] Verification ladder documented and used for `P1.0`/`P1.1`: `npm run test`,
@@ -235,14 +299,14 @@ storage keys that the pinned contract and this plan do not cover.
 ### Task IDs
 | ID | Scope | Exit verification |
 | --- | --- | --- |
-| `P0.1` | Re-sync pinned contracts; update hashes in `CONTRACT.md` | `npm run api:sync`, hashes match, build |
+| `P0.1` | Re-sync pinned contracts to `bdbe50a`; verify new hashes in `CONTRACT.md` | `npm run api:sync`, hashes match table in §0, build |
 | `P0.2` | Add `OPENAPI_WEBHOOKS_URL` to `.env.example` (no `VITE_API_MODE`) | build |
 | `P0.3` | **HUMAN DECISION** — resolve §5 gates, record answers in §8 | sign-off recorded |
 | `P1.0` | Approve/install test toolchain, add scripts | `npm run test`, build |
-| `P1.1`–`P1.4` | API client, error mapping, token storage, resource modules | client tests, build |
+| `P1.1`–`P1.4` | API client, error mapping, token storage, resource modules (incl. uploads + signed URLs) | client tests, build |
 | `P2.1`–`P2.3` | Real token auth, guard/login view, remove persistence, i18n | auth + component tests, build |
 | `P3.1`–`P3.6` | Mappers, list state, `load*` actions, dashboard, currency, API-backed mutations, UI states | store/component tests, coverage, build |
-| `P4.1`–`P4.7` | One API-only module per task (route + nav + view + i18n + docs) | module tests, `/review`, build |
+| `P4.1`–`P4.9` | One API-only module per task (route + nav + view + i18n + docs), incl. F-32/F-33/F-34 | module tests, `/review`, build |
 | `P5.1`–`P5.2` | Hardening, v2 readiness notes | full test suite, E2E, build |
 | `P5.3` | Remove demo scaffold (seed, persistence, auth flag, mode exports) and finalize conventions | full suite + build, `/review` |
 
@@ -271,9 +335,11 @@ question in §5 and keep the affected checkbox open.
 Contract/source facts below were checked on 2026-11-28 before implementation and rechecked on
 2026-11-29, when the `P1.0` source changes (API client, i18n errors, tests, CI) were also verified.
 - [x] Every existing file referenced by the plan exists.
-- [x] Pinned spec hashes and path counts match `docs/api/CONTRACT.md` exactly:
-      staff `64 / 40481D6E611F6778`, renter `30 / C4C821E217B14429`,
-      platform `8 / 199B6AE6FEEB60F3`, webhooks `5 / D8EB68CBB462BC10`.
+- [x] (2026-11-28) Old frontend pins matched `docs/api/CONTRACT.md`: staff `64 / 40481D6E611F6778`,
+      renter `30 / C4C821E217B14429`, platform `8 / 199B6AE6FEEB60F3`, webhooks `5 / D8EB68CBB462BC10`.
+- [x] (2026-11-29) Backend re-audited at `bdbe50a`: new target hashes are staff `73 / 4bfcc3ee8d7039bb`,
+      renter `32 / f94e28c5055648f4`, platform `10 / d2b07a7edff173c9`, webhooks `5 / b0830c9d949de891`.
+      The frontend pins are stale; `P0.1` is now a blocker for new endpoint work.
 - [x] Every concrete endpoint path and method in the mapping tables exists in the pinned specs; parameter names
       were corrected to the pinned names (`{proposal}`, `{paymentSession}`, `{maintenanceRequest}`,
       `{targetUser}`, `{role}`, `{expense}`).
@@ -285,7 +351,7 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
       `/-invitations` paths; no staff `/dashboard`; no PAT or workspace-creation endpoint.
 - [x] `.env.example` confirmed missing `OPENAPI_WEBHOOKS_URL`; `VITE_API_MODE` deliberately not added
       (live-only decision, 2026-11-29).
-- [x] Pins are from backend `f6dec10`; backend HEAD is `1b0b66c` — Phase 0 re-sync is required.
+- [x] Pins are from backend `f6dec10`; backend HEAD is `bdbe50a` — Phase 0 `P0.1` re-sync is a blocker.
 - [x] AI workflow: task IDs, per-task protocol, decision gates, ambiguity rule and progress-log
       protocol are explicit (§4); reviewer agent and `/review` command are wired in the repo.
 - [x] Testing: toolchain chosen, versions checked against npm on 2026-11-29, install/scripts/layout/
@@ -301,7 +367,7 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
 ## 8. Progress log
 | Phase | Status | Date | Notes |
 | --- | --- | --- | --- |
-| 0 — Groundwork | Not started | — | Re-sync pins first. Live-only decision recorded 2026-11-29 (no `VITE_API_MODE`). |
+| 0 — Groundwork | Not started | — | `P0.1` re-sync to backend `bdbe50a` is the first blocker (new hashes in §0). Live-only decision recorded 2026-11-29. |
 | 1 — API client | `P1.0`, `P1.1`–`P1.3` done; `P1.4` pending | 2026-11-29 | Toolchain installed; `src/api/{client,errors,index,token}.js`, en/bn error messages and 25 tests added. 100% coverage of covered modules; `npm run build` passes. Committed as `64afb71`; CI/Node-pin follow-ups in `f24a2a8` and `95f3540`. |
 | 2 — Auth & mode switch | Not started | — | |
 | 3 — Store API-backed | Not started | — | Largest phase; no demo branches. |

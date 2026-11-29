@@ -26,8 +26,9 @@ A token must never work on another surface. The UI does not call webhooks.
 { "status": "error", "error_code": "VALIDATION_ERROR", "message": "...", "errors": {} }
 ```
 
-`errors` may be `null`, `{}` or `[]`. Branch on `error_code`, never on message
-text.
+`errors` may be `null`, `{}` or `[]` depending on the endpoint. Branch on
+`error_code`, never on message text. `CheckPlanStatus` returns `402` with
+`PLAN_EXPIRED` on the staff group.
 
 ## Rules
 
@@ -46,6 +47,14 @@ text.
 - Pagination: every list endpoint accepts `?page=` (1-based) and returns `data`
   as the **item array** plus top-level `meta` (`current_page`, `last_page`,
   `per_page` = 20, `total`) and `links`. Out-of-range pages return `data: []`.
+- Uploads use multipart `file`; stored files are private and metadata endpoints return a temporary
+  signed URL, never a storage path (F-32 occupant identity document, F-33 typed lease documents).
+- Lease document types are config-driven with `shared` / `staff_only` visibility; renter endpoints
+  never reveal `staff_only` documents (F-33).
+- Avatars/logos are one private image slot per entity, described by
+  `path_set`/`mime`/`size`/`uploaded_at` and fetched through signed URLs (F-34). Signed URLs last
+  10 minutes, take no bearer header, return `403` on a bad signature and `404` when revoked/foreign —
+  the UI must offer a "request fresh link" path.
 - Invitation tokens go in request bodies, never URLs or logs.
 - Unauthorized/foreign ids → `404`, never a 403 that reveals existence.
 - No UI that reveals whether an email is registered.

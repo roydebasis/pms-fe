@@ -35,6 +35,14 @@ backend). Bearer tokens are used, so cross-origin cookies are not required.
 - Payment method catalogue includes `gateway`; the frontend picks the gateway
   by posting the matching `method` (`card` → Stripe, `sslcommerz`/`bkash`/
   `nagad`/`bank_transfer` → SSLCommerz).
+- File uploads are multipart with field `file` (no manual `Content-Type`); metadata
+  endpoints return a 10-minute signed URL, never a storage path. Signed serve routes
+  take no bearer header: `403` means a bad signature, `404` means revoked/foreign —
+  offer a "request fresh link" action.
+- Document categories carry `visibility` (`shared` / `staff_only`); never show
+  `staff_only` types on the renter surface. Avatars/logos expose `path_set` and
+  metadata, so render initials until `path_set` is true.
+- `CheckPlanStatus` returns `402` with `PLAN_EXPIRED`; handle it globally.
 
 ## State strategy (live-only target)
 
