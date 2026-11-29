@@ -34,7 +34,7 @@ localStorage (target): token / zoniq-theme / zoniq-locale — no domain data
 
 - `docs/api/openapi/*.json` — pinned OpenAPI documents for staff, renter, platform and webhooks, refreshed from live URLs by `npm run api:sync` (see `docs/api/CONTRACT.md`). Re-synced 2026-11-29 from `pms-be@473cd7b` via `http://zoniq.test`; includes F-32…F-36 (74 staff paths, including `GET /dashboard/summary`).
 - `docs/API_INTEGRATION.md` — environment variables, auth, envelope, pagination, module→surface map and contract workflow.
-- `src/api/` (in progress) — single HTTP client used by store actions; views continue to call store actions. `client.js`, `errors.js`, `token.js` and `index.js` landed in `P1.0`–`P1.3`; resource modules are pending.
+- `src/api/` (in progress) — single HTTP client used by store actions; views continue to call store actions. `client.js`, `errors.js`, `token.js`, `index.js`, `signedUrl.js` and surface-specific `resources/*` landed in `P1.0`–`P1.4`; no resource path exists outside the pinned specs.
 - `docs/LIVE_API_IMPLEMENTATION_PLAN.md` — tracked, phased implementation plan for live mode, with task IDs, AI execution protocol and decision gates.
 - `docs/TESTING.md` — test toolchain (Vitest/MSW/happy-dom), layout, rules and verification ladder; scripts added in `P1.0`.
 - The ERD mapping below describes the temporary demo dataset; API DTOs are authoritative (e.g. `lease_tenants` was replaced by `lease_renters`, and F-24…F-31 resources exist only via the API). The mapping is retained until `P5.3` removes seed data.

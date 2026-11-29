@@ -1,4 +1,4 @@
-import { ApiError } from './errors'
+import { ApiError, errorKey } from './errors'
 
 const DEFAULT_TIMEOUT = 15000
 
@@ -16,9 +16,11 @@ export function buildUrl(baseUrl, path, query = {}) {
 }
 
 function buildHeaders({ token, body, headers }) {
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData
   return {
     Accept: 'application/json',
-    ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+    // The browser must set the multipart boundary itself.
+    ...(body !== undefined && !isForm ? { 'Content-Type': 'application/json' } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...headers,
   }
@@ -36,7 +38,14 @@ export function createApiClient({
   timeout = DEFAULT_TIMEOUT,
   fetchImpl = globalThis.fetch,
 }) {
-  async function request(method, path, { body, query, headers, signal } = {}) {
+  async function request(method, path, {
+    body,
+    query,
+    headers,
+    signal,
+    withMeta = false,
+    responseType = 'json',
+  } = {}) {
     const activeToken = typeof token === 'function' ? token() : token
 
     let response
@@ -44,18 +53,23 @@ export function createApiClient({
       response = await fetchImpl(buildUrl(baseUrl, path, query), {
         method,
         headers: buildHeaders({ token: activeToken, body, headers }),
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined
+          ? undefined
+          : (typeof FormData !== 'undefined' && body instanceof FormData ? body : JSON.stringify(body)),
         signal: signal ?? AbortSignal.timeout(timeout),
       })
     } catch (cause) {
       throw new ApiError({
         error_code: 'SERVER_ERROR',
-        message: 'Network request failed',
+        message: errorKey('SERVER_ERROR'),
         status: 0,
         surface,
         cause,
       })
     }
+
+    // Binary endpoints (CSV/XLSX exports) are not envelope-wrapped.
+    if (response.ok && responseType === 'blob') return await response.blob()
 
     let payload = null
     try {
@@ -81,7 +95,11 @@ export function createApiClient({
       throw error
     }
 
-    return payload ? payload.data : null
+    if (!payload) return null
+    if (withMeta) {
+      return { data: payload.data, meta: payload.meta ?? null, links: payload.links ?? null }
+    }
+    return payload.data
   }
 
   return {

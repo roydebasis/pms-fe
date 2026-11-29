@@ -1,8 +1,9 @@
 # Testing guide — Zoniq UI
 
 **Status:** toolchain approved and installed on 2026-11-29 (Phase 1 task `P1.0` in
-[`LIVE_API_IMPLEMENTATION_PLAN.md`](LIVE_API_IMPLEMENTATION_PLAN.md)). Only the first API-client slice
-has tests so far; store and view tests arrive with their tasks.
+[`LIVE_API_IMPLEMENTATION_PLAN.md`](LIVE_API_IMPLEMENTATION_PLAN.md)). All API-client layers now have
+tests (client, errors, tokens, i18n parity, signed URLs, surface isolation and every resource
+verb+path); store and view tests arrive with Phases 2–3.
 
 ## Recommended toolchain
 
@@ -87,8 +88,9 @@ tests/
 | E2E (later) | Login → dashboard → one mutation, in both themes and a narrow viewport |
 
 Run `npm run test:coverage` at the end of each phase and record the result in the plan's progress log.
-Current result after `P1.0`/`P1.1`: **25 tests passing, 100% statements/branches/functions/lines** for
-the covered `src/api/*` modules (`client.js`, `errors.js`, `token.js`) and the i18n parity test.
+Current result after `P1.4`: **42 tests passing**. `client.js` and `signedUrl.js` are fully covered;
+`tests/unit/api/resources.spec.js`
+calls every exported resource method and verifies its verb+path against the pinned OpenAPI specs.
 
 ## Verification ladder
 

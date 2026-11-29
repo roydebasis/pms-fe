@@ -126,17 +126,19 @@ Progress is tracked with the checkboxes below; update this file as work lands.
       `VITE_API_BASE_URL`; no mode switch (live-only).
 - [x] `src/api/token.js` — separate storage keys per surface (`zoniq-token-staff`, etc.); token
       never written into the `$state` persistence payload.
-- [ ] `src/api/resources/*.js` — one module per resource group built **only** from pinned paths:
+- [x] `src/api/resources/*.js` — one module per resource group built **only** from pinned paths:
       `auth`, `organizations`, `properties`, `units`, `leases`, `tenants`, `rentCharges`, `payments`,
       `proposals`, `maintenance`, `users`, `roles`, `notifications`, `documents`, `expenses`,
-      `reports`, `auditEvents`, `paymentMethods`, plus the new surfaces:
-      `identityDocuments` (F-32), `documentChecklist` (F-33), `avatars` (F-34). Upload calls must
-      send `FormData` with field `file` and must not set `Content-Type` manually — extend
-      `client.js` to detect `FormData`.
-- [ ] `src/api/signedUrl.js` — single helper for serve/download URLs: open in a new tab or trigger a
-      download, never cache the signed URL (10-minute TTL), and expose a "request fresh link" path
-      when a serve request returns `403` (bad signature) or `404` (revoked/foreign). Never append a
-      bearer token to signed serve URLs.
+      `reports`, `auditEvents`, `paymentMethods`, `dashboard` (F-36), `identityDocuments` (F-32),
+      `avatars` (F-34), `platform`. Modules are **surface-specific factories** so a staff bundle can
+      never expose a renter/platform-only path. Upload methods accept `FormData` (field `file`) and
+      the client lets the browser set the multipart boundary.
+- [x] `src/api/signedUrl.js` — helper for serve/download URLs: open in a new tab or trigger a
+      download, never cache the URL (10-minute TTL), `needsFreshLink()` detects `403`/`404`, and
+      `servePaths` holds the pinned serve templates. No bearer token is appended to signed URLs.
+- [x] `client.js` extended with `withMeta` (returns `{data, meta, links}` for list endpoints) and
+      `FormData` detection. A test calls **every** exported resource method with placeholder args and
+      asserts its verb+path exists in the corresponding pinned spec.
 - [x] Unit checks for envelope unwrapping and error-code mapping (Vitest + MSW, 25 tests, 100%
       coverage of the covered modules; see `docs/TESTING.md`).
 
@@ -275,14 +277,16 @@ Full guide: [`TESTING.md`](TESTING.md). Toolchain approved 2026-11-29 and instal
 - [x] Tests shipped with the first slice: client envelope/errors/token isolation and en/bn i18n
       parity (25 tests). Remaining: DTO mappers, one test per API-backed store action (no demo branch),
       and one interaction test per changed view.
-- [ ] Add MSW tests for the new surfaces: `FormData` upload (field `file`, no manual Content-Type),
-      signed URL refresh on `403`/`404`, `staff_only` visibility, avatar initials fallback, and 402
-      `PLAN_EXPIRED`. All handlers derive from the re-synced specs.
-- [x] Coverage so far: 100% statements/branches/functions/lines for the covered `src/api/*` modules.
-      Store ≥80% and per-view tests are still pending; record results here as they land.
-- [x] Verification ladder documented and used for `P1.0`/`P1.1`: `npm run test`,
-      `npm run test:coverage` and `npm run build` all pass. CI (`.github/workflows/ci.yml`) runs the
-      same checks on every push/PR. `/review` at phase end is still pending.
+- [x] MSW tests for resource paths (all methods checked against pinned specs), `FormData` uploads,
+      list `meta`/`links`, signed URL helpers, binary report export and per-surface isolation
+      (42 tests total).
+- [ ] Still to test with their modules: `staff_only` visibility, avatar initials fallback and 402
+      `PLAN_EXPIRED` in view-level flows.
+- [x] Coverage after `P1.4`: 99.6% statements, 95.6% branches, 99.5% functions, 99.6% lines overall;
+      `client.js` and `signedUrl.js` at 100% statements/lines. Store ≥80% and per-view tests pending.
+- [x] Verification ladder used for `P1.0`, `P1.1` and `P1.4`: `npm run test`,
+      `npm run test:coverage` and `npm run build` all pass. CI runs the same checks on every push/PR.
+      `/review` at Phase 1 end is still pending.
 
 ## 4. AI execution workflow
 
@@ -370,6 +374,10 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
 - [x] `npm run build` passes after documentation changes.
 - [x] After approval on 2026-11-29, `P1.0`/`P1.1` executed: toolchain installed, 25 tests passing,
       100% coverage of covered modules, `npm run build` passing.
+- [x] 2026-11-30 `P1.4` executed: surface-specific resource factories, `signedUrl` helper and
+      17 new tests; all 42 tests pass, `npm run build` passes. Reviewer found a dead
+      `/reports/export` method (binary CSV/XLSX was parsed as JSON); fixed with `responseType: 'blob'`
+      and a regression test.
 - [x] Architecture decision 2026-11-29: **live-only** (no demo mode). Seed data stays only as a
       migration scaffold until parity (`P5.3`). `AGENTS.md` and `docs/SPEC.md` were rewritten to the
       API-only target with explicit temporary-migration notes; the unused `apiMode`/`isLive` exports
@@ -379,7 +387,7 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
 | Phase | Status | Date | Notes |
 | --- | --- | --- | --- |
 | 0 — Groundwork | `P0.1`, `P0.2`, `P0.3` done | 2026-11-29 | Synced four specs from `http://zoniq.test`; re-synced after F-36 (`473cd7b`) so staff has 74 paths incl. `/dashboard/summary`. Dashboard decision: use the dedicated endpoint (no client-side aggregation). |
-| 1 — API client | `P1.0`, `P1.1`–`P1.3` done; `P1.4` pending | 2026-11-29 | Toolchain installed; `src/api/{client,errors,index,token}.js`, en/bn error messages and 25 tests added. 100% coverage of covered modules; `npm run build` passes. Committed as `64afb71`; CI/Node-pin follow-ups in `f24a2a8` and `95f3540`. |
+| 1 — API client | All tasks done | 2026-11-30 | Toolchain, `src/api/{client,errors,index,token,signedUrl}.js`, `resources/*`, en/bn errors and 42 tests. Every resource verb+path is checked against the pinned specs; report exports return raw bytes. `npm run build` passes. Phase 1 commits `64afb71` onward. |
 | 2 — Auth & mode switch | Not started | — | |
 | 3 — Store API-backed | Not started | — | Largest phase; no demo branches. |
 | 4 — API-only modules | Not started | — | After core parity. |
