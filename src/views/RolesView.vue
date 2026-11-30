@@ -1,8 +1,11 @@
 <script setup>
 import { computed, ref, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ShieldCheck, Users, Lock, Check, Info } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import PageState from '@/components/PageState.vue'
+import PaginationBar from '@/components/PaginationBar.vue'
 import { runAction } from '@/composables/useAction'
 import DetailDrawer from '@/components/DetailDrawer.vue'
 import { initials, titleCase } from '@/utils/format'
@@ -11,6 +14,8 @@ import { notify } from '@/composables/useUi'
 const { t } = useI18n()
 import { usePageLoad } from '@/composables/usePageLoad'
 
+const route = useRoute()
+const router = useRouter()
 const store = useAppStore()
 const selected = ref(null)
 
@@ -79,13 +84,17 @@ const drawerFields = computed(() => {
   ]
 })
 usePageLoad({
-  roles: () => store.loadRoles(),
-  users: () => store.loadUsers(),
+  roles: () => store.loadRoles({ page: Number(route.query.page) || 1, q: route.query.q }),
+  users: () => store.loadUsers({ page: Number(route.query.page) || 1, q: route.query.q }),
 })
+function setPage(page) {
+  router.push({ query: { ...route.query, page: String(page) } })
+}
 </script>
 
 <template>
   <div class="page">
+    <PageState :loading="store.isLoading('roles')" :error="store.apiError('roles')" :empty="store.isLoaded('roles') && store.rolesDetailed.length === 0" />
     <div class="page-header">
       <div>
         <h1 class="page-title">{{ t('roles.title') }}</h1>
@@ -167,6 +176,7 @@ usePageLoad({
       </template>
       <template #footer><button class="btn" @click="selected = null">{{ t('roles.done') }}</button></template>
     </DetailDrawer>
+    <PaginationBar :meta="store.apiMeta('roles')" :model-value="Number(route.query.page) || 1" @update:model-value="setPage" />
   </div>
 </template>
 

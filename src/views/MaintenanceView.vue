@@ -1,9 +1,11 @@
 <script setup>
 import { computed, ref, watch, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Search, Wrench, AlertTriangle, Clock, CheckCircle2, Plus, LayoutGrid, List, MessageSquare, Send } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import PageState from '@/components/PageState.vue'
+import PaginationBar from '@/components/PaginationBar.vue'
 import { runAction } from '@/composables/useAction'
 import StatCard from '@/components/StatCard.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
@@ -17,6 +19,7 @@ import { usePageLoad } from '@/composables/usePageLoad'
 
 const store = useAppStore()
 const route = useRoute()
+const router = useRouter()
 const search = ref(route.query.q || '')
 watch(() => route.query.q, (value) => { search.value = value || '' })
 const priorityFilter = ref('all')
@@ -89,13 +92,17 @@ async function createRequest() {
   }
 }
 usePageLoad({
-  properties: () => store.loadProperties(),
-  maintenance: () => store.loadMaintenance(),
+  properties: () => store.loadProperties({ page: Number(route.query.page) || 1, q: route.query.q }),
+  maintenance: () => store.loadMaintenance({ page: Number(route.query.page) || 1, q: route.query.q }),
 })
+function setPage(page) {
+  router.push({ query: { ...route.query, page: String(page) } })
+}
 </script>
 
 <template>
   <div class="page">
+    <PageState :loading="store.isLoading('maintenance')" :error="store.apiError('maintenance')" :empty="store.isLoaded('maintenance') && store.maintenanceDetailed.length === 0" />
     <div class="page-header">
       <div>
         <h1 class="page-title">{{ t('maintenance.title') }}</h1>
@@ -273,6 +280,7 @@ usePageLoad({
         <button class="btn btn-primary" @click="createRequest"><Plus :size="15" /> {{ t('maintenance.createRequest') }}</button>
       </template>
     </BaseModal>
+    <PaginationBar :meta="store.apiMeta('maintenance')" :model-value="Number(route.query.page) || 1" @update:model-value="setPage" />
   </div>
 </template>
 

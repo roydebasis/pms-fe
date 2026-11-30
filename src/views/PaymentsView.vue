@@ -1,9 +1,11 @@
 <script setup>
 import { computed, ref, watch, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Search, CreditCard, Wallet, TrendingUp, ArrowDownLeft, Landmark, SlidersHorizontal, X } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import PageState from '@/components/PageState.vue'
+import PaginationBar from '@/components/PaginationBar.vue'
 import StatCard from '@/components/StatCard.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import DetailDrawer from '@/components/DetailDrawer.vue'
@@ -15,6 +17,7 @@ import { usePageLoad } from '@/composables/usePageLoad'
 
 const store = useAppStore()
 const route = useRoute()
+const router = useRouter()
 const search = ref(route.query.q || '')
 watch(() => route.query.q, (value) => { search.value = value || '' })
 const methodFilter = ref('all')
@@ -135,13 +138,17 @@ const drawerFields = computed(() => {
   ]
 })
 usePageLoad({
-  leases: () => store.loadLeases(),
-  payments: () => store.loadPayments(),
+  leases: () => store.loadLeases({ page: Number(route.query.page) || 1, q: route.query.q }),
+  payments: () => store.loadPayments({ page: Number(route.query.page) || 1, q: route.query.q }),
 })
+function setPage(page) {
+  router.push({ query: { ...route.query, page: String(page) } })
+}
 </script>
 
 <template>
   <div class="page">
+    <PageState :loading="store.isLoading('payments')" :error="store.apiError('payments')" :empty="store.isLoaded('payments') && store.paymentsDetailed.length === 0" />
     <div class="page-header">
       <div>
         <h1 class="page-title">{{ t('payments.title') }}</h1>
@@ -297,6 +304,7 @@ usePageLoad({
       </template>
       <template #footer><button class="btn" @click="selected = null">{{ t('common.close') }}</button></template>
     </DetailDrawer>
+    <PaginationBar :meta="store.apiMeta('payments')" :model-value="Number(route.query.page) || 1" @update:model-value="setPage" />
   </div>
 </template>
 

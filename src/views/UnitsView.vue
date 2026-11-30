@@ -3,6 +3,8 @@ import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Search, Plus, Home, Wrench, ArrowUpRight, SlidersHorizontal, X } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import PageState from '@/components/PageState.vue'
+import PaginationBar from '@/components/PaginationBar.vue'
 import { runAction } from '@/composables/useAction'
 import StatusBadge from '@/components/StatusBadge.vue'
 import DetailDrawer from '@/components/DetailDrawer.vue'
@@ -124,12 +126,16 @@ async function createUnit() {
   }
 }
 usePageLoad({
-  properties: () => store.loadProperties(),
+  properties: () => store.loadProperties({ page: Number(route.query.page) || 1, q: route.query.q }),
 })
+function setPage(page) {
+  router.push({ query: { ...route.query, page: String(page) } })
+}
 </script>
 
 <template>
   <div class="page">
+    <PageState :loading="store.isLoading('properties')" :error="store.apiError('properties')" :empty="store.isLoaded('properties') && store.unitsDetailed.length === 0" />
     <div class="page-header">
       <div>
         <h1 class="page-title">{{ t('units.title') }}</h1>
@@ -310,6 +316,7 @@ usePageLoad({
         <button class="btn btn-primary" @click="createUnit"><Plus :size="15" /> {{ t('units.addUnit') }}</button>
       </template>
     </BaseModal>
+    <PaginationBar :meta="store.apiMeta('properties')" :model-value="Number(route.query.page) || 1" @update:model-value="setPage" />
   </div>
 </template>
 

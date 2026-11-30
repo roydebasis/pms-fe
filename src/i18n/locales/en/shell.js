@@ -81,6 +81,11 @@ export default {
     weeksAgo: '{count}w ago',
   },
   common: {
+    loading: 'Loading…',
+    noData: 'No data to show yet.',
+    loadError: 'This section could not be loaded.',
+    previousPage: 'Previous page',
+    nextPage: 'Next page',
     close: 'Close',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',

@@ -199,10 +199,11 @@ Progress is tracked with the checkboxes below; update this file as work lands.
 | `createToken(name)` / `revokeToken(id)` | — | No staff endpoint: hide in live mode (PATs are created backend-side). |
 | `resetDemoData()` | — | Demo-only; hide in live mode. |
 
-- [ ] Remaining in Phase 3: per-view loading/empty states from `isLoading`/`isLoaded`, pagination UI
-      from `apiMeta` (`?page=` only), rent-charge reads (no pinned list endpoint), and wiring the
-      gateway checkout / reports into views (Phase 4). Failures already notify with `error_code`
-      keys via `usePageLoad`; successful actions still notify from the views.
+- [x] Per-view loading/empty/error states via shared `PageState` and `PaginationBar`; `usePageLoad`
+      re-runs on `?page=`/`?q=` changes, and ten data views pass those query values to `load*`.
+- [ ] Still pending: rent-charge reads (no pinned list endpoint) and gateway checkout / reports
+      wiring (Phase 4). Failures notify with `error_code` keys via `usePageLoad`; successful actions
+      notify from the views.
 - [ ] Known contract gaps: no rent-charge list, no user-status endpoint, no PAT/workspace endpoints,
       no lease-rent-revision endpoint, no maintenance-comment list; affected controls are hidden
       until a pinned contract exists.
@@ -398,7 +399,8 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
       mapping, currency-aware formatting, 11 API-backed mutations and `usePageLoad` hooks in ten
       views. Phase-end review fixes applied (pinned enum/payload fields, object-shaped permission
       catalogue, dashboard section joins, tenant_id and sparse-unit mapping, org-switch reload,
-      hidden demo-only controls, async action errors); 77 tests passing and `npm run build` passing.
+      hidden demo-only controls, async action errors, shared PageState/PaginationBar with `?page=`/`?q=`
+      reloading); 80 tests passing and `npm run build` passing.
 - [x] Architecture decision 2026-11-29: **live-only** (no demo mode). Seed data stays only as a
       migration scaffold until parity (`P5.3`). `AGENTS.md` and `docs/SPEC.md` were rewritten to the
       API-only target with explicit temporary-migration notes; the unused `apiMode`/`isLive` exports
@@ -410,6 +412,6 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
 | 0 — Groundwork | `P0.1`, `P0.2`, `P0.3` done | 2026-11-29 | Synced four specs from `http://zoniq.test`; re-synced after F-36 (`473cd7b`) so staff has 74 paths incl. `/dashboard/summary`. Dashboard decision: use the dedicated endpoint (no client-side aggregation). |
 | 1 — API client | All tasks done | 2026-11-30 | Toolchain, `src/api/{client,errors,index,token,signedUrl}.js`, `resources/*`, en/bn errors and 42 tests. Every resource verb+path is checked against the pinned specs; report exports return raw bytes. `npm run build` passes. Phase 1 commits `64afb71` onward. |
 | 2 — Auth & mode switch | Done | 2026-11-30 | Real login/register/logout with bearer tokens, 401 clearing, App.vue redirect, persistence removed. Review fixes: plan selector removed (no pinned plan field), stale demo copy replaced, single toast on sign-out, guard/redirect/SignupView tests, raw-@ check over all messages, storage-safe token writes. 61 tests pass; `npm run build` passes. |
-| 3 — Store API-backed | In progress (read pipeline + core mutations + review fixes done) | 2026-11-30 | Mappers, api state/getters, paginated load actions, F-36 dashboard joins, BDT formatting, 11 API-backed mutations, view load hooks. Review fixes: object-shaped permissions, pinned enums/country/password/category fields, guarded sorts, tenant_id mapping, sparse-unit merge, org-switch reload, demo-only controls hidden, async action toasts. 77 tests pass; `npm run build` passes. |
+| 3 — Store API-backed | Complete (except documented contract gaps) | 2026-11-30 | Mappers, api state/getters, paginated load actions, F-36 dashboard joins, BDT formatting, 11 API-backed mutations, view load hooks. Review fixes: object-shaped permissions, pinned enums/country/password/category fields, guarded sorts, tenant_id mapping, sparse-unit merge, org-switch reload, demo-only controls hidden, async action toasts. 77 tests pass; `npm run build` passes. |
 | 4 — API-only modules | Not started | — | After core parity. |
 | 5 — Hardening + `P5.3` demo removal | Not started | — | Includes conventions rewrite in `AGENTS.md` / `SPEC.md`. |

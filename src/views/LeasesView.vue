@@ -3,6 +3,8 @@ import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Search, FileText, ArrowUpRight, TrendingUp, Clock, AlertCircle, SlidersHorizontal, X } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import PageState from '@/components/PageState.vue'
+import PaginationBar from '@/components/PaginationBar.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import DetailDrawer from '@/components/DetailDrawer.vue'
 import { currency, formatDate, initials, titleCase } from '@/utils/format'
@@ -122,14 +124,18 @@ const drawerFields = computed(() => {
   ]
 })
 usePageLoad({
-  properties: () => store.loadProperties(),
-  leases: () => store.loadLeases(),
-  proposals: () => store.loadProposals(),
+  properties: () => store.loadProperties({ page: Number(route.query.page) || 1, q: route.query.q }),
+  leases: () => store.loadLeases({ page: Number(route.query.page) || 1, q: route.query.q }),
+  proposals: () => store.loadProposals({ page: Number(route.query.page) || 1, q: route.query.q }),
 })
+function setPage(page) {
+  router.push({ query: { ...route.query, page: String(page) } })
+}
 </script>
 
 <template>
   <div class="page">
+    <PageState :loading="store.isLoading('leases')" :error="store.apiError('leases')" :empty="store.isLoaded('leases') && store.leases.length === 0" />
     <div class="page-header">
       <div>
         <h1 class="page-title">{{ t('leases.title') }}</h1>
@@ -317,6 +323,7 @@ usePageLoad({
         </button>
       </template>
     </DetailDrawer>
+    <PaginationBar :meta="store.apiMeta('leases')" :model-value="Number(route.query.page) || 1" @update:model-value="setPage" />
   </div>
 </template>
 

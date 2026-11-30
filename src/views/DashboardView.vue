@@ -6,6 +6,8 @@ import {
   CalendarClock, Clock, Receipt, TrendingUp, CircleDollarSign, AlertTriangle,
 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import PageState from '@/components/PageState.vue'
+import PaginationBar from '@/components/PaginationBar.vue'
 import { runAction } from '@/composables/useAction'
 import StatCard from '@/components/StatCard.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
@@ -42,16 +44,20 @@ function reject(id) {
   runAction(() => store.rejectProposal(id), 'dashboard.proposalRejected', 'info')
 }
 usePageLoad({
-  dashboard: () => store.loadDashboard(),
-  properties: () => store.loadProperties(),
-  payments: () => store.loadPayments(),
-  proposals: () => store.loadProposals(),
-  maintenance: () => store.loadMaintenance(),
+  dashboard: () => store.loadDashboard({ page: Number(route.query.page) || 1, q: route.query.q }),
+  properties: () => store.loadProperties({ page: Number(route.query.page) || 1, q: route.query.q }),
+  payments: () => store.loadPayments({ page: Number(route.query.page) || 1, q: route.query.q }),
+  proposals: () => store.loadProposals({ page: Number(route.query.page) || 1, q: route.query.q }),
+  maintenance: () => store.loadMaintenance({ page: Number(route.query.page) || 1, q: route.query.q }),
 })
+function setPage(page) {
+  router.push({ query: { ...route.query, page: String(page) } })
+}
 </script>
 
 <template>
   <div class="page">
+    <PageState :loading="store.isLoading('dashboard')" :error="store.apiError('dashboard')" :empty="store.isLoaded('dashboard') && store.dashboardStats.properties.length === 0" />
     <div class="page-header">
       <div>
         <p class="eyebrow" style="margin-bottom: 6px">{{ today }}</p>
@@ -284,6 +290,7 @@ usePageLoad({
         </div>
       </section>
     </div>
+    <PaginationBar :meta="store.apiMeta('dashboard')" :model-value="Number(route.query.page) || 1" @update:model-value="setPage" />
   </div>
 </template>
 

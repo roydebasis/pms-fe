@@ -81,6 +81,11 @@ export default {
     weeksAgo: '{count} সপ্তাহ আগে',
   },
   common: {
+    loading: 'লোড হচ্ছে…',
+    noData: 'এখন দেখানোর মতো তথ্য নেই।',
+    loadError: 'এই বিভাগটি লোড করা যায়নি।',
+    previousPage: 'আগের পৃষ্ঠা',
+    nextPage: 'পরবর্তী পৃষ্ঠা',
     close: 'বন্ধ',
     openMenu: 'মেনু খুলুন',
     closeMenu: 'মেনু বন্ধ করুন',

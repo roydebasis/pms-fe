@@ -4,6 +4,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Check, X, TrendingUp, Clock, CalendarClock, ArrowUpRight, Search, FileCheck2, SlidersHorizontal } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import PageState from '@/components/PageState.vue'
+import PaginationBar from '@/components/PaginationBar.vue'
 import { runAction } from '@/composables/useAction'
 import StatCard from '@/components/StatCard.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
@@ -175,14 +177,18 @@ async function reject(id) {
   }
 }
 usePageLoad({
-  properties: () => store.loadProperties(),
-  leases: () => store.loadLeases(),
-  proposals: () => store.loadProposals(),
+  properties: () => store.loadProperties({ page: Number(route.query.page) || 1, q: route.query.q }),
+  leases: () => store.loadLeases({ page: Number(route.query.page) || 1, q: route.query.q }),
+  proposals: () => store.loadProposals({ page: Number(route.query.page) || 1, q: route.query.q }),
 })
+function setPage(page) {
+  router.push({ query: { ...route.query, page: String(page) } })
+}
 </script>
 
 <template>
   <div class="page">
+    <PageState :loading="store.isLoading('proposals')" :error="store.apiError('proposals')" :empty="store.isLoaded('proposals') && store.proposalsDetailed.length === 0" />
     <div class="page-header">
       <div>
         <h1 class="page-title">{{ t('proposals.title') }}</h1>
@@ -358,6 +364,7 @@ usePageLoad({
         </template>
       </template>
     </DetailDrawer>
+    <PaginationBar :meta="store.apiMeta('proposals')" :model-value="Number(route.query.page) || 1" @update:model-value="setPage" />
   </div>
 </template>
 

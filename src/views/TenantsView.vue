@@ -4,6 +4,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Search, Users, ArrowUpRight, Mail, Phone, Receipt, SlidersHorizontal, X } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import PageState from '@/components/PageState.vue'
+import PaginationBar from '@/components/PaginationBar.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import DetailDrawer from '@/components/DetailDrawer.vue'
 import { currency, formatDate, initials } from '@/utils/format'
@@ -99,14 +101,18 @@ const drawerFields = computed(() => {
   ]
 })
 usePageLoad({
-  properties: () => store.loadProperties(),
-  leases: () => store.loadLeases(),
-  tenants: () => store.loadTenants(),
+  properties: () => store.loadProperties({ page: Number(route.query.page) || 1, q: route.query.q }),
+  leases: () => store.loadLeases({ page: Number(route.query.page) || 1, q: route.query.q }),
+  tenants: () => store.loadTenants({ page: Number(route.query.page) || 1, q: route.query.q }),
 })
+function setPage(page) {
+  router.push({ query: { ...route.query, page: String(page) } })
+}
 </script>
 
 <template>
   <div class="page">
+    <PageState :loading="store.isLoading('tenants')" :error="store.apiError('tenants')" :empty="store.isLoaded('tenants') && store.tenantsDetailed.length === 0" />
     <div class="page-header">
       <div>
         <h1 class="page-title">{{ t('tenants.title') }}</h1>
@@ -264,6 +270,7 @@ usePageLoad({
         </button>
       </template>
     </DetailDrawer>
+    <PaginationBar :meta="store.apiMeta('tenants')" :model-value="Number(route.query.page) || 1" @update:model-value="setPage" />
   </div>
 </template>
 
