@@ -1,0 +1,20 @@
+export default {
+  reports: {
+    monthlyIncome: 'Monthly income',
+    propertyIncome: 'Income by property',
+    incomeVsExpense: 'Income vs expense',
+    from: 'From',
+    to: 'To',
+    allProperties: 'All properties',
+    run: 'Run report',
+    exportCsv: 'Export CSV',
+    exportXlsx: 'Export XLSX',
+    period: 'Period',
+    income: 'Income',
+    expense: 'Expense',
+    net: 'Net',
+    property: 'Property',
+    total: 'Total',
+    empty: 'No rows for this period.',
+  },
+}

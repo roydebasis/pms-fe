@@ -215,7 +215,8 @@ updates + shared components/tokens + light/dark/narrow verification.
 - [x] `P4.1` Expenses (F-24) — `/expenses` route + nav, `ExpensesView` with search/category filters,
       create/edit/remove via pinned endpoints, private signed receipt link, en/bn keys and tests.
       Receipt upload UI is not included in this task.
-- [ ] Reports (F-25) — monthly income, property income, income vs expense, CSV/XLSX export.
+- [x] `P4.2` Reports (F-25) — `/reports` route + nav, three report types with date/property filters,
+      CSV/XLSX blob export, en/bn keys and tests.
 - [ ] Audit timeline (F-29) — `GET /audit-events`.
 - [ ] Notifications (F-22) — list, mark read, read all.
 - [ ] Payment methods & gateway checkout (F-27/F-31) — read `GET /payment-methods`, pick by `gateway`;
@@ -415,5 +416,5 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
 | 1 — API client | All tasks done | 2026-11-30 | Toolchain, `src/api/{client,errors,index,token,signedUrl}.js`, `resources/*`, en/bn errors and 42 tests. Every resource verb+path is checked against the pinned specs; report exports return raw bytes. `npm run build` passes. Phase 1 commits `64afb71` onward. |
 | 2 — Auth & mode switch | Done | 2026-11-30 | Real login/register/logout with bearer tokens, 401 clearing, App.vue redirect, persistence removed. Review fixes: plan selector removed (no pinned plan field), stale demo copy replaced, single toast on sign-out, guard/redirect/SignupView tests, raw-@ check over all messages, storage-safe token writes. 61 tests pass; `npm run build` passes. |
 | 3 — Store API-backed | Complete (except documented contract gaps) | 2026-11-30 | Mappers, api state/getters, paginated load actions, F-36 dashboard joins, BDT formatting, 11 API-backed mutations, view load hooks. Review fixes: object-shaped permissions, pinned enums/country/password/category fields, guarded sorts, tenant_id mapping, sparse-unit merge, org-switch reload, demo-only controls hidden, async action toasts. 77 tests pass; `npm run build` passes. |
-| 4 — API-only modules | `P4.1` done | 2026-11-30 | Expenses module added (route/nav/view/i18n/tests); 83 tests pass, `npm run build` passes. |
+| 4 — API-only modules | `P4.1`, `P4.2` done | 2026-11-30 | Expenses and Reports modules added (routes/nav/views/i18n/tests); 86 tests pass, `npm run build` passes. |
 | 5 — Hardening + `P5.3` demo removal | Not started | — | Includes conventions rewrite in `AGENTS.md` / `SPEC.md`. |

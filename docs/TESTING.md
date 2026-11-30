@@ -91,8 +91,8 @@ tests/
 | E2E (later) | Login → dashboard → one mutation, in both themes and a narrow viewport |
 
 Run `npm run test:coverage` at the end of each phase and record the result in the plan's progress log.
-Current result after `P4.1`: **83 tests passing**, including mapper, load-action,
-mutation-action, shared page-state and Expenses view suites. `src/api/*` remains at ~99%
+Current result after `P4.2`: **86 tests passing**, including mapper, load-action,
+mutation-action, shared page-state, Expenses and Reports view suites. `src/api/*` remains at ~99%
 statements; global percentages now include every lazily imported view pulled in by the router-guard
 test, so the overall figure is lower until those views get their own tests. `client.js` and
 `signedUrl.js` are fully covered;

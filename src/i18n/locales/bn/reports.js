@@ -1,0 +1,20 @@
+export default {
+  reports: {
+    monthlyIncome: 'মাসিক আয়',
+    propertyIncome: 'সম্পত্তি অনুযায়ী আয়',
+    incomeVsExpense: 'আয় ও ব্যয়',
+    from: 'শুরু',
+    to: 'শেষ',
+    allProperties: 'সব সম্পত্তি',
+    run: 'রিপোর্ট চালান',
+    exportCsv: 'CSV রপ্তানি',
+    exportXlsx: 'XLSX রপ্তানি',
+    period: 'সময়কাল',
+    income: 'আয়',
+    expense: 'ব্যয়',
+    net: 'নিট',
+    property: 'সম্পত্তি',
+    total: 'মোট',
+    empty: 'এই সময়কালে কোনো সারি নেই।',
+  },
+}

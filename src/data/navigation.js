@@ -8,6 +8,7 @@ import {
   CreditCard,
   TrendingUp,
   Wallet,
+  BarChart3,
   Wrench,
   ShieldCheck,
   Settings,
@@ -34,6 +35,7 @@ export const navGroups = [
       { labelKey: 'nav.payments', to: '/payments', icon: CreditCard },
       { labelKey: 'nav.proposals', to: '/proposals', icon: TrendingUp },
       { labelKey: 'nav.expenses', to: '/expenses', icon: Wallet },
+      { labelKey: 'nav.reports', to: '/reports', icon: BarChart3 },
     ],
   },
   {

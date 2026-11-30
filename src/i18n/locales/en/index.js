@@ -15,11 +15,13 @@ import roles from './roles'
 import settings from './settings'
 import errors from './errors'
 import expenses from './expenses'
+import reports from './reports'
 
 export default {
   ...shell,
   ...errors,
   ...expenses,
+  ...reports,
   ...landing,
   ...auth,
   ...dashboard,

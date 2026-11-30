@@ -14,6 +14,7 @@ A modern, responsive single-page application for property management, built with
 - **Properties, Units, Leases, Tenants, Rent charges and Rent proposals** — each has a collapsible advanced-filter panel for the most useful domain fields (rent/balance ranges, dates, occupancy, tenant contact details, and more), with an active-filter count and one-click clear.
 - **Rent proposals** — status tabs with API-backed **approve / decline** actions; the backend applies the rent change and the UI reloads the affected data.
 - **Expenses** — organization costs with category filters, create/edit/remove flows and private signed receipt links.
+- **Reports** — monthly income, income by property and income-vs-expense views with CSV/XLSX export.
 - **Maintenance** — kanban board and list views, status transitions, comments and a new-request form.
 - **Users** — team members and residents with an invite form using the pinned registration fields.
 - **Roles & permissions** — role cards with a live permission matrix and membership lists.

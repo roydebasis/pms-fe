@@ -80,6 +80,12 @@ const routes = [
     meta: { titleKey: 'route.expensesTitle', subtitleKey: 'route.expensesSubtitle', groupKey: 'nav.finance' },
   },
   {
+    path: '/reports',
+    name: 'reports',
+    component: () => import('@/views/ReportsView.vue'),
+    meta: { titleKey: 'route.reportsTitle', subtitleKey: 'route.reportsSubtitle', groupKey: 'nav.finance' },
+  },
+  {
     path: '/maintenance',
     name: 'maintenance',
     component: () => import('@/views/MaintenanceView.vue'),

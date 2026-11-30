@@ -558,6 +558,32 @@ export const useAppStore = defineStore('app', {
       return this.roles
     },
 
+    async loadReport(type, query = {}) {
+      const reader = {
+        'monthly-income': staffResources.reports.monthlyIncome,
+        'property-income': staffResources.reports.propertyIncome,
+        'income-vs-expense': staffResources.reports.incomeVsExpense,
+      }[type]
+      if (!reader) throw new Error(`Unknown report type: ${type}`)
+      this.api.loading.reports = true
+      this.api.error.reports = null
+      try {
+        this.report = await reader(query)
+        this.api.loaded.reports = true
+        return this.report
+      } catch (error) {
+        this.api.error.reports = error
+        this.api.loaded.reports = false
+        throw error
+      } finally {
+        this.api.loading.reports = false
+      }
+    },
+
+    async exportReport(query) {
+      return staffResources.reports.export(query)
+    },
+
     async createExpense(payload) {
       await staffResources.expenses.create(payload)
       await this.loadExpenses()
