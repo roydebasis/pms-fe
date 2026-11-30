@@ -2,8 +2,7 @@ import { ref } from 'vue'
 import { staffResources } from '@/api'
 import { clearAllTokens, getToken, setToken, setUnauthenticatedHandler } from '@/api/token'
 
-// Auth is derived from a real staff bearer token. The temporary zoniq-auth
-// flag is cleared on session changes and removed with the demo scaffold in P5.3.
+// Auth is derived from a real staff bearer token; no demo flag remains.
 export const isAuthenticated = ref(Boolean(getToken('staff')))
 // Suppresses the global "session expired" toast during an intentional sign-out.
 export const isLoggingOut = ref(false)
@@ -54,11 +53,6 @@ export function clearSession() {
   currentUser.value = null
   organizations.value = []
   activeOrganizationId.value = null
-  try {
-    localStorage.removeItem('zoniq-auth')
-  } catch {
-    // Storage may be unavailable; in-memory state is still cleared.
-  }
 }
 
 export async function logout() {

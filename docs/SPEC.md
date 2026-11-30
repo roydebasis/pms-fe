@@ -2,9 +2,9 @@
 
 ## 1. Purpose and boundaries
 
-Zoniq UI is a single-page property-management admin UI backed by the `pms-be` API — **live-only is the target architecture**. Pinia is the runtime state container; its actions call a single API client and API DTOs are authoritative.
+Zoniq UI is a single-page property-management admin UI backed by the `pms-be` API — **live-only**. Pinia is the runtime state container; its actions call a single API client and API DTOs are authoritative.
 
-**Migration state:** `src/data/seed.js`, `loadState()` / `resetDemoData()` and the `zoniq-auth` flag remain temporarily until live API parity is reached; they must not be extended. The domain-state persistence watcher and the auth/login demo UI were removed in Phase 2. Final removal is task `P5.3` in `docs/LIVE_API_IMPLEMENTATION_PLAN.md`.
+All domain data comes from the pinned v1 endpoints; there is no seed dataset, demo flag or domain-state persistence.
 
 Out of scope: implementing backend endpoints, calling webhook routes from the UI, or fetching OpenAPI specs at runtime. Contracts are pinned in `docs/api/openapi/` and refreshed with `npm run api:sync`; see `docs/API_INTEGRATION.md`.
 
@@ -38,7 +38,7 @@ localStorage (target): token / zoniq-theme / zoniq-locale — no domain data
 - `src/api/` (in progress) — single HTTP client used by store actions; views continue to call store actions. `client.js`, `errors.js`, `token.js`, `index.js`, `signedUrl.js` and surface-specific `resources/*` landed in `P1.0`–`P1.4`; no resource path exists outside the pinned specs.
 - `docs/LIVE_API_IMPLEMENTATION_PLAN.md` — tracked, phased implementation plan for live mode, with task IDs, AI execution protocol and decision gates.
 - `docs/TESTING.md` — test toolchain (Vitest/MSW/happy-dom), layout, rules and verification ladder; scripts added in `P1.0`.
-- The ERD mapping below describes the temporary demo dataset; API DTOs are authoritative (e.g. `lease_tenants` was replaced by `lease_renters`, and F-24…F-31 resources exist only via the API). The mapping is retained until `P5.3` removes seed data.
+- The ERD mapping below is historical domain context only; API DTOs are authoritative (e.g. `lease_tenants` was replaced by `lease_renters`, and F-24…F-36 resources exist only via the API).
 
 ## 3. ERD → implementation mapping
 
@@ -66,7 +66,7 @@ Relationships are expressed with the ERD foreign keys and resolved in getters (`
 
 ## 4. State contract
 
-**Target contract (after `P5.3`):**
+**State contract:**
 
 - Token keys: **`zoniq-token-staff`**, **`zoniq-token-renter`**, **`zoniq-token-platform`** — per-surface, never logged, never in Pinia `$state`.
 - Theme key: **`zoniq-theme`** (`light` | `dark`); applied to `document.documentElement.dataset.mode`.
@@ -74,15 +74,13 @@ Relationships are expressed with the ERD foreign keys and resolved in getters (`
 - No domain data in localStorage; all entities come from the API and are held in Pinia memory.
 - Auth is derived from a valid token and enforced by the router guard via `src/composables/useAuth.js`.
 
-**Temporary migration keys (removed in `P5.3`):** `zoniq-auth` (demo boolean, cleared on session changes) and any legacy `zoniq-ui-state-v1` payload left in a browser. `loadState()` and `resetDemoData()` exist only to keep the demo scaffold running until parity; do not extend them. The app no longer writes `zoniq-ui-state-v1`.
+No legacy keys are read or written. A browser may still contain an old `zoniq-ui-state-v1` payload from a previous build; it is ignored.
 
 ### Mutation actions
 
-`approveProposal`, `rejectProposal`, `recordPayment`, `updateMaintenanceStatus`, `addMaintenanceRequest`, `addComment`, `createProperty`, `createUnit`, `createUser`, `updateUserStatus`, `toggleRolePermission`, `createToken`, `revokeToken`, `setOrganization`, `createWorkspace`, `resetDemoData`.
+Mutations include `approveProposal`, `rejectProposal`, `recordPayment`, `updateMaintenanceStatus`, `addMaintenanceRequest`, `addComment`, `createProperty`, `createUnit`, `createUser`, `toggleRolePermission`, `setOrganization`, expense/notification/role/avatar/document actions, and the `load*` read actions. Session data (`organizations`, `activeOrganizationId`) is hydrated from the login/register payload via `hydrateSession`; no local-only mutations remain.
 
-`createWorkspace(name)` adds an organization on a Starter trial, clones the default system roles and their permissions from organization 1, adds the current user as an Admin member of the new organization, and switches to it. New workspaces start with no properties, units, leases or charges.
-
-Approving a proposal additionally appends a `LEASE_RENT_REVISION`, updates the lease's `monthly_rent`, and adjusts an open `RENT_CHARGE` for that lease.
+Approving a proposal is handled by the backend; the UI reloads proposals and the dashboard summary afterwards.
 
 ## 5. UI conventions
 
@@ -109,9 +107,8 @@ Approving a proposal additionally appends a `LEASE_RENT_REVISION`, updates the l
 ## 7. Known limitations
 
 - Permissions are display/edit data only; the UI does not enforce them (the backend does).
-- Until `P5.3`, demo seed data still powers the gated views; live API parity is incomplete.
-- Workspace creation and personal access tokens have no pinned staff endpoint, so those controls are hidden in live mode.
+- Workspace creation, PATs and user-status changes have no pinned endpoint and their controls are hidden.
 - The renter portal and platform admin surfaces are planned but not implemented in this UI.
 - The UI never calls webhook routes; gateway settlement is backend-only.
-- Backend F-32…F-36 (occupant identity documents, typed lease documents/checklist, avatars & logos,
-  staff dashboard summary) are in the pinned specs but their UI modules are not implemented yet.
+- Backend F-32…F-36 modules (identity documents, typed lease documents, avatars/logos, staff dashboard
+  summary) are implemented against the pinned specs.

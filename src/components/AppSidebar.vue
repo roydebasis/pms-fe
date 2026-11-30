@@ -13,7 +13,7 @@ const emit = defineEmits(['close'])
 const { t } = useI18n()
 const route = useRoute()
 const store = useAppStore()
-const org = computed(() => store.currentOrganization)
+const org = computed(() => store.currentOrganization ?? {})
 
 function isActive(to) {
   return route.path === to || route.path.startsWith(`${to}/`)

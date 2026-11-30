@@ -47,16 +47,14 @@ backend). Bearer tokens are used, so cross-origin cookies are not required.
   metadata, so render initials until `path_set` is true.
 - `CheckPlanStatus` returns `402` with `PLAN_EXPIRED`; handle it globally.
 
-## State strategy (live-only target)
+## State strategy (live-only)
 
-The target is a live-only app: store actions call the `src/api/` client and
-replace store state with API DTOs. There is **no** `VITE_API_MODE` switch.
-localStorage keeps only the per-surface token, theme and locale.
-
-The bundled `seed.js` / `$state` persistence / `zoniq-auth` flag are temporary
-migration scaffolding, not a supported mode. They are removed in `P5.3` of
-[`LIVE_API_IMPLEMENTATION_PLAN.md`](LIVE_API_IMPLEMENTATION_PLAN.md), which also
-describes the phases. Views keep calling store actions throughout.
+Store actions call the `src/api/` client and replace store state with API DTOs.
+There is **no** `VITE_API_MODE` switch. localStorage keeps only the per-surface
+token, theme and locale. The former `seed.js` / `$state` persistence /
+`zoniq-auth` scaffold was removed in `P5.3`; see
+[`LIVE_API_IMPLEMENTATION_PLAN.md`](LIVE_API_IMPLEMENTATION_PLAN.md) for the
+phase record. Views keep calling store actions throughout.
 
 ## Module → surface map
 

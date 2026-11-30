@@ -3,10 +3,6 @@ export default {
     brandTagline: 'property cloud',
     workspace: 'Workspace',
     plan: '{plan} plan · {status}',
-    demoWorkspace: 'Demo workspace',
-    demoHint: 'All data is local to your browser.',
-    resetDemo: 'Reset demo data',
-    demoRestored: 'Demo data restored to its original state',
     helpSupport: 'Help & support',
   },
   nav: {
@@ -49,14 +45,6 @@ export default {
     activity: 'Activity',
     markAllRead: 'Mark all read',
     switchWorkspace: 'Switch workspace',
-    createWorkspace: 'Create workspace',
-    createTitle: 'Create a workspace',
-    createSubtitle: 'Start with an empty portfolio and a fresh set of roles',
-    workspaceName: 'Workspace name',
-    workspaceNamePlaceholder: 'e.g. Cedar Management',
-    createHint: "You'll be added as the Admin. The workspace starts on a Starter trial with no properties.",
-    nameRequired: 'Enter a workspace name',
-    created: '{name} created — you are the admin',
     switched: 'Switched to {name}',
     profileSettings: 'Workspace settings',
     lightAppearance: 'Light appearance',
@@ -65,7 +53,6 @@ export default {
     darkMode: 'Dark mode',
     language: 'Language',
     cancel: 'Cancel',
-    create: 'Create workspace',
   },
   activity: {
     event: {

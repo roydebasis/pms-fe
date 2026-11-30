@@ -26,7 +26,9 @@ async function refresh() {
   }
 }
 
-onMounted(() => store.loadDocumentCategories().catch(() => {}))
+onMounted(() => store.loadDocumentCategories().catch((error) => {
+  notify(t(error?.i18nKey ?? 'errors.SERVER_ERROR'), 'error')
+}))
 watch(() => store.leases, (leases) => {
   if (!leaseId.value && leases?.length) leaseId.value = leases[0].id
 }, { immediate: true })

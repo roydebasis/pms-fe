@@ -7,10 +7,11 @@ const notify = vi.fn()
 const isAuthenticated = ref(false)
 const isLoggingOut = ref(false)
 const activeOrganizationId = ref(1)
+const organizations = ref([])
 
-vi.mock('@/composables/useAuth', () => ({ isAuthenticated, isLoggingOut, activeOrganizationId }))
+vi.mock('@/composables/useAuth', () => ({ isAuthenticated, isLoggingOut, activeOrganizationId, organizations }))
 vi.mock('@/stores/app', () => ({
-  useAppStore: () => ({ activeOrganizationId: 1, $state: {} }),
+  useAppStore: () => ({ activeOrganizationId: 1, $state: {}, hydrateSession: vi.fn() }),
 }))
 vi.mock('@/composables/useUi', () => ({ notify, toastStack: [], applyTheme: () => {} }))
 vi.mock('vue-router', async () => {

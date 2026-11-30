@@ -32,8 +32,10 @@ async function upload(kind) {
     ? await runAction(() => store.uploadUserAvatar(currentUser.value?.id, form), 'avatars.uploaded')
     : await runAction(() => store.uploadOrganizationLogo(store.activeOrganizationId, form), 'avatars.uploaded')
   if (!ok) return
-  if (kind === 'user') userMeta.value = await store.userAvatar(currentUser.value?.id)
-  else logoMeta.value = await store.organizationLogo(store.activeOrganizationId)
+  await runAction(async () => {
+    if (kind === 'user') userMeta.value = await store.userAvatar(currentUser.value?.id)
+    else logoMeta.value = await store.organizationLogo(store.activeOrganizationId)
+  })
 }
 
 async function open(meta) {

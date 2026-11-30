@@ -136,7 +136,7 @@ function setPage(page) {
     <div class="page-header">
       <div>
         <h1 class="page-title">{{ t('properties.title') }}</h1>
-        <p class="page-subtitle">{{ t('properties.subtitle', { count: store.propertiesWithStats.length, name: store.currentOrganization.name }) }}</p>
+        <p class="page-subtitle">{{ t('properties.subtitle', { count: store.propertiesWithStats.length, name: store.currentOrganization?.name }) }}</p>
       </div>
       <button class="btn btn-primary" @click="showCreate = true"><Plus :size="16" /> {{ t('properties.addProperty') }}</button>
     </div>

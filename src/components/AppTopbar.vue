@@ -11,7 +11,7 @@ import {
 import { navGroups } from '@/data/navigation'
 import { useAppStore } from '@/stores/app'
 import { theme, toggleTheme, notify } from '@/composables/useUi'
-import { logout } from '@/composables/useAuth'
+import { currentUser, logout } from '@/composables/useAuth'
 import { runAction } from '@/composables/useAction'
 import { currency, relativeDate, initials } from '@/utils/format'
 
@@ -27,7 +27,14 @@ const root = ref(null)
 const searchInput = ref(null)
 const openMenu = ref(null)
 const query = ref('')
-const unread = ref(true)
+const unread = computed(() => (store.notifications ?? []).some((item) => !item.read_at))
+
+async function markAllRead() {
+  await runAction(async () => {
+    await store.markAllNotificationsRead()
+    await store.loadNotifications()
+  }, 'notifications.markAll')
+}
 
 function toggleMenu(name) {
   openMenu.value = openMenu.value === name ? null : name
@@ -52,6 +59,7 @@ function onKeydown(event) {
 onMounted(() => {
   document.addEventListener('click', onDocumentClick)
   document.addEventListener('keydown', onKeydown)
+  store.loadNotifications().catch(() => {})
 })
 onBeforeUnmount(() => {
   document.removeEventListener('click', onDocumentClick)
@@ -60,7 +68,7 @@ onBeforeUnmount(() => {
 
 const pageTitle = computed(() => (route.meta.titleKey ? t(route.meta.titleKey) : t('shell.workspace')))
 const pageGroup = computed(() => (route.meta.groupKey ? t(route.meta.groupKey) : t('nav.overview')))
-const currentUser = computed(() => store.userById(1) || store.orgUsers[0])
+
 const currentUserInitials = computed(() => initials(currentUser.value?.name || ''))
 
 const activityIcon = {
@@ -216,7 +224,7 @@ async function signOut() {
         <div v-if="openMenu === 'notifications'" class="dropdown notifications-dropdown">
           <div class="dropdown-head">
             <strong>{{ t('topbar.activity') }}</strong>
-            <button class="link-button" @click="unread = false">{{ t('topbar.markAllRead') }}</button>
+            <button class="link-button" type="button" @click="markAllRead">{{ t('topbar.markAllRead') }}</button>
           </div>
           <div class="notification-list">
             <div v-for="item in store.activityFeed" :key="item.id" class="notification-item">
@@ -229,6 +237,7 @@ async function signOut() {
               </div>
               <span v-if="item.amount" class="notification-amount">{{ currency(item.amount) }}</span>
             </div>
+            <button class="menu-option" type="button" @click="router.push('/notifications'); closeMenus()">{{ t('nav.notifications') }}</button>
           </div>
         </div>
       </div>
@@ -237,8 +246,8 @@ async function signOut() {
 
       <div class="dropdown-anchor">
         <button class="org-button" @click="toggleMenu('org')">
-          <span class="org-avatar">{{ initials(store.currentOrganization.name) }}</span>
-          <span class="org-name">{{ store.currentOrganization.name }}</span>
+          <span class="org-avatar">{{ initials(store.currentOrganization?.name) }}</span>
+          <span class="org-name">{{ store.currentOrganization?.name }}</span>
           <ChevronsUpDown :size="14" />
         </button>
         <div v-if="openMenu === 'org'" class="dropdown org-dropdown">

@@ -6,6 +6,7 @@ import {
   CalendarClock, Clock, Receipt, TrendingUp, CircleDollarSign, AlertTriangle,
 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import { currentUser } from '@/composables/useAuth'
 import PageState from '@/components/PageState.vue'
 import PaginationBar from '@/components/PaginationBar.vue'
 import { runAction } from '@/composables/useAction'
@@ -61,8 +62,8 @@ function setPage(page) {
     <div class="page-header">
       <div>
         <p class="eyebrow" style="margin-bottom: 6px">{{ today }}</p>
-        <h1 class="page-title">{{ greeting }}, Alex 👋</h1>
-        <p class="page-subtitle">{{ t('dashboard.subtitle', { name: store.currentOrganization.name }) }}</p>
+        <h1 class="page-title">{{ greeting }}, {{ currentUser?.name }} 👋</h1>
+        <p class="page-subtitle">{{ t('dashboard.subtitle', { name: store.currentOrganization?.name }) }}</p>
       </div>
       <div class="row gap-8">
         <button class="btn" @click="router.push('/maintenance')"><Wrench :size="16" /> {{ t('dashboard.maintenance') }}</button>

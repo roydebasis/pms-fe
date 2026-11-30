@@ -4,9 +4,7 @@ Applies to all work in `D:\Projects\HERD\zoniq-ui`. Read `README.md`, `docs/SPEC
 
 ## Scope
 
-This is a Vue 3 SPA backed by the `pms-be` API — **live-only is the target architecture**. API contracts are pinned in `docs/api/openapi/` and refreshed with `npm run api:sync`. Do not invent endpoints, fields or enum values; if the pinned contract does not cover what is needed, stop and ask.
-
-**Migration state:** `src/data/seed.js`, the demo auth flag and the localStorage domain-state watcher are temporary scaffolds kept only until live API parity is reached. They must not be extended with new entities or features. Their removal and the final convention updates are tracked as task `P5.3` in `docs/LIVE_API_IMPLEMENTATION_PLAN.md`. Do not add demo-only code while implementing live features.
+This is a Vue 3 SPA backed by the `pms-be` API — **live-only**. Domain data comes exclusively from the pinned v1 endpoints through `src/api/`; there is no seed dataset, demo mode or domain-state persistence. API contracts are pinned in `docs/api/openapi/` and refreshed with `npm run api:sync`. Do not invent endpoints, fields or enum values; if the pinned contract does not cover what is needed, stop and ask.
 
 ## API-backed conventions
 
@@ -21,10 +19,10 @@ This is a Vue 3 SPA backed by the `pms-be` API — **live-only is the target arc
 
 ## Non-negotiable conventions
 
-1. **API DTOs are canonical.** Data comes from the pinned v1 endpoints through `src/api/`; never add entities or view-local fixtures. `src/data/seed.js` is a temporary migration scaffold only — see the migration note in Scope.
+1. **API DTOs are canonical.** Data comes from the pinned v1 endpoints through `src/api/`; never add entities, fixtures or view-local data.
 2. **State changes belong in the Pinia store** (`src/stores/app.js`). Views call store actions; they never mutate store arrays/objects directly. Add a getter for every derived/joined view.
 3. **All views are query-scoped to `activeOrganizationId`.** Use the existing `org*` getters when adding data to a page.
-4. **No domain data is persisted.** The target state keeps only token, theme (`zoniq-theme`) and locale (`zoniq-locale`) in localStorage. Do not add per-view storage logic; the temporary `zoniq-ui-state-v1` watcher is removed in `P5.3`.
+4. **No domain data is persisted.** localStorage holds only per-surface tokens, `zoniq-theme` and `zoniq-locale`. Do not add per-view or `$state` storage logic.
 5. **One SFC per route** in `src/views/`, registered in `src/router/index.js` with `titleKey`, `subtitleKey` and `groupKey` metadata resolving to `route.*` / `nav.*` keys in `shell.js`. Add matching `labelKey` entries to `src/data/navigation.js` and update `docs/SPEC.md`.
 6. **Reuse shared components**: `BaseModal`, `DetailDrawer`, `StatCard`, `StatusBadge`. Do not rebuild modals, drawers, badges or KPI cards inline — use `<StatCard compact>` for tight KPI strips.
 7. **Use the design tokens in both styling systems.** Hand-written CSS uses `var(--...)` from `src/styles/main.css`; Tailwind v4 utilities use the bridged tokens from `src/styles/tailwind.css` (`bg-primary`, `text-muted`, `border-border`, `dark:text-ink`, etc.). Never hardcode colors or use arbitrary hex values. Prefer the existing shared classes (`card`, `btn`, `badge`, `table`, `toolbar`, `progress`, `field`) and shared components for consistent screens; reach for Tailwind utilities for layout/spacing and new code, with page-specific CSS in a scoped `<style>` block. Tailwind preflight is disabled — do not enable it, since it would reset the existing UI.
@@ -58,7 +56,7 @@ npm run build
 ```
 
 Then check the running app in the browser (light + dark, narrow viewport) for console errors and
-exercise any new interaction against the API. Do not rely on demo reset; live data comes from the backend.
+exercise any new interaction against the API. Live data comes from the backend; there is no demo reset.
 
 ## Review expectations
 

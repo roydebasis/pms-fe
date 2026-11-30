@@ -1,14 +1,14 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Building2, Sun, Moon, Check, ShieldCheck, Bell } from 'lucide-vue-next'
+import { Building2, Sun, Moon, Check, Bell } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import { formatDate, initials } from '@/utils/format'
 import { theme, toggleTheme } from '@/composables/useUi'
 
 const { t } = useI18n()
 const store = useAppStore()
-const org = computed(() => store.currentOrganization)
+const org = computed(() => store.currentOrganization ?? {})
 </script>
 
 <template>
@@ -75,14 +75,14 @@ const org = computed(() => store.currentOrganization)
 .primary-icon { color: var(--primary); }
 .theme-preview { width: 100%; height: 74px; border-radius: 7px; padding: 8px; display: flex; flex-direction: column; gap: 5px; }
 .theme-preview span { display: block; border-radius: 4px; }
-.theme-preview.light { background: #f1f3f8; }
-.theme-preview.light span:nth-child(1) { height: 12px; width: 45%; background: #c7cbd8; }
-.theme-preview.light span:nth-child(2) { flex: 1; background: #fff; }
-.theme-preview.light span:nth-child(3) { height: 10px; width: 70%; background: #dfe2ea; }
-.theme-preview.dark { background: #111827; }
-.theme-preview.dark span:nth-child(1) { height: 12px; width: 45%; background: #374151; }
-.theme-preview.dark span:nth-child(2) { flex: 1; background: #1f2937; }
-.theme-preview.dark span:nth-child(3) { height: 10px; width: 70%; background: #374151; }
+.theme-preview.light { background: var(--surface-2); }
+.theme-preview.light span:nth-child(1) { height: 12px; width: 45%; background: var(--border-strong); }
+.theme-preview.light span:nth-child(2) { flex: 1; background: var(--surface); }
+.theme-preview.light span:nth-child(3) { height: 10px; width: 70%; background: var(--border); }
+.theme-preview.dark { background: var(--bg); }
+.theme-preview.dark span:nth-child(1) { height: 12px; width: 45%; background: var(--border-strong); }
+.theme-preview.dark span:nth-child(2) { flex: 1; background: var(--surface-2); }
+.theme-preview.dark span:nth-child(3) { height: 10px; width: 70%; background: var(--border-strong); }
 .token-code { padding: 3px 8px; border-radius: 5px; background: var(--surface-3); font-size: 11.5px; color: var(--text-muted); }
 @media (max-width: 900px) { .settings-grid { grid-template-columns: 1fr; } }
 </style>

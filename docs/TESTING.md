@@ -54,7 +54,7 @@ tests/
 │   ├── api/errors.spec.js       # error_code → i18n key, never message matching
 │   ├── api/token.spec.js        # per-surface token isolation, no token in state/logs
 │   ├── stores/mappers.spec.js   # DTO → legacy store shape (lease_renters → lease_tenants)
-│   ├── stores/actions.spec.js   # demo vs live branches, reload after mutation, notify()
+│   ├── stores/actions.spec.js   # pinned endpoint calls, reload after mutation, notify()
 │   └── utils/format.spec.js     # currency/date helpers (BDT default, localeAware)
 ├── component/                   # one smoke + interaction test per changed view
 └── e2e/                         # Playwright, later phase
@@ -66,12 +66,11 @@ tests/
    A test that reaches the network is a failing test.
 2. **Branch on `error_code`, never message text** — assert the code in both code and tests.
 3. **Token isolation:** assert staff / renter / platform tokens are stored under separate keys and
-   that a token is never sent to another surface, never logged, and never written into
-   `zoniq-ui-state-v1`.
+   that a token is never sent to another surface, never logged, and never written into Pinia.
 4. **Reset global state** in `beforeEach`: `localStorage.clear()`, fresh Pinia, i18n locale back to
    `en`, toast stack emptied, MSW handlers reset. Use `afterAll` to stop the MSW server.
 5. **Test the live path only.** Every store action must be tested against its pinned endpoint and
-   state refresh. The temporary demo scaffold is not extended with new tests; it is removed in `P5.3`.
+   state refresh. No demo mode or seed fixture exists.
 6. **Pagination and error paths:** cover `meta`/`links`, `?page=`, 401 clearing tokens, 404 on
    foreign ids, 422 field errors, 429 and `PLAN_EXPIRED`.
 7. **i18n parity test:** fail if any key used by the app is missing from either `en` or `bn`, and
@@ -91,7 +90,7 @@ tests/
 | E2E (later) | Login → dashboard → one mutation, in both themes and a narrow viewport |
 
 Run `npm run test:coverage` at the end of each phase and record the result in the plan's progress log.
-Current result after Phase 4 review fixes: **92 tests passing**, including mapper, load-action,
+Current result after Phase 5 review fixes: **96 tests passing**, including mapper, load-action,
 mutation-action, page-state and all Phase 4 view suites. `src/api/*` remains at ~99%
 statements; global percentages now include every lazily imported view pulled in by the router-guard
 test, so the overall figure is lower until those views get their own tests. `client.js` and

@@ -1,8 +1,7 @@
 import { defineStore } from 'pinia'
 import { i18n } from '@/i18n'
-import { createSeedState } from '@/data/seed'
 import { staffResources } from '@/api'
-import { setDisplayCurrency, todayISO, dateLocale } from '@/utils/format'
+import { setDisplayCurrency } from '@/utils/format'
 import {
   mapCharge,
   mapDashboardSummary,
@@ -20,8 +19,41 @@ import {
   mapUser,
 } from './mappers'
 
-const STORAGE_KEY = 'zoniq-ui-state-v1'
 const dateOnlyLocal = (value) => (typeof value === 'string' ? value.slice(0, 10) : '')
+
+// Live-only: all domain data comes from the API. State starts empty and is
+// populated by load* actions; nothing is persisted to localStorage.
+function createInitialState() {
+  return {
+    organizations: [],
+    users: [],
+    properties: [],
+    units: [],
+    leases: [],
+    lease_tenants: [],
+    lease_rent_revisions: [],
+    rent_increment_proposals: [],
+    rent_charges: [],
+    payments: [],
+    maintenance_requests: [],
+    maintenance_request_comments: [],
+    roles: [],
+    permissions: [],
+    model_has_role: [],
+    role_has_permission: [],
+    personal_access_tokens: [],
+    vacant_units: [],
+    lease_documents: [],
+    document_categories: [],
+    payment_methods: [],
+    expenses: [],
+    notifications: [],
+    audit_events: [],
+    report: null,
+    activeOrganizationId: null,
+    api: createApiState(),
+  }
+}
 
 function createApiState() {
   return {
@@ -46,29 +78,8 @@ async function fetchAllResources(listFn) {
   return { items, meta: first?.meta ?? null, links: first?.links ?? null }
 }
 
-function loadState() {
-  const fallback = createSeedState()
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return fallback
-    const parsed = JSON.parse(raw)
-    if (!parsed || typeof parsed !== 'object') return fallback
-    const valid = Object.keys(fallback).every((key) =>
-      Array.isArray(fallback[key]) ? Array.isArray(parsed[key]) : parsed[key] !== undefined,
-    )
-    if (!valid) return fallback
-    if (!parsed.organizations.some((org) => org.id === parsed.activeOrganizationId)) return fallback
-    return { ...fallback, ...parsed }
-  } catch (err) {
-    console.warn('Could not restore saved Zoniq state:', err)
-    return fallback
-  }
-}
-
-const nextId = (items) => (items.length ? Math.max(...items.map((i) => i.id)) + 1 : 1)
-
 export const useAppStore = defineStore('app', {
-  state: () => ({ ...loadState(), api: createApiState() }),
+  state: createInitialState,
 
   getters: {
     isLoaded: (state) => (resource) => Boolean(state.api.loaded[resource]),
@@ -77,7 +88,9 @@ export const useAppStore = defineStore('app', {
     apiMeta: (state) => (resource) => state.api.meta[resource] ?? null,
     apiLinks: (state) => (resource) => state.api.links[resource] ?? null,
     currentOrganization(state) {
-      return state.organizations.find((o) => o.id === state.activeOrganizationId) || state.organizations[0]
+      return state.organizations.find((o) => o.id === state.activeOrganizationId)
+        || state.organizations[0]
+        || null
     },
     organizationsList(state) {
       return state.organizations
@@ -339,31 +352,21 @@ export const useAppStore = defineStore('app', {
         }
       }
 
+      // No summary yet (still loading or blocked by 402/403): return neutral
+      // values. Never fabricate revenue or billing figures.
       const properties = this.propertiesWithStats
       const units = this.orgUnits
       const occupied = units.filter((u) => u.status === 'occupied').length
       const occupancy = units.length ? Math.round((occupied / units.length) * 100) : 0
-
-      const currentPeriod = '2026-11-01'
-      const currentCharges = this.orgCharges.filter((c) => c.due_date === currentPeriod)
-      const billed = currentCharges.reduce((sum, c) => sum + c.amount_due, 0)
-      const collected = currentCharges
-        .filter((c) => c.status === 'paid')
-        .reduce((sum, c) => sum + c.amount_due, 0)
-      const outstanding = currentCharges
-        .filter((c) => c.status !== 'paid')
-        .reduce((sum, c) => sum + c.amount_due, 0)
-
-      const openMaintenance = this.maintenanceDetailed.filter((r) => r.status !== 'completed')
-      const highPriority = openMaintenance.filter((r) => r.priority === 'high').length
-      const pendingApprovals = this.proposalsDetailed.filter((p) => p.status === 'pending').length
-      const activeLeases = this.orgLeases.filter((l) => l.status === 'active').length
-
-      const monthFormatter = new Intl.DateTimeFormat(dateLocale(), { month: 'short', timeZone: 'UTC' })
-      const months = Array.from({ length: 6 }, (_, index) =>
-        monthFormatter.format(new Date(Date.UTC(2026, 5 + index, 1))),
-      )
-      const revenue = [68400, 71200, 70500, 73800, 76100, collected + 2200]
+      const billed = 0
+      const collected = 0
+      const outstanding = 0
+      const openMaintenance = []
+      const highPriority = 0
+      const pendingApprovals = 0
+      const activeLeases = 0
+      const months = []
+      const revenue = []
 
       return {
         propertyCount: properties.length,
@@ -722,6 +725,13 @@ export const useAppStore = defineStore('app', {
       return this.api.dashboard
     },
 
+    hydrateSession({ organizations = [], activeOrganizationId = null } = {}) {
+      this.organizations = Array.isArray(organizations) ? organizations : []
+      if (activeOrganizationId !== null && activeOrganizationId !== undefined) {
+        this.activeOrganizationId = activeOrganizationId
+      }
+    },
+
     async setOrganization(id) {
       await staffResources.organizations.activate(id)
       this.activeOrganizationId = id
@@ -842,74 +852,5 @@ export const useAppStore = defineStore('app', {
       await this.loadRoles()
     },
 
-    createWorkspace(name) {
-      const organization = {
-        id: nextId(this.organizations),
-        name: name.trim(),
-        subscription_status: 'trialing',
-        plan: 'Starter',
-        created_at: todayISO(),
-      }
-      this.organizations.push(organization)
-
-      // Give the new workspace the same system roles and permissions as the
-      // first seeded organization so role management works immediately.
-      const templates = [
-        ['Admin', 'Full access to the organization'],
-        ['Property manager', 'Manages properties, units and leases'],
-        ['Maintenance', 'Handles maintenance requests'],
-        ['Accountant', 'Handles rent charges and payments'],
-        ['Viewer', 'Read-only access'],
-      ]
-      let adminRoleId = null
-      templates.forEach(([roleName, description]) => {
-        const roleId = nextId(this.roles)
-        this.roles.push({ id: roleId, organization_id: organization.id, name: roleName, is_system: true, description })
-        if (roleName === 'Admin') adminRoleId = roleId
-        const source = this.roles.find((r) => r.organization_id === 1 && r.name === roleName)
-        if (source) {
-          this.role_has_permission
-            .filter((rp) => rp.role_id === source.id)
-            .forEach((rp) => this.role_has_permission.push({ role_id: roleId, permission_id: rp.permission_id }))
-        }
-      })
-
-      // The current user becomes the owner/admin of the new workspace. The
-      // ERD models a USER as belonging to one organization, so we add a
-      // membership row for them in the new organization.
-      const creator = this.userById(1)
-      if (creator) {
-        const memberId = nextId(this.users)
-        this.users.push({
-          ...creator,
-          id: memberId,
-          organization_id: organization.id,
-          role: 'admin',
-        })
-        if (adminRoleId) this.model_has_role.push({ role_id: adminRoleId, model_id: memberId })
-      }
-
-      this.activeOrganizationId = organization.id
-      return organization
-    },
-
-    createToken(name) {
-      this.personal_access_tokens.push({
-        id: nextId(this.personal_access_tokens),
-        tokenable_id: 1,
-        name,
-        token: `zq_live_•••••••••••••${Math.random().toString(16).slice(2, 6)}`,
-        created_at: todayISO(),
-        last_used_at: null,
-      })
-    },
-
-    revokeToken(id) {
-      this.personal_access_tokens = this.personal_access_tokens.filter((t) => t.id !== id)
-    },
-
-    resetDemoData() {
-      this.$state = createSeedState()
-    },
   },
 })

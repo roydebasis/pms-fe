@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { CheckCircle2, AlertTriangle, Info } from 'lucide-vue-next'
 import AppSidebar from '@/components/AppSidebar.vue'
 import AppTopbar from '@/components/AppTopbar.vue'
-import { activeOrganizationId, isAuthenticated, isLoggingOut } from '@/composables/useAuth'
+import { activeOrganizationId, isAuthenticated, isLoggingOut, organizations } from '@/composables/useAuth'
 import { useAppStore } from '@/stores/app'
 import { i18n } from '@/i18n'
 import { applyTheme, notify, toastStack } from '@/composables/useUi'
@@ -15,9 +15,13 @@ const route = useRoute()
 const router = useRouter()
 const { t: translate } = useI18n()
 
-watch(activeOrganizationId, (id) => {
-  if (id && id !== store.activeOrganizationId) store.activeOrganizationId = id
-}, { immediate: true })
+// The login/register payload owns the organization list; mirror it into Pinia
+// so shell and views can resolve the current organization without seed data.
+watch(
+  [organizations, activeOrganizationId],
+  ([orgs, id]) => store.hydrateSession({ organizations: orgs, activeOrganizationId: id }),
+  { immediate: true },
+)
 const isPublicPage = computed(() => route.meta.public === true)
 const mobileOpen = ref(false)
 

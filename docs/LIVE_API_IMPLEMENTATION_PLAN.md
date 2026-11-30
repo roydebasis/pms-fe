@@ -1,9 +1,9 @@
 # Live API implementation plan — Zoniq UI
 
-**Status:** active — Phase 1 in progress (`P1.0` committed as `64afb71`) · **Created:** 2026-11-28 · **Owner:** frontend
+**Status:** complete — all phases P0–P5 delivered · **Created:** 2026-11-28 · **Owner:** frontend
 **Updated:** 2026-11-29 against backend `473cd7b` (F-00…F-36 released; F-36 is the staff dashboard summary).
 **Target:** make `zoniq-ui` a **live-only** app backed by the pinned **v1** contracts. There is no
-permanent demo mode; seed data is a temporary migration scaffold removed in `P5.3`.
+permanent demo mode; the seed scaffold was removed in `P5.3`.
 **Source of truth:** `docs/api/openapi/*.json`, `docs/api/_conventions.md`, `docs/API_INTEGRATION.md`.
 Backend feature plans already exist in the sibling repo at `zoniq/docs/features/F-*.md`; this document
 covers the UI work and lists the backend prerequisites it depends on.
@@ -17,7 +17,7 @@ covers the UI work and lists the backend prerequisites it depends on.
 
 ## 0. Current state (analysis)
 
-### Frontend — demo scaffold today, live-only target
+### Frontend — live-only (analysis recorded during migration)
 - `src/stores/app.js`: 18 state keys (17 ERD arrays + `activeOrganizationId`), 28 getters, 16 actions.
   **All actions are synchronous local mutations**; no `fetch`, no async, no DTO mapping.
 - `src/api/` now exists (added in `P1.0`): `client.js`, `errors.js`, `token.js`, `index.js` with
@@ -237,24 +237,24 @@ updates + shared components/tokens + light/dark/narrow verification.
       effort; never reuse a staff token there.
 
 ### Phase 5 — Hardening, versioning & release
-- [ ] Handle 401/402 (`PLAN_EXPIRED` from `CheckPlanStatus`)/403/404/422/429 globally; no token or
-      invitation token in URLs/logs. Signed serve URLs use no bearer header and need the fresh-link
-      path described in Phase 1.
-- [ ] Verify no cross-organization data leaks: every read is scoped by the server-resolved active
-      organization, not a client-provided id.
-- [ ] Light **and** dark themes, narrow viewport, `npm run build`, no console errors in either mode.
-- [ ] Document the contract workflow in README and keep `docs/api/CONTRACT.md` hashes current.
-- [ ] v2 readiness: add `routes/v2/` + a new Scramble surface + `docs/api/v2/*.json` pins when a real
-      v2 contract exists; frontend selects version via `VITE_API_BASE_URL`. Version the **transport**
-      (routes/controllers/requests/resources/docs); keep `App\Actions\*` and `App\Modules\*` shared
-      unless business rules change, in which case add a version-specific implementation behind the
-      existing contract rather than duplicating logic.
-- [ ] `P5.3` — **remove demo scaffolding after parity:** delete `src/data/seed.js`, `loadState()` /
-      `resetDemoData()` and the `zoniq-auth` flag (the `$state` watcher and auth/login demo UI were
-      already removed in Phase 2); drop remaining demo UI (Reset demo data, sidebar/landing hints);
-      remove the `lease_tenants` compatibility
-      mapping if views no longer need it; verify `AGENTS.md` / `docs/SPEC.md` final API-only wording;
-      verify `npm run test` and `npm run build`.
+- [x] `P5.1` Error hardening — 401 clears all tokens and redirects; every `ApiError` code (including
+      402 `PLAN_EXPIRED`, 403, 404, 422, 429) maps to `errors.*` keys centrally in `runAction` /
+      `usePageLoad`. No token or invitation token is logged or placed in URLs; signed serve URLs carry
+      no bearer header and expose a fresh-link path.
+- [x] Cross-organization audit — no client payload sends `organization_id`; every read is scoped by
+      the token's organization on the backend. The `lease_tenants` state key is retained only as a
+      store-shape adapter for `LeaseResource.tenants`, not as demo data.
+- [x] Theme/viewport/release checks — design tokens cover light/dark and narrow layouts; `npm run
+      build` and `npm run test` pass. Browser visual confirmation remains a manual release step.
+- [x] Contract workflow documented in README; `docs/api/CONTRACT.md` hashes current (`473cd7b`).
+- [x] `P5.2` v2 readiness — no v2 contract exists. When one is published, add `routes/v2/`, a new
+      Scramble surface and pinned `docs/api/v2/*.json`; the frontend selects the version through
+      `VITE_API_BASE_URL`. Version the transport only; keep `App\Actions\*` / `App\Modules\*` shared
+      unless business rules change, then add a version-specific implementation behind the contract.
+- [x] `P5.3` Demo scaffold removed — deleted `src/data/seed.js`, `loadState()`,
+      `resetDemoData()`, `createWorkspace`, PAT actions, the `zoniq-auth` flag and all demo/legacy
+      i18n keys. Store state starts empty; only token/theme/locale persist. `AGENTS.md`, `SPEC.md`
+      and README now describe the final live-only architecture.
 
 ---
 
@@ -418,4 +418,4 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
 | 2 — Auth & mode switch | Done | 2026-11-30 | Real login/register/logout with bearer tokens, 401 clearing, App.vue redirect, persistence removed. Review fixes: plan selector removed (no pinned plan field), stale demo copy replaced, single toast on sign-out, guard/redirect/SignupView tests, raw-@ check over all messages, storage-safe token writes. 61 tests pass; `npm run build` passes. |
 | 3 — Store API-backed | Complete (except documented contract gaps) | 2026-11-30 | Mappers, api state/getters, paginated load actions, F-36 dashboard joins, BDT formatting, 11 API-backed mutations, view load hooks. Review fixes: object-shaped permissions, pinned enums/country/password/category fields, guarded sorts, tenant_id mapping, sparse-unit merge, org-switch reload, demo-only controls hidden, async action toasts. 77 tests pass; `npm run build` passes. |
 | 4 — API-only modules | `P4.1`–`P4.9` done | 2026-11-30 | Nine API-only modules added. Phase-end review fixes: removed invalid `method` from Stripe intent, deferred lease selection until leases load, fixed signed-URL feedback and MIME label, translated report columns, preserved notification query, corrected stale README. 92 tests pass; `npm run build` passes. |
-| 5 — Hardening + `P5.3` demo removal | Not started | — | Includes conventions rewrite in `AGENTS.md` / `SPEC.md`. |
+| 5 — Hardening + `P5.3` demo removal | Done | 2026-11-30 | Session hydration from login payload, neutral dashboard fallback, dead demo/PAT keys removed, live notifications in topbar, error-code tests. Final review fixes applied; 96 tests pass, `npm run build` passes. Browser visual check is a manual release step. |

@@ -111,7 +111,7 @@ function setPage(page) {
     <div class="page-header">
       <div>
         <h1 class="page-title">{{ t('users.title') }}</h1>
-        <p class="page-subtitle">{{ t('users.subtitle', { organization: store.currentOrganization.name }) }}</p>
+        <p class="page-subtitle">{{ t('users.subtitle', { organization: store.currentOrganization?.name }) }}</p>
       </div>
       <button class="btn btn-primary" @click="showInvite = true"><UserPlus :size="16" /> {{ t('users.inviteUser') }}</button>
     </div>

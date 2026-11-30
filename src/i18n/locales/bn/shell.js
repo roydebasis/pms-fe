@@ -3,10 +3,6 @@ export default {
     brandTagline: 'সম্পত্তি ক্লাউড',
     workspace: 'ওয়ার্কস্পেস',
     plan: '{plan} প্ল্যান · {status}',
-    demoWorkspace: 'ডেমো ওয়ার্কস্পেস',
-    demoHint: 'সমস্ত তথ্য আপনার ব্রাউজারেই সংরক্ষিত।',
-    resetDemo: 'ডেমো তথ্য পুনরায় সেট করুন',
-    demoRestored: 'ডেমো তথ্য মূল অবস্থায় ফেরত দেওয়া হয়েছে',
     helpSupport: 'সাহায্য ও সহায়তা',
   },
   nav: {
@@ -49,14 +45,6 @@ export default {
     activity: 'কার্যকলাপ',
     markAllRead: 'সব পড়া হয়েছে চিহ্নিত করুন',
     switchWorkspace: 'ওয়ার্কস্পেস বদলান',
-    createWorkspace: 'নতুন ওয়ার্কস্পেস',
-    createTitle: 'ওয়ার্কস্পেস তৈরি করুন',
-    createSubtitle: 'খালি সম্পত্তি তালিকা ও নতুন ভূমিকা দিয়ে শুরু করুন',
-    workspaceName: 'ওয়ার্কস্পেসের নাম',
-    workspaceNamePlaceholder: 'যেমন: সিডার ম্যানেজমেন্ট',
-    createHint: 'আপনি অ্যাডমিন হিসেবে যোগ হবেন। নতুন ওয়ার্কস্পেসটি স্টার্টার ট্রায়ালে শুরু হয়।',
-    nameRequired: 'ওয়ার্কস্পেসের নাম লিখুন',
-    created: '{name} তৈরি হয়েছে — আপনি অ্যাডমিন',
     switched: '{name} এ স্যুইচ করা হয়েছে',
     profileSettings: 'ওয়ার্কস্পেস সেটিংস',
     lightAppearance: 'হালকা থিম',
@@ -65,7 +53,6 @@ export default {
     darkMode: 'গাঢ় মোড',
     language: 'ভাষা',
     cancel: 'বাতিল',
-    create: 'ওয়ার্কস্পেস তৈরি করুন',
   },
   activity: {
     event: {
