@@ -1,6 +1,6 @@
 # Workspace migration plan — staff / renter / platform portals
 
-**Status:** decided, not started · **Decision date:** 2026-11-30
+**Status:** Phase A complete · **Decision date:** 2026-11-30
 **Layout:** one repository, npm workspaces: three apps + one shared package.
 **Why:** reuse the existing API client, i18n, design tokens, components and tests while keeping
 builds, routers, stores and tokens independent per surface. Separate repos would duplicate all of
@@ -40,7 +40,7 @@ zoniq-ui/
 │           ├── styles/
 │           └── utils/format.js
 ├── package.json               # "workspaces": ["apps/*", "packages/*"]
-└── .github/workflows/ci.yml   # matrix: build/test each app
+└── .github/workflows/ci.yml   # single job runs root test:coverage + build
 ```
 
 `@zoniq/shared` exports the surface-agnostic modules through explicit entry points; apps import
@@ -52,14 +52,16 @@ app's store, router or views.
 Progress is tracked here; update as work lands.
 
 ### Phase A — Prepare workspaces (no behaviour change)
-- [ ] `A1` Add root `"workspaces": ["apps/*", "packages/*"]` and per-package `package.json` files.
-      Keep root scripts (`test`, `build`, `api:sync`) delegating to `npm run <script> --workspaces --if-present`.
-- [ ] `A2` Create `packages/shared/src`, move surface-agnostic code there; keep `src/` as a thin
-      re-export shim temporarily so existing imports keep working.
-- [ ] `A3` Move the current app into `apps/staff` (index.html, vite.config.js, `src/main.js`,
-      `App.vue`, router, stores, views, shell components). Update `@` alias to `apps/staff/src`.
-- [ ] `A4` Point CI at the workspace scripts; verify `npm ci`, `npm run test`, `npm run build`.
-      **Exit:** all 97 existing tests pass and staff build is unchanged.
+- [x] `A1` Root `"workspaces": ["apps/*", "packages/*"]` plus `apps/staff/package.json` and
+      `packages/shared/package.json`; root `dev`/`build`/`preview` delegate to workspaces.
+- [x] `A2` Surface-agnostic code moved to `packages/shared/src` (api, i18n, styles, utils, shared
+      components/composables, mappers). Shared Vue components are resolved by direct Vite aliases;
+      JS modules use thin re-export shims under `apps/staff/src`.
+- [x] `A3` Current app moved to `apps/staff` (index.html, vite.config.js, main.js, App.vue, router,
+      stores, views, shell components). `@` → `apps/staff/src`, `@zoniq/shared` → shared package.
+- [x] `A4` CI already calls the root scripts: one `verify` job runs `test:coverage` + `build`. Only
+      `@zoniq/staff` has a build script today; the shared package is consumed as source. **Exit:**
+      97 tests pass and staff builds to `dist/staff`.
 
 ### Phase B — Renter portal (auth:tenant)
 - [ ] `B1` `apps/renter` bootstrap + router + store. Token key `zoniq-token-renter`; base URL
@@ -107,7 +109,7 @@ Progress is tracked here; update as work lands.
 
 | Phase | Status | Date | Notes |
 | --- | --- | --- | --- |
-| A — Workspaces | Not started | — | No behaviour change; keep tests green. |
+| A — Workspaces | Done | 2026-11-30 | No behaviour change: 97 tests pass, staff builds to `dist/staff`; shared package + re-export shims in place. |
 | B — Renter portal | Not started | — | `auth:tenant`. |
 | C — Platform admin | Not started | — | `auth:platform`. |
 | D — Docs | Not started | — | Final cleanup. |

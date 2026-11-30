@@ -84,14 +84,14 @@ tests/
 
 | Area | Target |
 | --- | --- |
-| `src/api/client.js`, `errors.js`, `token.js`, `mappers.js` | 100% statements/branches |
-| Store actions (`src/stores/app.js`) | ≥ 80% statements, every action has at least one test |
+| `packages/shared/src/api/client.js`, `errors.js`, `token.js`, `stores/mappers.js` | 100% statements/branches |
+| Store actions (`apps/staff/src/stores/app.js`) | ≥ 80% statements, every action has at least one test |
 | Views | One interaction test per view changed in the live migration |
 | E2E (later) | Login → dashboard → one mutation, in both themes and a narrow viewport |
 
 Run `npm run test:coverage` at the end of each phase and record the result in the plan's progress log.
 Current result after closing the §3 testing gap: **97 tests passing**, including mapper, load-action,
-mutation-action, page-state and all Phase 4 view suites. `src/api/*` remains at ~99%
+mutation-action, page-state and all Phase 4 view suites. `packages/shared/src/api/*` remains at ~99%
 statements; global percentages now include every lazily imported view pulled in by the router-guard
 test, so the overall figure is lower until those views get their own tests. `client.js` and
 `signedUrl.js` are fully covered;

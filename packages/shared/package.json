@@ -1,0 +1,22 @@
+{
+  "name": "@zoniq/shared",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./api": "./src/api/index.js",
+    "./api/*": "./src/api/*.js",
+    "./components": "./src/components/index.js",
+    "./components/*": "./src/components/*.vue",
+    "./composables": "./src/composables/index.js",
+    "./composables/*": "./src/composables/*.js",
+    "./i18n": "./src/i18n/index.js",
+    "./i18n/*": "./src/i18n/*.js",
+    "./i18n/locales/*": "./src/i18n/locales/*/index.js",
+    "./stores/mappers": "./src/stores/mappers.js",
+    "./styles/*": "./src/styles/*.css",
+    "./utils/*": "./src/utils/*.js"
+  }
+}

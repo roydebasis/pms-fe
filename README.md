@@ -56,7 +56,7 @@ Open **http://localhost:5173**.
 Other commands:
 
 ```powershell
-npm run build     # production build into dist/
+npm run build     # production build into dist/staff/
 npm run preview   # serve the production build locally
 npm run api:sync  # refresh pinned OpenAPI specs from live URLs in .env
 npm run test      # Vitest unit/component tests (MSW-mocked, no live backend)
@@ -90,29 +90,33 @@ backend; the views need a reachable API to display data.
 
 ```text
 zoniq-ui/
-├── index.html                  # App shell, fonts, theme bootstrap
-├── vite.config.js              # Vite config + "@" → src alias
-├── package.json
-└── src/
-    ├── main.js                 # App bootstrap (Pinia + Router + CSS)
-    ├── App.vue                 # Shell layout, session-loss redirect, toasts
-    ├── router/index.js         # Routes and page metadata
-    ├── components/             # AppSidebar, AppTopbar, StatCard,
-    │                           # StatusBadge, BaseModal, DetailDrawer
-    ├── composables/useUi.js    # Theme + toast notifications
-    ├── data/
-    │   └── navigation.js       # Sidebar navigation groups
-    ├── stores/app.js           # Pinia store: getters + mutating actions
-    ├── styles/main.css         # Design tokens and shared UI primitives
-    ├── utils/format.js         # Currency/date/initials formatting helpers
-    └── views/                  # One SFC per route (21 views)
+├── package.json                # npm workspaces + CI/test scripts
+├── vite.config.js              # Vitest config + "@" and "@zoniq/shared" aliases
+├── apps/
+│   └── staff/                  # Staff app (landing, auth, 21 routes)
+│       ├── index.html
+│       ├── vite.config.js
+│       └── src/
+│           ├── main.js, App.vue
+│           ├── router/, stores/, views/
+│           └── components/     # AppSidebar, AppTopbar
+│           └── api/, i18n/, styles/, utils/, composables/
+│               # thin re-exports from @zoniq/shared during Phase A
+└── packages/
+    └── shared/src/
+        ├── api/                # Surface clients, resources, tokens, signed URLs
+        ├── components/         # BaseModal, DetailDrawer, StatCard, StatusBadge, PageState, PaginationBar
+        ├── composables/        # useUi, useAction, usePageLoad
+        ├── i18n/, styles/, utils/, stores/mappers.js
 ```
+
+See `docs/WORKSPACE_MIGRATION_PLAN.md` for the renter and platform apps.
 
 ## Data model
 
 API DTOs are authoritative. The original ERD entity names are historical context only (the API uses `lease_renters` instead of `LEASE_TENANT` and adds F-24…F-36 resources).
 
-The Pinia store derives joined views (for example `unitsDetailed`, `leasesDetailed`, `chargesDetailed`, `maintenanceDetailed`) from API DTOs normalized by `src/stores/mappers.js`, scoped to the organization resolved by the backend token. Mutations call pinned endpoints: property/unit/user creation, proposal approval/rejection, payment recording, maintenance updates/comments and role permission edits.
+The Pinia store derives joined views (for example `unitsDetailed`, `leasesDetailed`, `chargesDetailed`, `maintenanceDetailed`) from API DTOs normalized by `packages/shared/src/stores/mappers.js`, scoped to the organization resolved by the backend token. Mutations call pinned endpoints: property/unit/user creation, proposal approval/rejection, payment recording, maintenance updates/comments and role permission edits.
 
 ### Persistence
 

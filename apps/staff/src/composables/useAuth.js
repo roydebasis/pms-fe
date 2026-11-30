@@ -1,3 +1,4 @@
+// Phase A compatibility shim — removed in Phase D3 when apps import @zoniq/shared directly.
 import { ref } from 'vue'
 import { staffResources } from '@/api'
 import { clearAllTokens, getToken, setToken, setUnauthenticatedHandler } from '@/api/token'

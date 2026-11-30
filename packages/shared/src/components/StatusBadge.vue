@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { titleCase } from '@/utils/format'
+import { titleCase } from '../utils/format'
 
 const { t } = useI18n()
 

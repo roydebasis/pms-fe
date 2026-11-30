@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { X } from 'lucide-vue-next'
 
 const { t } = useI18n()
-import { lockBody, unlockBody } from '@/composables/useUi'
+import { lockBody, unlockBody } from '../composables/useUi'
 
 const props = defineProps({
   open: Boolean,

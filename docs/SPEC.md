@@ -11,7 +11,7 @@ Out of scope: implementing backend endpoints, calling webhook routes from the UI
 ## 2. Architecture
 
 ```text
-pinned OpenAPI specs ──▶ src/api/ client ──▶ Pinia store ──▶ views ──▶ router
+pinned OpenAPI specs ──▶ packages/shared/src/api/ client ──▶ Pinia store ──▶ views ──▶ router
                                                 │              │
                                                 │              └── shared components (modal, drawer, badge, KPI, chart pieces)
                                                 └── format utils / theme + toast composable
@@ -19,23 +19,23 @@ pinned OpenAPI specs ──▶ src/api/ client ──▶ Pinia store ──▶ v
 localStorage (target): token / zoniq-theme / zoniq-locale — no domain data
 ```
 
-- `src/api/` — one HTTP client per surface (`client.js`, `errors.js`, `token.js`, `index.js`), plus `resources/*.js` built only from pinned paths.
+- `packages/shared/src/api/` — one HTTP client per surface (`client.js`, `errors.js`, `token.js`, `index.js`), plus `resources/*.js` built only from pinned paths. `apps/staff/src/api/` re-exports it during Phase A.
 - API-only modules (Phase 4): Expenses, Reports, Audit, Notifications, Payment methods, Vacant units, Documents, Identity documents and Avatars are live; each adds a route, nav entry, view, en/bn fragment and tests.
-- `src/stores/app.js` — one store (`app`). `api` state tracks `loaded`/`loading`/`error`/`meta`/`links`; `src/stores/mappers.js` converts DTOs into the legacy entity shape. `load*` actions follow `?page=`, mutations call pinned endpoints, and getters stay org-scoped.
-- `src/App.vue` — shell, toast stack, theme application, and redirect on session loss. No domain-state persistence.
-- `src/router/index.js` — public routes (`/landing`, `/login`, `/signup`, marked `meta.public`) plus 21 gated app routes under `/dashboard` and beyond. App routes have `titleKey`, `subtitleKey`, `groupKey` metadata resolving through `route.*` / `nav.*` keys in `shell.js`. A `beforeEach` guard redirects signed-out users to `/login` and signed-in users away from the auth pages.
-- `src/data/navigation.js` — sidebar groups and icons; must stay in sync with the router.
-- `src/styles/main.css` — design tokens (light + `html[data-mode="dark"]`) and shared primitives.
-- `src/styles/tailwind.css` — Tailwind v4 **theme + utilities only** (preflight deliberately omitted). Tokens from `main.css` are bridged via `@theme static inline`, and the `dark` variant is remapped to `[data-mode="dark"]` so it follows the app's theme toggle. Existing pages remain on hand-written CSS; utilities are available for new work.
-- `src/i18n/` — Vue I18n instance, locale persistence (`zoniq-locale`), and per-locale message fragments under `locales/{en,bn}/`. `shell.js` holds shared navigation, status, common and route-message keys; each view area owns one fragment file per language.
-- `src/composables/useUi.js` — theme preference, toast queue, and a counted body-scroll lock used by modals/drawers.
-- `src/utils/format.js` — `currency`, `compactCurrency`, `formatDate`, `formatShortDate`, `formatTodayLong`, `relativeDate`, `initials`, `titleCase`, `todayISO`, `setDisplayCurrency` (BDT default, per-org override).
+- `apps/staff/src/stores/app.js` — one store (`app`). `api` state tracks `loaded`/`loading`/`error`/`meta`/`links`; `packages/shared/src/stores/mappers.js` converts DTOs into the legacy entity shape. `load*` actions follow `?page=`, mutations call pinned endpoints, and getters stay org-scoped.
+- `apps/staff/src/App.vue` — shell, toast stack, theme application, and redirect on session loss. No domain-state persistence.
+- `apps/staff/src/router/index.js` — public routes (`/landing`, `/login`, `/signup`, marked `meta.public`) plus 21 gated app routes under `/dashboard` and beyond. App routes have `titleKey`, `subtitleKey`, `groupKey` metadata resolving through `route.*` / `nav.*` keys in `shell.js`. A `beforeEach` guard redirects signed-out users to `/login` and signed-in users away from the auth pages.
+- `apps/staff/src/data/navigation.js` — sidebar groups and icons; must stay in sync with the router.
+- `packages/shared/src/styles/main.css` — design tokens (light + `html[data-mode="dark"]`) and shared primitives.
+- `packages/shared/src/styles/tailwind.css` — Tailwind v4 **theme + utilities only** (preflight deliberately omitted). Tokens from `main.css` are bridged via `@theme static inline`, and the `dark` variant is remapped to `[data-mode="dark"]` so it follows the app's theme toggle. Existing pages remain on hand-written CSS; utilities are available for new work.
+- `packages/shared/src/i18n/` — Vue I18n instance, locale persistence (`zoniq-locale`), and per-locale message fragments under `locales/{en,bn}/`. `shell.js` holds shared navigation, status, common and route-message keys; each view area owns one fragment file per language.
+- `packages/shared/src/composables/useUi.js` — theme preference, toast queue, and a counted body-scroll lock used by modals/drawers.
+- `packages/shared/src/utils/format.js` — `currency`, `compactCurrency`, `formatDate`, `formatShortDate`, `formatTodayLong`, `relativeDate`, `initials`, `titleCase`, `todayISO`, `setDisplayCurrency` (BDT default, per-org override).
 
 ### API-backed additions
 
 - `docs/api/openapi/*.json` — pinned OpenAPI documents for staff, renter, platform and webhooks, refreshed from live URLs by `npm run api:sync` (see `docs/api/CONTRACT.md`). Re-synced 2026-11-29 from `pms-be@473cd7b` via `http://zoniq.test`; includes F-32…F-36 (74 staff paths, including `GET /dashboard/summary`).
 - `docs/API_INTEGRATION.md` — environment variables, auth, envelope, pagination, module→surface map and contract workflow.
-- `src/api/` (in progress) — single HTTP client used by store actions; views continue to call store actions. `client.js`, `errors.js`, `token.js`, `index.js`, `signedUrl.js` and surface-specific `resources/*` landed in `P1.0`–`P1.4`; no resource path exists outside the pinned specs.
+- `packages/shared/src/api/` (in progress) — single HTTP client used by store actions; views continue to call store actions. `client.js`, `errors.js`, `token.js`, `index.js`, `signedUrl.js` and surface-specific `resources/*` landed in `P1.0`–`P1.4`; no resource path exists outside the pinned specs.
 - `docs/LIVE_API_IMPLEMENTATION_PLAN.md` — tracked, phased implementation plan for live mode, with task IDs, AI execution protocol and decision gates.
 - `docs/TESTING.md` — test toolchain (Vitest/MSW/happy-dom), layout, rules and verification ladder; scripts added in `P1.0`.
 - `docs/WORKSPACE_MIGRATION_PLAN.md` — decided plan for splitting the repo into staff/renter/platform apps plus a shared package.
@@ -97,10 +97,10 @@ Approving a proposal is handled by the backend; the UI reloads proposals and the
 
 ## 6. Adding a module
 
-1. Check the pinned API contract (`docs/api/openapi/*`); add a resource module in `src/api/resources/` with MSW tests.
-2. Add org-scoped getters and API-backed mutation actions to `src/stores/app.js`.
-3. Add the route with metadata in `src/router/index.js` and the nav entry in `src/data/navigation.js`.
-4. Build the view in `src/views/` from shared primitives.
+1. Check the pinned API contract (`docs/api/openapi/*`); add a resource module in `packages/shared/src/api/resources/` with MSW tests.
+2. Add org-scoped getters and API-backed mutation actions to `apps/staff/src/stores/app.js`.
+3. Add the route with metadata in `apps/staff/src/router/index.js` and the nav entry in `apps/staff/src/data/navigation.js`.
+4. Build the view in `apps/staff/src/views/` from shared primitives.
 5. Add format helpers if needed; keep `AGENTS.md` conventions.
 6. Add tests per `docs/TESTING.md`; update this document and the README feature list.
 7. Verify `npm run test`, `npm run build`, no console errors, light + dark themes, and a narrow viewport.

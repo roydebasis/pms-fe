@@ -28,7 +28,7 @@ describe('locale parity', () => {
   })
 
   it('has every statically referenced translation key', () => {
-    const viewsDir = path.resolve(process.cwd(), 'src/views')
+    const viewsDir = path.resolve(process.cwd(), 'apps/staff/src/views')
     const keys = new Set()
     for (const file of fs.readdirSync(viewsDir).filter((name) => name.endsWith('.vue'))) {
       const source = fs.readFileSync(path.join(viewsDir, file), 'utf8')

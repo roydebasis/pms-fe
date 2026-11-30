@@ -27,7 +27,7 @@ export const compactCurrency = (value, opts = {}) =>
     ...opts,
   }).format(Number(value) || 0)
 
-import { i18n } from '@/i18n'
+import { i18n } from '../i18n'
 
 export const dateLocale = () => (i18n.global.locale.value === 'bn' ? 'bn-BD' : 'en-US')
 

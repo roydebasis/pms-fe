@@ -1,15 +1,11 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
-import { fileURLToPath, URL } from 'node:url'
+import { aliases } from './vite.aliases.mjs'
 
 export default defineConfig({
   plugins: [tailwindcss(), vue()],
-  resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-    },
-  },
+  resolve: { alias: aliases },
   server: {
     port: 5173,
     // Ignore generated/locked archives so the file watcher cannot crash

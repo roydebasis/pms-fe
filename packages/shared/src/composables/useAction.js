@@ -1,4 +1,4 @@
-import { i18n } from '@/i18n'
+import { i18n } from '../i18n'
 import { notify } from './useUi'
 
 // Runs an async store action, notifies only after it resolves, and maps API

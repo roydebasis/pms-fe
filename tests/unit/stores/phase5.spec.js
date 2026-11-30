@@ -10,8 +10,9 @@ vi.mock('@/api', () => ({ staffResources: api }))
 
 const { useAppStore } = await import('@/stores/app')
 const { runAction } = await import('@/composables/useAction')
-const { notify } = await import('@/composables/useUi')
+const { notify } = await import('@zoniq/shared/composables/useUi')
 vi.mock('@/composables/useUi', () => ({ notify: vi.fn() }))
+vi.mock('@zoniq/shared/composables/useUi', () => ({ notify: vi.fn() }))
 
 beforeEach(() => {
   localStorage.clear()
