@@ -339,7 +339,7 @@ const previewRows = computed(() => [
                 <div class="preview-head">
                   <div>
                     <h3>{{ t('landing.previewTitle') }}</h3>
-                    <p class="subtle">{{ t('shell.demoHint') }}</p>
+                    <p class="subtle">{{ t('landing.previewHint') }}</p>
                   </div>
                   <span class="badge badge-success"><span class="dot"></span>{{ t('status.active') }}</span>
                 </div>

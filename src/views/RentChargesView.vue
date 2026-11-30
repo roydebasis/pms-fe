@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Search, Receipt, Wallet, AlertTriangle, CheckCircle2, Plus, CreditCard, SlidersHorizontal, X } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import { runAction } from '@/composables/useAction'
 import StatCard from '@/components/StatCard.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import DetailDrawer from '@/components/DetailDrawer.vue'
@@ -23,7 +24,7 @@ const periodFilter = ref('all')
 const selected = ref(null)
 const showPayment = ref(false)
 const paymentCharge = ref(null)
-const paymentForm = ref({ amount: 0, method: 'Bank transfer' })
+const paymentForm = ref({ amount: 0, method: 'bank_transfer' })
 
 const advancedOpen = ref(false)
 const residentQuery = ref('')
@@ -151,16 +152,16 @@ const drawerFields = computed(() => {
 
 function openPayment(charge) {
   paymentCharge.value = charge
-  paymentForm.value = { amount: charge.amount_due, method: 'Bank transfer' }
+  paymentForm.value = { amount: charge.amount_due, method: 'bank_transfer' }
   selected.value = null
   showPayment.value = true
 }
-function submitPayment() {
+async function submitPayment() {
   if (!paymentCharge.value) return
-  store.recordPayment(paymentCharge.value.id, paymentForm.value.amount, paymentForm.value.method)
-  showPayment.value = false
-  paymentCharge.value = null
-  notify(t('rentCharges.paymentRecorded'))
+  if (await runAction(() => store.recordPayment(paymentCharge.value.id, paymentForm.value.amount, paymentForm.value.method), 'rentCharges.paymentRecorded')) {
+    showPayment.value = false
+    paymentCharge.value = null
+  }
 }
 </script>
 
@@ -336,7 +337,12 @@ function submitPayment() {
         <div class="field"><label class="field-label">{{ t('common.amount') }}</label><input v-model.number="paymentForm.amount" class="input" type="number" min="0" /></div>
         <div class="field">
           <label class="field-label">{{ t('rentCharges.paymentMethod') }}</label>
-          <select v-model="paymentForm.method" class="select"><option>Bank transfer</option><option>Card</option><option>Cash</option><option>Check</option></select>
+          <select v-model="paymentForm.method" class="select">
+            <option value="bank_transfer">{{ t('rentCharges.methodBankTransfer') }}</option>
+            <option value="card">{{ t('rentCharges.methodCard') }}</option>
+            <option value="cash">{{ t('rentCharges.methodCash') }}</option>
+            <option value="check">{{ t('rentCharges.methodCheck') }}</option>
+          </select>
         </div>
       </div>
       <p class="muted" style="font-size: 12px; margin-top: 14px">{{ t('rentCharges.modalHint') }}</p>

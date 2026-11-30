@@ -3,8 +3,8 @@
 **Status:** toolchain approved and installed on 2026-11-29 (Phase 1 task `P1.0` in
 [`LIVE_API_IMPLEMENTATION_PLAN.md`](LIVE_API_IMPLEMENTATION_PLAN.md)). All API-client layers now have
 tests (client, errors, tokens, i18n parity, signed URLs, surface isolation, every resource
-verb+path, auth, LoginView/SignupView, router guard and the 401 redirect); store tests arrive with
-Phase 3.
+verb+path, auth, LoginView/SignupView, router guard and the 401 redirect, DTO mappers and store
+load/mutation actions). Remaining: per-view loading/pagination UI tests.
 
 ## Recommended toolchain
 
@@ -40,7 +40,9 @@ Add to `package.json` scripts in the same commit as the install (no dead scripts
 `vite.config.js` already defines the `@` alias, which Vitest inherits automatically. Its `test` block
 sets `environment: 'happy-dom'`, `setupFiles: ['./tests/setup.js']`, `clearMocks`/`restoreMocks`, and
 `environmentOptions.happyDOM.url = 'http://localhost:8000/'` — the last one keeps mocked requests
-same-origin so happy-dom does not fire an unmatchable CORS preflight `OPTIONS` request.
+same-origin so happy-dom does not fire an unmatchable CORS preflight `OPTIONS` request. `pool: 'vmThreads'`
+keeps per-file isolation while avoiding worker timeouts; `tests/setup.js` polyfills `BroadcastChannel`
+from `node:worker_threads` for MSW.
 
 ## Test layout
 
@@ -89,7 +91,8 @@ tests/
 | E2E (later) | Login → dashboard → one mutation, in both themes and a narrow viewport |
 
 Run `npm run test:coverage` at the end of each phase and record the result in the plan's progress log.
-Current result after Phase 2 review fixes: **61 tests passing**. `src/api/*` remains at ~99%
+Current result after Phase 3 review fixes: **77 tests passing**, including mapper, load-action and
+mutation-action suites. `src/api/*` remains at ~99%
 statements; global percentages now include every lazily imported view pulled in by the router-guard
 test, so the overall figure is lower until those views get their own tests. `client.js` and
 `signedUrl.js` are fully covered;

@@ -22,6 +22,7 @@ export default {
     // Mock dashboard preview
     previewTitle: 'Portfolio overview',
     previewBadge: 'Live demo',
+    previewHint: 'A live view of your workspace data.',
     previewStatProperties: 'Properties',
     previewStatOccupancy: 'Occupancy',
     previewStatCollected: 'Collected',

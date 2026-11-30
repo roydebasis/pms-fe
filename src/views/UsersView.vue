@@ -1,9 +1,10 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Search, Plus, UserPlus, ShieldCheck, Mail, Check, X } from 'lucide-vue-next'
+import { Search, Plus, UserPlus, ShieldCheck, Mail } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import { runAction } from '@/composables/useAction'
 import StatusBadge from '@/components/StatusBadge.vue'
 import DetailDrawer from '@/components/DetailDrawer.vue'
 import BaseModal from '@/components/BaseModal.vue'
@@ -11,6 +12,8 @@ import { initials, titleCase } from '@/utils/format'
 import { notify } from '@/composables/useUi'
 
 const { t } = useI18n()
+import { usePageLoad } from '@/composables/usePageLoad'
+
 const store = useAppStore()
 const route = useRoute()
 const search = ref(route.query.q || '')
@@ -19,7 +22,7 @@ const roleFilter = ref('all')
 const typeFilter = ref('all')
 const selected = ref(null)
 const showInvite = ref(false)
-const form = ref({ name: '', email: '', role: 'property_manager' })
+const form = ref({ name: '', email: '', password: '', password_confirmation: '', role: 'property_manager' })
 
 const teamRoles = ['admin', 'property_manager', 'maintenance', 'accountant', 'viewer']
 
@@ -80,21 +83,20 @@ const drawerFields = computed(() => {
   ]
 })
 
-function toggleStatus(user) {
-  const next = user.status === 'active' ? 'suspended' : 'active'
-  store.updateUserStatus(user.id, next)
-  notify(t('users.notifyStatus', { name: user.name, status: t(`status.${next}`) }))
-}
-function inviteUser() {
-  if (!form.value.name.trim() || !form.value.email.includes('@')) {
+async function inviteUser() {
+  if (!form.value.name.trim() || !form.value.email.includes('@') || !form.value.password) {
     notify(t('users.enterValid'), 'error')
     return
   }
-  store.createUser(form.value)
-  showInvite.value = false
-  form.value = { name: '', email: '', role: 'property_manager' }
-  notify(t('users.userInvited'))
+  if (await runAction(() => store.createUser(form.value), 'users.userInvited')) {
+    showInvite.value = false
+    form.value = { name: '', email: '', password: '', password_confirmation: '', role: 'property_manager' }
+  }
 }
+usePageLoad({
+  users: () => store.loadUsers(),
+  roles: () => store.loadRoles(),
+})
 </script>
 
 <template>
@@ -150,12 +152,7 @@ function inviteUser() {
               <td><span class="badge" :class="teamRoles.includes(user.role) ? 'badge-violet' : 'badge-neutral'">{{ teamRoles.includes(user.role) ? t('users.team') : t('users.resident') }}</span></td>
               <td><StatusBadge :status="user.status" /></td>
               <td class="num muted">{{ permissionCount(user.id) }}</td>
-              <td>
-                <button class="btn btn-sm" :class="user.status === 'active' ? 'btn-danger' : ''" @click.stop="toggleStatus(user)">
-                  <X v-if="user.status === 'active'" :size="13" /> <Check v-else :size="13" />
-                  {{ user.status === 'active' ? t('users.suspend') : t('users.activate') }}
-                </button>
-              </td>
+              <td class="muted">—</td>
             </tr>
           </tbody>
         </table>
@@ -200,9 +197,6 @@ function inviteUser() {
       </template>
       <template #footer>
         <button class="btn" @click="selected = null">{{ t('common.close') }}</button>
-        <button class="btn" :class="selected?.status === 'active' ? 'btn-danger' : ''" @click="toggleStatus(selected); selected = null">
-          {{ selected?.status === 'active' ? t('users.suspendUser') : t('users.activateUser') }}
-        </button>
       </template>
     </DetailDrawer>
 
@@ -210,6 +204,8 @@ function inviteUser() {
       <div class="form-grid">
         <div class="field"><label class="field-label">{{ t('users.fieldFullName') }}</label><input v-model="form.name" class="input" :placeholder="t('users.fullNamePlaceholder')" /></div>
         <div class="field"><label class="field-label">{{ t('users.fieldEmailAddress') }}</label><input v-model="form.email" class="input" type="email" :placeholder="t('users.emailPlaceholder')" /></div>
+        <div class="field"><label class="field-label">{{ t('users.fieldPassword') }}</label><input v-model="form.password" class="input" type="password" autocomplete="new-password" /></div>
+        <div class="field"><label class="field-label">{{ t('users.fieldPasswordConfirmation') }}</label><input v-model="form.password_confirmation" class="input" type="password" autocomplete="new-password" /></div>
         <div class="field" style="grid-column: 1 / -1">
           <label class="field-label">{{ t('users.fieldRole') }}</label>
           <select v-model="form.role" class="select"><option v-for="role in teamRoles" :key="role" :value="role">{{ roleLabel(role) }}</option></select>

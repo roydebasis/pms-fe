@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Search, Users, ArrowUpRight, Mail, Phone, Receipt, SlidersHorizontal, X } from 'lucide-vue-next'
@@ -10,6 +10,8 @@ import { currency, formatDate, initials } from '@/utils/format'
 import { notify } from '@/composables/useUi'
 
 const { t } = useI18n()
+
+import { usePageLoad } from '@/composables/usePageLoad'
 
 const store = useAppStore()
 const router = useRouter()
@@ -95,6 +97,11 @@ const drawerFields = computed(() => {
     { label: t('tenants.outstandingBalance'), value: currency(tenant.balance), tone: tenant.balance ? 'danger' : 'success' },
     { label: t('tenants.primaryTenant'), value: tenant.isPrimary ? t('tenants.yes') : t('tenants.coTenant') },
   ]
+})
+usePageLoad({
+  properties: () => store.loadProperties(),
+  leases: () => store.loadLeases(),
+  tenants: () => store.loadTenants(),
 })
 </script>
 

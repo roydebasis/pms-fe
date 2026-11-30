@@ -1,11 +1,12 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import {
   Building2, Home, Wallet, Wrench, ArrowUpRight, ArrowDownRight, Check, X,
   CalendarClock, Clock, Receipt, TrendingUp, CircleDollarSign, AlertTriangle,
 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import { runAction } from '@/composables/useAction'
 import StatCard from '@/components/StatCard.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import { currency, compactCurrency, relativeDate, formatShortDate, formatTodayLong, initials } from '@/utils/format'
@@ -14,6 +15,8 @@ import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
 const router = useRouter()
+import { usePageLoad } from '@/composables/usePageLoad'
+
 const store = useAppStore()
 const stats = computed(() => store.dashboardStats)
 
@@ -25,18 +28,26 @@ const greeting = computed(() => {
 })
 const today = computed(() => formatTodayLong())
 
-const maxRevenue = computed(() => Math.max(...stats.value.revenue) * 1.1)
+const maxRevenue = computed(() => {
+  const values = stats.value.revenue ?? []
+  return values.length ? Math.max(...values) * 1.1 : 1
+})
 const activityIcons = { payment: CircleDollarSign, maintenance: Wrench, proposal: TrendingUp }
 const activityTones = { payment: 'success', maintenance: 'warning', proposal: 'info' }
 
 function approve(id) {
-  store.approveProposal(id)
-  notify(t('dashboard.proposalApproved'))
+  runAction(() => store.approveProposal(id), 'dashboard.proposalApproved')
 }
 function reject(id) {
-  store.rejectProposal(id)
-  notify(t('dashboard.proposalRejected'), 'error')
+  runAction(() => store.rejectProposal(id), 'dashboard.proposalRejected', 'info')
 }
+usePageLoad({
+  dashboard: () => store.loadDashboard(),
+  properties: () => store.loadProperties(),
+  payments: () => store.loadPayments(),
+  proposals: () => store.loadProposals(),
+  maintenance: () => store.loadMaintenance(),
+})
 </script>
 
 <template>

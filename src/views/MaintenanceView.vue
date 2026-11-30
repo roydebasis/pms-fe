@@ -1,9 +1,10 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Search, Wrench, AlertTriangle, Clock, CheckCircle2, Plus, LayoutGrid, List, MessageSquare, Send } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import { runAction } from '@/composables/useAction'
 import StatCard from '@/components/StatCard.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import DetailDrawer from '@/components/DetailDrawer.vue'
@@ -12,6 +13,8 @@ import { relativeDate, formatDate, initials, titleCase } from '@/utils/format'
 import { notify } from '@/composables/useUi'
 
 const { t } = useI18n()
+import { usePageLoad } from '@/composables/usePageLoad'
+
 const store = useAppStore()
 const route = useRoute()
 const search = ref(route.query.q || '')
@@ -21,12 +24,12 @@ const viewMode = ref('board')
 const selected = ref(null)
 const showCreate = ref(false)
 const commentText = ref('')
-const form = ref({ unit_id: store.orgUnits[0]?.id, title: '', description: '', priority: 'medium' })
+const form = ref({ unit_id: store.orgUnits[0]?.id, title: '', description: '', priority: 'medium', category: 'maintenance' })
 
 const columns = computed(() => [
   { key: 'open', label: t('status.open'), tone: 'warning' },
   { key: 'in_progress', label: t('status.in_progress'), tone: 'info' },
-  { key: 'completed', label: t('status.completed'), tone: 'success' },
+  { key: 'resolved', label: t('status.resolved'), tone: 'success' },
 ])
 
 const priorityLabel = (priority) => t(`maintenance.priority${titleCase(priority)}`)
@@ -44,8 +47,8 @@ const summary = computed(() => {
   return {
     open: all.filter((r) => r.status === 'open').length,
     inProgress: all.filter((r) => r.status === 'in_progress').length,
-    high: all.filter((r) => r.priority === 'high' && r.status !== 'completed').length,
-    completed: all.filter((r) => r.status === 'completed').length,
+    high: all.filter((r) => r.priority === 'high' && r.status !== 'resolved' && r.status !== 'closed').length,
+    completed: all.filter((r) => r.status === 'resolved' || r.status === 'closed').length,
   }
 })
 
@@ -63,27 +66,32 @@ const drawerFields = computed(() => {
   ]
 })
 
-function setStatus(status) {
+async function setStatus(status) {
   if (!selected.value) return
-  store.updateMaintenanceStatus(selected.value.id, status)
-  notify(t('maintenance.moved', { status: t(`status.${status}`) }))
+  if (await runAction(() => store.updateMaintenanceStatus(selected.value.id, status), 'maintenance.moved', 'info')) {
+    notify(t('maintenance.moved', { status: t(`status.${status}`) }))
+  }
 }
-function addComment() {
+async function addComment() {
   if (!selected.value || !commentText.value.trim()) return
-  store.addComment(selected.value.id, commentText.value)
-  commentText.value = ''
-  notify(t('maintenance.commentAdded'))
+  if (await runAction(() => store.addComment(selected.value.id, commentText.value), 'maintenance.commentAdded')) {
+    commentText.value = ''
+  }
 }
-function createRequest() {
+async function createRequest() {
   if (!form.value.title.trim()) {
     notify(t('maintenance.titleRequired'), 'error')
     return
   }
-  store.addMaintenanceRequest(form.value)
-  showCreate.value = false
-  form.value = { unit_id: store.orgUnits[0]?.id, title: '', description: '', priority: 'medium' }
-  notify(t('maintenance.requestCreated'))
+  if (await runAction(() => store.addMaintenanceRequest(form.value), 'maintenance.requestCreated')) {
+    showCreate.value = false
+    form.value = { unit_id: store.orgUnits[0]?.id, title: '', description: '', priority: 'medium', category: 'maintenance' }
+  }
 }
+usePageLoad({
+  properties: () => store.loadProperties(),
+  maintenance: () => store.loadMaintenance(),
+})
 </script>
 
 <template>
@@ -249,6 +257,15 @@ function createRequest() {
         <div class="field" style="grid-column: 1 / -1">
           <label class="field-label">{{ t('maintenance.fieldPriority') }}</label>
           <select v-model="form.priority" class="select"><option value="low">{{ t('maintenance.priorityLow') }}</option><option value="medium">{{ t('maintenance.priorityMedium') }}</option><option value="high">{{ t('maintenance.priorityHigh') }}</option></select>
+        </div>
+        <div class="field" style="grid-column: 1 / -1">
+          <label class="field-label">{{ t('maintenance.fieldCategory') }}</label>
+          <select v-model="form.category" class="select">
+            <option value="maintenance">{{ t('maintenance.categoryMaintenance') }}</option>
+            <option value="utilities">{{ t('maintenance.categoryUtilities') }}</option>
+            <option value="repairs">{{ t('maintenance.categoryRepairs') }}</option>
+            <option value="other">{{ t('maintenance.categoryOther') }}</option>
+          </select>
         </div>
       </div>
       <template #footer>

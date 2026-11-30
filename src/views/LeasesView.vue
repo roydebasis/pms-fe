@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Search, FileText, ArrowUpRight, TrendingUp, Clock, AlertCircle, SlidersHorizontal, X } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
@@ -9,6 +9,8 @@ import { currency, formatDate, initials, titleCase } from '@/utils/format'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+import { usePageLoad } from '@/composables/usePageLoad'
+
 const store = useAppStore()
 const router = useRouter()
 const route = useRoute()
@@ -118,6 +120,11 @@ const drawerFields = computed(() => {
     { label: t('common.status'), value: t(`status.${l.status}`), tone: 'success' },
     { label: t('leases.fieldRentRevisions'), value: l.revisionCount },
   ]
+})
+usePageLoad({
+  properties: () => store.loadProperties(),
+  leases: () => store.loadLeases(),
+  proposals: () => store.loadProposals(),
 })
 </script>
 

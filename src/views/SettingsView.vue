@@ -1,38 +1,14 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Building2, Sun, Moon, Key, Plus, Trash2, RotateCcw, Check, ShieldCheck, Bell } from 'lucide-vue-next'
+import { Building2, Sun, Moon, Check, ShieldCheck, Bell } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
-import BaseModal from '@/components/BaseModal.vue'
 import { formatDate, initials } from '@/utils/format'
-import { theme, toggleTheme, notify } from '@/composables/useUi'
+import { theme, toggleTheme } from '@/composables/useUi'
 
 const { t } = useI18n()
 const store = useAppStore()
-const showToken = ref(false)
-const tokenName = ref('')
-
-const tokens = computed(() => store.personal_access_tokens.filter((t) => t.tokenable_id === 1))
 const org = computed(() => store.currentOrganization)
-
-function createToken() {
-  if (!tokenName.value.trim()) {
-    notify(t('settings.tokenNameRequired'), 'error')
-    return
-  }
-  store.createToken(tokenName.value.trim())
-  tokenName.value = ''
-  showToken.value = false
-  notify(t('settings.tokenCreated'))
-}
-function revokeToken(id) {
-  store.revokeToken(id)
-  notify(t('settings.tokenRevoked'), 'info')
-}
-function resetData() {
-  store.resetDemoData()
-  notify(t('shell.demoRestored'))
-}
 </script>
 
 <template>
@@ -83,49 +59,7 @@ function resetData() {
       </section>
     </div>
 
-    <section class="card" style="margin-top: 18px">
-      <div class="row justify-between" style="padding: 18px 20px; border-bottom: 1px solid var(--border)">
-        <div class="settings-head" style="margin: 0">
-          <span class="settings-icon"><Key :size="18" /></span>
-          <div><h2 class="section-title">{{ t('settings.tokensTitle') }}</h2><p class="muted" style="font-size: 12px">{{ t('settings.tokensHint') }}</p></div>
-        </div>
-        <button class="btn btn-primary" @click="showToken = true"><Plus :size="15" /> {{ t('settings.createToken') }}</button>
-      </div>
-      <div v-if="tokens.length" class="table-wrap">
-        <table class="table">
-          <thead><tr><th>{{ t('settings.colName') }}</th><th>{{ t('settings.colToken') }}</th><th>{{ t('settings.created') }}</th><th>{{ t('settings.lastUsed') }}</th><th style="width: 80px"></th></tr></thead>
-          <tbody>
-            <tr v-for="token in tokens" :key="token.id">
-              <td><strong>{{ token.name }}</strong></td>
-              <td><code class="token-code">{{ token.token }}</code></td>
-              <td class="muted">{{ formatDate(token.created_at) }}</td>
-              <td class="muted">{{ token.last_used_at ? formatDate(token.last_used_at) : t('settings.never') }}</td>
-              <td><button class="btn btn-sm btn-danger" @click="revokeToken(token.id)"><Trash2 :size="13" /> {{ t('settings.revoke') }}</button></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div v-else class="empty-state"><strong>{{ t('settings.noTokens') }}</strong><span>{{ t('settings.noTokensHint') }}</span></div>
-    </section>
 
-    <section class="card card-pad" style="margin-top: 18px">
-      <div class="settings-head">
-        <span class="settings-icon danger"><RotateCcw :size="18" /></span>
-        <div><h2 class="section-title" style="color: var(--danger)">{{ t('settings.demoTitle') }}</h2><p class="muted" style="font-size: 12px">{{ t('settings.demoHint') }}</p></div>
-      </div>
-      <div class="row justify-between wrap gap-12">
-        <p class="muted" style="font-size: 12.5px; max-width: 560px">{{ t('settings.demoDescription') }}</p>
-        <button class="btn btn-danger" @click="resetData"><RotateCcw :size="15" /> {{ t('shell.resetDemo') }}</button>
-      </div>
-    </section>
-
-    <BaseModal :open="showToken" :title="t('settings.createTokenTitle')" :subtitle="t('settings.createTokenSubtitle')" @close="showToken = false">
-      <div class="field"><label class="field-label">{{ t('settings.tokenNameLabel') }}</label><input v-model="tokenName" class="input" :placeholder="t('settings.tokenNamePlaceholder')" /></div>
-      <template #footer>
-        <button class="btn" @click="showToken = false">{{ t('common.cancel') }}</button>
-        <button class="btn btn-primary" @click="createToken"><Key :size="15" /> {{ t('settings.createToken') }}</button>
-      </template>
-    </BaseModal>
   </div>
 </template>
 

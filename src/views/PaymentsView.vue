@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Search, CreditCard, Wallet, TrendingUp, ArrowDownLeft, Landmark, SlidersHorizontal, X } from 'lucide-vue-next'
@@ -10,6 +10,8 @@ import DetailDrawer from '@/components/DetailDrawer.vue'
 import { currency, formatDate, initials } from '@/utils/format'
 
 const { t } = useI18n()
+
+import { usePageLoad } from '@/composables/usePageLoad'
 
 const store = useAppStore()
 const route = useRoute()
@@ -131,6 +133,10 @@ const drawerFields = computed(() => {
     { label: t('payments.paidOn'), value: formatDate(p.paid_at) },
     { label: t('common.status'), value: t(`status.${p.status}`), tone: 'success' },
   ]
+})
+usePageLoad({
+  leases: () => store.loadLeases(),
+  payments: () => store.loadPayments(),
 })
 </script>
 

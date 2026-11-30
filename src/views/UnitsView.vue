@@ -1,8 +1,9 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Search, Plus, Home, Wrench, ArrowUpRight, SlidersHorizontal, X } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import { runAction } from '@/composables/useAction'
 import StatusBadge from '@/components/StatusBadge.vue'
 import DetailDrawer from '@/components/DetailDrawer.vue'
 import BaseModal from '@/components/BaseModal.vue'
@@ -11,6 +12,8 @@ import { notify } from '@/composables/useUi'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+import { usePageLoad } from '@/composables/usePageLoad'
+
 const store = useAppStore()
 const router = useRouter()
 const route = useRoute()
@@ -110,16 +113,19 @@ const unitRequests = computed(() =>
     : [],
 )
 
-function createUnit() {
+async function createUnit() {
   if (!form.value.unit_number || !form.value.base_rent) {
     notify(t('units.numberRentRequired'), 'error')
     return
   }
-  store.createUnit(form.value)
-  showCreate.value = false
-  form.value = { property_id: store.orgProperties[0]?.id, unit_number: '', base_rent: '', bedrooms: 1, bathrooms: 1, sqft: '' }
-  notify(t('units.unitAdded'))
+  if (await runAction(() => store.createUnit(form.value), 'units.unitAdded')) {
+    showCreate.value = false
+    form.value = { property_id: store.orgProperties[0]?.id, unit_number: '', base_rent: '', bedrooms: 1, bathrooms: 1, sqft: '' }
+  }
 }
+usePageLoad({
+  properties: () => store.loadProperties(),
+})
 </script>
 
 <template>

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { X, RotateCcw, LifeBuoy, Sparkles } from 'lucide-vue-next'
+import { X, LifeBuoy } from 'lucide-vue-next'
 import { navGroups } from '@/data/navigation'
 import { useAppStore } from '@/stores/app'
 import { notify } from '@/composables/useUi'
@@ -19,11 +19,6 @@ function isActive(to) {
   return route.path === to || route.path.startsWith(`${to}/`)
 }
 
-function resetData() {
-  store.resetDemoData()
-  notify(t('shell.demoRestored'), 'success')
-  emit('close')
-}
 </script>
 
 <template>
@@ -68,14 +63,6 @@ function resetData() {
     </nav>
 
     <div class="sidebar-footer">
-      <div class="sidebar-tip">
-        <Sparkles :size="16" />
-        <div>
-          <strong>{{ t('shell.demoWorkspace') }}</strong>
-          <span>{{ t('shell.demoHint') }}</span>
-        </div>
-      </div>
-      <button class="sidebar-action" @click="resetData"><RotateCcw :size="15" /> {{ t('shell.resetDemo') }}</button>
       <RouterLink to="/settings" class="sidebar-action" @click="emit('close')">
         <LifeBuoy :size="15" /> {{ t('shell.helpSupport') }}
       </RouterLink>

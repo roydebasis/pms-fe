@@ -5,14 +5,14 @@ import { useI18n } from 'vue-i18n'
 import { SUPPORTED_LOCALES, setLocale, i18n } from '@/i18n'
 import {
   Search, Bell, Menu, Sun, Moon, ChevronDown, ChevronsUpDown, Check,
-  Settings, RotateCcw, ArrowUpRight, Building2, Home, Users,
-  FileText, Wrench, TrendingUp, Command, Plus, Languages, LogOut,
+  Settings, ArrowUpRight, Building2, Home, Users,
+  FileText, Wrench, TrendingUp, Command, Languages, LogOut,
 } from 'lucide-vue-next'
 import { navGroups } from '@/data/navigation'
 import { useAppStore } from '@/stores/app'
-import BaseModal from '@/components/BaseModal.vue'
 import { theme, toggleTheme, notify } from '@/composables/useUi'
 import { logout } from '@/composables/useAuth'
+import { runAction } from '@/composables/useAction'
 import { currency, relativeDate, initials } from '@/utils/format'
 
 const { t } = useI18n()
@@ -28,8 +28,6 @@ const searchInput = ref(null)
 const openMenu = ref(null)
 const query = ref('')
 const unread = ref(true)
-const showCreateWorkspace = ref(false)
-const newWorkspaceName = ref('')
 
 function toggleMenu(name) {
   openMenu.value = openMenu.value === name ? null : name
@@ -113,30 +111,12 @@ function goToResult(result) {
   closeMenus()
 }
 
-function selectOrganization(org) {
-  store.setOrganization(org.id)
-  closeMenus()
-  notify(t('topbar.switched', { name: org.name }), 'info')
+async function selectOrganization(org) {
+  if (await runAction(() => store.setOrganization(org.id), 'topbar.switched', 'info')) closeMenus()
 }
 
-function createWorkspace() {
-  const name = newWorkspaceName.value.trim()
-  if (!name) {
-    notify(t('topbar.nameRequired'), 'error')
-    return
-  }
-  const workspace = store.createWorkspace(name)
-  newWorkspaceName.value = ''
-  showCreateWorkspace.value = false
-  closeMenus()
-  notify(t('topbar.created', { name: workspace.name }))
-}
-
-function resetDemo() {
-  store.resetDemoData()
-  closeMenus()
-  notify(t('shell.demoRestored'), 'success')
-}
+// Workspace creation and demo reset have no pinned staff endpoint and are
+// hidden in the live build.
 
 function changeLocale(code) {
   setLocale(code)
@@ -276,11 +256,6 @@ async function signOut() {
             </span>
             <Check v-if="org.id === store.activeOrganizationId" :size="15" class="link" />
           </button>
-          <div class="dropdown-sep"></div>
-          <button class="org-option create-workspace" @click="openMenu = null; showCreateWorkspace = true">
-            <span class="create-org-icon"><Plus :size="15" /></span>
-            <strong>{{ t('topbar.createWorkspace') }}</strong>
-          </button>
         </div>
       </div>
 
@@ -302,31 +277,12 @@ async function signOut() {
           <button class="menu-option" @click="toggleTheme(); closeMenus()">
             <component :is="theme === 'dark' ? Sun : Moon" :size="15" /> {{ theme === 'dark' ? t('topbar.lightAppearance') : t('topbar.darkAppearance') }}
           </button>
-          <button class="menu-option" @click="resetDemo"><RotateCcw :size="15" /> {{ t('shell.resetDemo') }}</button>
           <div class="dropdown-sep"></div>
           <button class="menu-option danger" @click="signOut"><LogOut :size="15" /> {{ t('auth.signOut') }}</button>
         </div>
       </div>
     </div>
 
-    <BaseModal
-      :open="showCreateWorkspace"
-      :title="t('topbar.createTitle')"
-      :subtitle="t('topbar.createSubtitle')"
-      @close="showCreateWorkspace = false"
-    >
-      <div class="field">
-        <label class="field-label">{{ t('topbar.workspaceName') }}</label>
-        <input v-model="newWorkspaceName" class="input" :placeholder="t('topbar.workspaceNamePlaceholder')" @keyup.enter="createWorkspace" />
-      </div>
-      <p class="muted" style="font-size: 12px; margin-top: 14px">
-        {{ t('topbar.createHint') }}
-      </p>
-      <template #footer>
-        <button class="btn" @click="showCreateWorkspace = false">{{ t('topbar.cancel') }}</button>
-        <button class="btn btn-primary" @click="createWorkspace"><Plus :size="15" /> {{ t('topbar.create') }}</button>
-      </template>
-    </BaseModal>
   </header>
 </template>
 

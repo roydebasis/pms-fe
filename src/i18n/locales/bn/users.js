@@ -41,6 +41,8 @@ export default {
     fieldFullName: 'পুরো নাম',
     fullNamePlaceholder: 'যেমন: Jordan Blake',
     fieldEmailAddress: 'ইমেইল ঠিকানা',
+    fieldPassword: 'অস্থায়ী পাসওয়ার্ড',
+    fieldPasswordConfirmation: 'পাসওয়ার্ড নিশ্চিত করুন',
     emailPlaceholder: "jordan{'@'}company.com",
     inviteHint: 'বাসিন্দাদের আমন্ত্রণের বদলে ভাড়া চুক্তির মাধ্যমে যোগ করা হয়।',
     sendInvite: 'আমন্ত্রণ পাঠান',

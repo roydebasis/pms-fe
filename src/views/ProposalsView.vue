@@ -1,9 +1,10 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Check, X, TrendingUp, Clock, CalendarClock, ArrowUpRight, Search, FileCheck2, SlidersHorizontal } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import { runAction } from '@/composables/useAction'
 import StatCard from '@/components/StatCard.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import DetailDrawer from '@/components/DetailDrawer.vue'
@@ -11,6 +12,8 @@ import { currency, formatDate, formatShortDate, initials, relativeDate } from '@
 import { notify } from '@/composables/useUi'
 
 const { t } = useI18n()
+
+import { usePageLoad } from '@/composables/usePageLoad'
 
 const store = useAppStore()
 const router = useRouter()
@@ -161,16 +164,21 @@ const drawerFields = computed(() => {
   ]
 })
 
-function approve(id) {
-  store.approveProposal(id)
-  notify(t('proposals.notifyApproved'))
-  if (selected.value?.id === id) selected.value = null
+async function approve(id) {
+  if (await runAction(() => store.approveProposal(id), 'proposals.notifyApproved')) {
+    if (selected.value?.id === id) selected.value = null
+  }
 }
-function reject(id) {
-  store.rejectProposal(id)
-  notify(t('proposals.notifyRejected'), 'error')
-  if (selected.value?.id === id) selected.value = null
+async function reject(id) {
+  if (await runAction(() => store.rejectProposal(id), 'proposals.notifyRejected', 'info')) {
+    if (selected.value?.id === id) selected.value = null
+  }
 }
+usePageLoad({
+  properties: () => store.loadProperties(),
+  leases: () => store.loadLeases(),
+  proposals: () => store.loadProposals(),
+})
 </script>
 
 <template>

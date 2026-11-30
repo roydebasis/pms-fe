@@ -1,9 +1,50 @@
 import { defineStore } from 'pinia'
 import { i18n } from '@/i18n'
 import { createSeedState } from '@/data/seed'
-import { todayISO, dateLocale } from '@/utils/format'
+import { staffResources } from '@/api'
+import { setDisplayCurrency, todayISO, dateLocale } from '@/utils/format'
+import {
+  mapCharge,
+  mapDashboardSummary,
+  mapExpense,
+  mapLease,
+  mapMaintenanceRequest,
+  mapNotification,
+  mapPayment,
+  permissionList,
+  mapProposal,
+  mapProperty,
+  mapRole,
+  mapTenant,
+  mapUnit,
+  mapUser,
+} from './mappers'
 
 const STORAGE_KEY = 'zoniq-ui-state-v1'
+const dateOnlyLocal = (value) => (typeof value === 'string' ? value.slice(0, 10) : '')
+
+function createApiState() {
+  return {
+    loaded: {},
+    loading: {},
+    error: {},
+    meta: {},
+    links: {},
+    dashboard: null,
+  }
+}
+
+// Follow ?page= until the last page; the API pins 20 items per page.
+async function fetchAllResources(listFn) {
+  const first = await listFn(1)
+  const items = Array.isArray(first) ? [...first] : [...(first?.data ?? [])]
+  const lastPage = first?.meta?.last_page ?? 1
+  for (let page = 2; page <= lastPage; page += 1) {
+    const next = await listFn(page)
+    items.push(...(Array.isArray(next) ? next : (next?.data ?? [])))
+  }
+  return { items, meta: first?.meta ?? null, links: first?.links ?? null }
+}
 
 function loadState() {
   const fallback = createSeedState()
@@ -27,9 +68,14 @@ function loadState() {
 const nextId = (items) => (items.length ? Math.max(...items.map((i) => i.id)) + 1 : 1)
 
 export const useAppStore = defineStore('app', {
-  state: () => loadState(),
+  state: () => ({ ...loadState(), api: createApiState() }),
 
   getters: {
+    isLoaded: (state) => (resource) => Boolean(state.api.loaded[resource]),
+    isLoading: (state) => (resource) => Boolean(state.api.loading[resource]),
+    apiError: (state) => (resource) => state.api.error[resource] ?? null,
+    apiMeta: (state) => (resource) => state.api.meta[resource] ?? null,
+    apiLinks: (state) => (resource) => state.api.links[resource] ?? null,
     currentOrganization(state) {
       return state.organizations.find((o) => o.id === state.activeOrganizationId) || state.organizations[0]
     },
@@ -194,7 +240,7 @@ export const useAppStore = defineStore('app', {
             payer: this.userById(payment.paid_by_user_id),
           }
         })
-        .sort((a, b) => b.paid_at.localeCompare(a.paid_at))
+        .sort((a, b) => (b.paid_at ?? '').localeCompare(a.paid_at ?? ''))
     },
 
     maintenanceDetailed() {
@@ -213,7 +259,7 @@ export const useAppStore = defineStore('app', {
               .map((c) => ({ ...c, author: this.userById(c.author_id) })),
           }
         })
-        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))
     },
 
     proposalsDetailed() {
@@ -233,7 +279,7 @@ export const useAppStore = defineStore('app', {
               : 0,
           }
         })
-        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))
     },
 
     rolesDetailed(state) {
@@ -251,6 +297,48 @@ export const useAppStore = defineStore('app', {
     },
 
     dashboardStats() {
+      if (this.isLoaded('dashboard') && this.api.dashboard) {
+        const summary = this.api.dashboard
+        const collected = Number(summary.kpis.rent_collected_this_month) || 0
+        const outstanding = Number(summary.kpis.outstanding_dues) || 0
+        const billed = collected + outstanding
+        const paymentsById = new Map(this.paymentsDetailed.map((item) => [item.id, item]))
+        const proposalsById = new Map(this.proposalsDetailed.map((item) => [item.id, item]))
+        const requestsById = new Map(this.maintenanceDetailed.map((item) => [item.id, item]))
+        const recentPayments = (summary.recent_payments ?? []).map((item) =>
+          paymentsById.get(item.id) ?? {
+            ...item,
+            tenant: null, property: null, unit: null, payer: null,
+          })
+        const upcomingIncrements = (summary.rent_approval_queue?.items ?? []).map((item) =>
+          proposalsById.get(item.id) ?? { ...item, tenant: null, property: null, unit: null })
+        const maintenancePreview = (summary.maintenance_watchlist ?? []).map((item) =>
+          requestsById.get(item.id) ?? { ...item, property: null, unit: null })
+        return {
+          propertyCount: summary.kpis.total_properties,
+          unitCount: summary.kpis.total_units,
+          occupied: summary.kpis.occupied_units,
+          occupancy: summary.kpis.occupancy_rate,
+          billed,
+          collected,
+          outstanding,
+          collectionRate: billed ? Math.round((collected / billed) * 100) : 0,
+          openMaintenance: summary.maintenance_watchlist?.length ?? 0,
+          highPriority: 0,
+          pendingApprovals: summary.rent_approval_queue?.count ?? 0,
+          activeLeases: summary.kpis.active_leases,
+          tenantCount: this.users.filter((user) => user.role === 'tenant').length,
+          months: [],
+          revenue: [],
+          upcomingIncrements,
+          recentPayments,
+          maintenancePreview,
+          properties: this.propertiesWithStats,
+          period: summary.period,
+          currency: summary.currency,
+        }
+      }
+
       const properties = this.propertiesWithStats
       const units = this.orgUnits
       const occupied = units.filter((u) => u.status === 'occupied').length
@@ -306,6 +394,20 @@ export const useAppStore = defineStore('app', {
     },
 
     activityFeed() {
+      if (this.isLoaded('dashboard') && this.api.dashboard?.activity_feed) {
+        return this.api.dashboard.activity_feed.map((event, index) => {
+          const key = `activity.event.${event.event_type}`
+          return {
+            id: `event-${index}`,
+            type: 'audit',
+            title: i18n.global.te(key) ? i18n.global.t(key) : event.event_type,
+            meta: event.created_at ? dateOnlyLocal(event.created_at) : '',
+            amount: null,
+            date: event.created_at,
+          }
+        })
+      }
+
       const items = [
         ...this.paymentsDetailed.slice(0, 4).map((p) => ({
           id: `pay-${p.id}`,
@@ -337,8 +439,292 @@ export const useAppStore = defineStore('app', {
   },
 
   actions: {
-    setOrganization(id) {
-      if (this.organizations.some((o) => o.id === id)) this.activeOrganizationId = id
+    async _loadResource(resource, loader) {
+      this.api.loading[resource] = true
+      this.api.error[resource] = null
+      try {
+        const result = await loader()
+        this.api.meta[resource] = result?.meta ?? null
+        this.api.links[resource] = result?.links ?? null
+        this.api.loaded[resource] = true
+        return result
+      } catch (error) {
+        // Never log tokens; the view renders the mapped i18n error key.
+        this.api.error[resource] = error
+        this.api.loaded[resource] = false
+        throw error
+      } finally {
+        this.api.loading[resource] = false
+      }
+    },
+
+    async loadProperties(query = {}) {
+      const result = await this._loadResource('properties', () =>
+        fetchAllResources((page) => staffResources.properties.list({ ...query, page })),
+      )
+      this.properties = result.items.map((dto) => mapProperty(dto, this.activeOrganizationId))
+      this.units = this.properties.flatMap((property) => property.units)
+      return this.properties
+    },
+
+    async loadLeases(query = {}) {
+      const result = await this._loadResource('leases', () =>
+        fetchAllResources((page) => staffResources.leases.list({ ...query, page })),
+      )
+      const mapped = result.items.map((dto) => mapLease(dto, this.activeOrganizationId))
+      this.leases = mapped.map((bundle) => bundle.lease)
+      this.users = [...this.users, ...mapped.flatMap((bundle) => bundle.users)]
+      this.lease_tenants = mapped.flatMap((bundle) => bundle.leaseTenants)
+      // LeaseResource.unit is sparse ({id, unit_number, property_id}); merge
+      // only those pinned fields so fully loaded unit rows stay intact.
+      const sparseUnits = new Map(mapped.filter((b) => b.unit).map((b) => [b.unit.id, b.unit]))
+      this.units = this.units.map((unit) => {
+        const sparse = sparseUnits.get(unit.id)
+        if (!sparse) return unit
+        return {
+          ...unit,
+          id: sparse.id,
+          unit_number: sparse.unit_number ?? unit.unit_number,
+          property_id: sparse.property_id ?? unit.property_id,
+        }
+      })
+      return this.leases
+    },
+
+    async loadTenants(query = {}) {
+      const result = await this._loadResource('tenants', () =>
+        fetchAllResources((page) =>
+          staffResources.tenants.list(this.activeOrganizationId, { ...query, page }),
+        ),
+      )
+      // Tenant users are already loaded by loadLeases; this call refreshes the
+      // organization-scoped listing flags without duplicating user rows.
+      // OrganizationRenter carries a separate tenant_id; use it as the user id
+      // so it cannot collide with an unrelated user row.
+      const incoming = result.items.map((dto) => ({
+        ...mapTenant(dto, this.activeOrganizationId),
+        id: dto.tenant_id ?? dto.id,
+      }))
+      this.users = [
+        ...this.users.filter((user) => !incoming.some((tenant) => tenant.id === user.id)),
+        ...incoming,
+      ]
+      return incoming
+    },
+
+    async loadPayments(query = {}) {
+      const result = await this._loadResource('payments', () =>
+        fetchAllResources((page) => staffResources.payments.list({ ...query, page })),
+      )
+      this.payments = result.items.map(mapPayment)
+      return this.payments
+    },
+
+    async loadProposals(query = {}) {
+      const result = await this._loadResource('proposals', () =>
+        fetchAllResources((page) => staffResources.proposals.list({ ...query, page })),
+      )
+      this.rent_increment_proposals = result.items.map(mapProposal)
+      return this.rent_increment_proposals
+    },
+
+    async loadMaintenance(query = {}) {
+      const result = await this._loadResource('maintenance', () =>
+        fetchAllResources((page) => staffResources.maintenance.list({ ...query, page })),
+      )
+      this.maintenance_requests = result.items.map(mapMaintenanceRequest)
+      return this.maintenance_requests
+    },
+
+    async loadUsers(query = {}) {
+      const result = await this._loadResource('users', () =>
+        fetchAllResources((page) => staffResources.users.list({ ...query, page })),
+      )
+      this.users = result.items.map((dto) => mapUser(dto, this.activeOrganizationId))
+      return this.users
+    },
+
+    async loadRoles(query = {}) {
+      const result = await this._loadResource('roles', () =>
+        fetchAllResources((page) => staffResources.roles.list({ ...query, page })),
+      )
+      const permissionResult = await staffResources.roles.availablePermissions()
+      const names = permissionList(permissionResult)
+      const catalogue = names.map((name) => ({ id: name, name }))
+      this.permissions = catalogue
+      const mapped = result.items.map((dto) => mapRole(dto, this.activeOrganizationId, catalogue))
+      this.roles = mapped.map((bundle) => bundle.role)
+      this.role_has_permission = mapped.flatMap((bundle) => bundle.roleHasPermission)
+      return this.roles
+    },
+
+    async loadExpenses(query = {}) {
+      const result = await this._loadResource('expenses', () =>
+        fetchAllResources((page) => staffResources.expenses.list({ ...query, page })),
+      )
+      this.expenses = result.items.map((dto) => mapExpense(dto, this.activeOrganizationId))
+      return this.expenses
+    },
+
+    async loadNotifications(query = {}) {
+      const result = await this._loadResource('notifications', () =>
+        fetchAllResources((page) => staffResources.notifications.list({ ...query, page })),
+      )
+      this.notifications = result.items.map(mapNotification)
+      return this.notifications
+    },
+
+    async loadAuditEvents(query = {}) {
+      const result = await this._loadResource('auditEvents', () =>
+        fetchAllResources((page) => staffResources.auditEvents.list({ ...query, page })),
+      )
+      this.audit_events = result.items
+      return this.audit_events
+    },
+
+    async loadPaymentMethods() {
+      const result = await this._loadResource('paymentMethods', () =>
+        staffResources.paymentMethods.list(),
+      )
+      this.payment_methods = Array.isArray(result) ? result : (result?.data ?? [])
+      return this.payment_methods
+    },
+
+    async loadDocumentCategories() {
+      const result = await this._loadResource('documentCategories', () =>
+        staffResources.documents.categories(),
+      )
+      this.document_categories = Array.isArray(result) ? result : (result?.data ?? [])
+      return this.document_categories
+    },
+
+    async loadDashboard() {
+      const result = await this._loadResource('dashboard', () =>
+        staffResources.dashboard.summary(),
+      )
+      this.api.dashboard = mapDashboardSummary(result)
+      setDisplayCurrency(this.api.dashboard.currency)
+      return this.api.dashboard
+    },
+
+    async setOrganization(id) {
+      await staffResources.organizations.activate(id)
+      this.activeOrganizationId = id
+      // Re-read every resource already used by the UI so no stale org data
+      // survives the switch.
+      const reload = {
+        dashboard: () => this.loadDashboard(),
+        properties: () => this.loadProperties(),
+        leases: () => this.loadLeases(),
+        tenants: () => this.loadTenants(),
+        payments: () => this.loadPayments(),
+        proposals: () => this.loadProposals(),
+        maintenance: () => this.loadMaintenance(),
+        users: () => this.loadUsers(),
+        roles: () => this.loadRoles(),
+        expenses: () => this.loadExpenses(),
+        notifications: () => this.loadNotifications(),
+        auditEvents: () => this.loadAuditEvents(),
+      }
+      await Promise.all(Object.entries(reload)
+        .filter(([key]) => this.api.loaded[key])
+        .map(([, loader]) => loader()))
+    },
+
+    async approveProposal(id) {
+      await staffResources.proposals.approve(id)
+      await Promise.all([this.loadProposals(), this.loadDashboard()])
+    },
+
+    async rejectProposal(id) {
+      await staffResources.proposals.reject(id)
+      await Promise.all([this.loadProposals(), this.loadDashboard()])
+    },
+
+    async recordPayment(chargeId, amount, method = 'bank_transfer') {
+      const charge = this.rent_charges.find((item) => item.id === chargeId)
+      const methods = {
+        'Bank transfer': 'bank_transfer', Card: 'card', Cash: 'cash', 'bKash': 'bkash',
+        Nagad: 'nagad', Check: 'check', ACH: 'ach', Other: 'other',
+      }
+      await staffResources.payments.create({
+        lease_id: charge?.lease_id ?? null,
+        rent_charge_id: chargeId,
+        amount: Number(amount) || 0,
+        method: methods[method] ?? method,
+      })
+      await Promise.all([this.loadPayments(), this.loadDashboard()])
+    },
+
+    async updateMaintenanceStatus(id, status) {
+      await staffResources.maintenance.update(id, { status })
+      await this.loadMaintenance()
+    },
+
+    async addMaintenanceRequest(payload) {
+      await staffResources.maintenance.create({
+        ...payload,
+        category: payload.category ?? 'maintenance',
+      })
+      await this.loadMaintenance()
+    },
+
+    async addComment(requestId, body) {
+      if (!body?.trim()) return
+      await staffResources.maintenance.comment(requestId, { body: body.trim() })
+      await this.loadMaintenance()
+    },
+
+    async createProperty({ name, city, address, type, country }) {
+      const propertyTypes = { apartment: 'residential', house: 'residential', commercial: 'commercial', mixed: 'mixed' }
+      await staffResources.properties.create({
+        name,
+        type: propertyTypes[type] ?? 'residential',
+        city,
+        address_line_1: address ?? '',
+        country: (country || 'BD').slice(0, 2).toUpperCase(),
+      })
+      await this.loadProperties()
+    },
+
+    async createUnit({ property_id, unit_number, base_rent, bedrooms, bathrooms, sqft }) {
+      await staffResources.properties.createUnit(property_id, {
+        unit_number,
+        base_rent: Number(base_rent) || 0,
+        bedrooms: Number(bedrooms) || 1,
+        bathrooms: Number(bathrooms) || 1,
+        square_feet: Number(sqft) || 0,
+        status: 'vacant',
+      })
+      await this.loadProperties()
+    },
+
+    async createUser({ name, email, password, password_confirmation, role }) {
+      const roleName = {
+        admin: 'Admin', property_manager: 'Property manager', maintenance: 'Maintenance',
+        accountant: 'Accountant', viewer: 'Viewer',
+      }[role]
+      const matched = this.roles.find((item) => item.name === roleName)
+      await staffResources.users.create({
+        name,
+        email,
+        password,
+        password_confirmation,
+        ...(matched ? { role_id: matched.id } : {}),
+      })
+      await this.loadUsers()
+    },
+
+    async toggleRolePermission(roleId, permissionId) {
+      const current = new Set(this.role_has_permission
+        .filter((row) => row.role_id === roleId)
+        .map((row) => row.permission_id))
+      if (current.has(permissionId)) current.delete(permissionId)
+      else current.add(permissionId)
+      if (current.size === 0) return
+      const names = [...current].map((id) => this.permissions.find((p) => p.id === id)?.name ?? id)
+      await staffResources.roles.update(roleId, { permissions: names })
+      await this.loadRoles()
     },
 
     createWorkspace(name) {
@@ -390,138 +776,6 @@ export const useAppStore = defineStore('app', {
 
       this.activeOrganizationId = organization.id
       return organization
-    },
-
-    approveProposal(id) {
-      const proposal = this.rent_increment_proposals.find((p) => p.id === id)
-      if (!proposal || proposal.status !== 'pending') return
-      const rent = proposal.approved_rent || proposal.proposed_rent
-      proposal.approved_rent = rent
-      proposal.status = 'approved'
-      proposal.decided_at = todayISO()
-      const lease = this.leaseById(proposal.lease_id)
-      if (lease) {
-        this.lease_rent_revisions.push({
-          id: nextId(this.lease_rent_revisions),
-          lease_id: lease.id,
-          monthly_rent: lease.monthly_rent,
-          effective_from: lease.start_date,
-          effective_to: todayISO(),
-        })
-        lease.monthly_rent = rent
-        const charge = this.rent_charges.find(
-          (c) => c.lease_id === lease.id && c.status === 'pending',
-        )
-        if (charge) charge.amount_due = rent
-      }
-    },
-
-    rejectProposal(id) {
-      const proposal = this.rent_increment_proposals.find((p) => p.id === id)
-      if (!proposal || proposal.status !== 'pending') return
-      proposal.status = 'rejected'
-      proposal.decided_at = todayISO()
-    },
-
-    recordPayment(chargeId, amount, method = 'Bank transfer') {
-      const charge = this.rent_charges.find((c) => c.id === chargeId)
-      if (!charge) return
-      const lease = this.leaseById(charge.lease_id)
-      const tenant = lease ? this.primaryTenant(lease.id) : null
-      this.payments.push({
-        id: nextId(this.payments),
-        rent_charge_id: charge.id,
-        paid_by_user_id: tenant?.user_id || 1,
-        amount: Number(amount) || charge.amount_due,
-        status: 'completed',
-        paid_at: todayISO(),
-        method,
-      })
-      charge.status = 'paid'
-    },
-
-    updateMaintenanceStatus(id, status) {
-      const request = this.maintenance_requests.find((r) => r.id === id)
-      if (!request) return
-      request.status = status
-      if (status === 'in_progress' && !request.assigned_to) request.assigned_to = 3
-    },
-
-    addMaintenanceRequest({ unit_id, title, description, priority }) {
-      this.maintenance_requests.push({
-        id: nextId(this.maintenance_requests),
-        unit_id: Number(unit_id),
-        title,
-        description,
-        priority,
-        status: 'open',
-        created_by: 1,
-        created_at: todayISO(),
-        assigned_to: null,
-      })
-    },
-
-    addComment(requestId, body) {
-      if (!body?.trim()) return
-      this.maintenance_request_comments.push({
-        id: nextId(this.maintenance_request_comments),
-        maintenance_request_id: requestId,
-        author_id: 1,
-        body: body.trim(),
-        created_at: todayISO(),
-      })
-    },
-
-    createProperty({ name, city, address, type }) {
-      this.properties.push({
-        id: nextId(this.properties),
-        organization_id: this.activeOrganizationId,
-        name,
-        city,
-        address,
-        type: type || 'Apartment',
-        acquired_at: todayISO(),
-      })
-    },
-
-    createUnit({ property_id, unit_number, base_rent, bedrooms, bathrooms, sqft }) {
-      this.units.push({
-        id: nextId(this.units),
-        property_id: Number(property_id),
-        unit_number,
-        base_rent: Number(base_rent),
-        bedrooms: Number(bedrooms) || 1,
-        bathrooms: Number(bathrooms) || 1,
-        sqft: Number(sqft) || 0,
-        status: 'vacant',
-      })
-    },
-
-    createUser({ name, email, role }) {
-      this.users.push({
-        id: nextId(this.users),
-        organization_id: this.activeOrganizationId,
-        name,
-        email,
-        phone: '',
-        is_platform_admin: false,
-        role: role || 'viewer',
-        status: 'active',
-        avatar_color: '#6366f1',
-      })
-    },
-
-    updateUserStatus(id, status) {
-      const user = this.users.find((u) => u.id === id)
-      if (user) user.status = status
-    },
-
-    toggleRolePermission(roleId, permissionId) {
-      const index = this.role_has_permission.findIndex(
-        (rp) => rp.role_id === roleId && rp.permission_id === permissionId,
-      )
-      if (index >= 0) this.role_has_permission.splice(index, 1)
-      else this.role_has_permission.push({ role_id: roleId, permission_id: permissionId })
     },
 
     createToken(name) {

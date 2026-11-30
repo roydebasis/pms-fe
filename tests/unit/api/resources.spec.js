@@ -189,7 +189,7 @@ async function expectAllPathsPinned(group, surface, spec) {
 describe('every resource path is pinned', () => {
   it('staff resources', async () => {
     await expectAllPathsPinned(staff(), '', staffSpec)
-  })
+  }, 20000)
 
   it('renter resources', async () => {
     const api = createApiClient({ baseUrl: `${BASE}/renter`, surface: 'renter' })

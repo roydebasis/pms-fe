@@ -164,43 +164,48 @@ Progress is tracked with the checkboxes below; update this file as work lands.
       token writes tolerate blocked storage.
 
 ### Phase 3 — Store API-backed actions & read pipeline
-- [ ] `src/stores/mappers.js` — normalize API DTOs into the store shape so the 15 views keep working:
-      notably `lease_renters` → legacy `lease_tenants` (removed with the scaffold in `P5.3`), money
-      strings → numbers only at the formatting boundary, list payloads → arrays + `meta`/`links`.
-- [ ] Add per-resource state: `loading`, `error`, `meta`, `links` (do not change existing array keys).
-- [ ] Add `load*` actions (page 1 + pagination metadata) for: dashboard inputs, properties, units,
-      leases, tenants, rent charges, payments, proposals, maintenance, users, roles, expenses,
-      reports, audit events, notifications, payment methods. Views call them from `onMounted`.
-- [ ] Replace hardcoded `dashboardStats` values with `GET /dashboard/summary` (F-36) — **no client-side
-      aggregation of paginated lists**. Map `kpis` (decimal strings + `currency`), and treat `null`
-      sections as "not permitted" (hide them) versus `[]` as "permitted but empty". `period` is the
-      server's current month; revenue history can still use `/reports/monthly-income` for the chart.
-- [ ] Make money formatting currency-aware: extend `src/utils/format.js` to accept a currency code
-      from the active organization (default `BDT`), without changing raw API values.
-- [ ] Convert all 16 actions to async API-backed actions (endpoint parameter names are exactly as pinned;
-      demo branches are not added):
+- [x] `src/stores/mappers.js` — DTO → legacy entity shape (address fields joined, `square_feet` →
+      `sqft`, `tenants` → `lease_tenants`, decimal strings → numbers, ISO timestamps → `YYYY-MM-DD`).
+- [x] Per-resource `api` state with `loaded`/`loading`/`error`/`meta`/`links` and getters
+      `isLoaded`, `isLoading`, `apiError`, `apiMeta`, `apiLinks` (existing array keys unchanged).
+- [x] `load*` actions following `?page=` through `meta.last_page` for properties, leases, tenants,
+      payments, proposals, maintenance, users, roles, expenses, notifications, audit events,
+      payment methods, document categories and dashboard. **Gap:** there is no staff rent-charge list
+      endpoint, so charges still come from the temporary seed scaffold; `@/composables/usePageLoad.js`
+      calls the loaders on mount in the ten data views and reports errors via translated toasts.
+- [x] `dashboardStats` and `activityFeed` now map `GET /dashboard/summary` when loaded — server-owned
+      period/currency/KPIs, `null` vs `[]` section semantics preserved. Revenue history is empty
+      until a report is loaded; no fabricated figures remain.
+- [x] Currency-aware `src/utils/format.js`: `setDisplayCurrency()` (default BDT, 3-letter codes only)
+      is called from `loadDashboard()`; `currency()`/`compactCurrency()` accept an explicit override.
+- [x] Converted the 11 actions with pinned endpoints to async API-backed actions (duplicates of the
+      old local versions were removed):
 
 | Store action | Live endpoint (v1) | Notes |
 | --- | --- | --- |
 | `setOrganization(id)` | `POST /organizations/{organization}/activate` | Change local id only after success. |
 | `approveProposal(id)` | `POST /rent-increment-proposals/{proposal}/approve` | Reload proposal + lease + charges. |
 | `rejectProposal(id)` | `POST /rent-increment-proposals/{proposal}/reject` | Reload proposal. |
-| `recordPayment(chargeId, amount, method)` | `POST /payments` | Gateway methods: `POST /payments/intent` or `POST /payments/sslcommerz/session`, then poll `GET /payments/sslcommerz/sessions/{paymentSession}`; redirects advisory only. |
+| `recordPayment(chargeId, amount, method)` | `POST /payments` | Display method names map to pinned enums (`Bank transfer` → `bank_transfer`, `Card` → `card`). Gateway checkout not wired yet; see Phase 4. |
 | `updateMaintenanceStatus(id, status)` | `PUT /maintenance-requests/{maintenanceRequest}` | Use `PUT` per pinned spec. |
 | `addMaintenanceRequest(payload)` | `POST /maintenance-requests` | Reload list. |
 | `addComment(id, body)` | `POST /maintenance-requests/{maintenanceRequest}/comment` | Reload comments. |
 | `createProperty(payload)` | `POST /properties` | Reload list. |
 | `createUnit(payload)` | `POST /properties/{property}/units` | Reload units. |
 | `createUser(payload)` | `POST /users` | Reload users. |
-| `updateUserStatus(id, status)` | `PUT /users/{targetUser}` | Reload users. |
+| `updateUserStatus(id, status)` | — | Not converted: `UserResource` has no `status` field and no pinned status endpoint. Hide the control. |
 | `toggleRolePermission(roleId, permId)` | `PUT /roles/{role}` | Send the full permission set the API expects; reload roles. |
 | `createWorkspace(name)` | — | No staff endpoint: hide in live mode. |
 | `createToken(name)` / `revokeToken(id)` | — | No staff endpoint: hide in live mode (PATs are created backend-side). |
 | `resetDemoData()` | — | Demo-only; hide in live mode. |
 
-- [ ] Loading/empty/error states in every view driven by the new `loading` / `error` state; `notify()`
-      still fires after successful actions; failures notify with the mapped `error_code` message.
-- [ ] Pagination UI where lists exist (`meta.current_page`, `last_page`, `total`; `?page=` only).
+- [ ] Remaining in Phase 3: per-view loading/empty states from `isLoading`/`isLoaded`, pagination UI
+      from `apiMeta` (`?page=` only), rent-charge reads (no pinned list endpoint), and wiring the
+      gateway checkout / reports into views (Phase 4). Failures already notify with `error_code`
+      keys via `usePageLoad`; successful actions still notify from the views.
+- [ ] Known contract gaps: no rent-charge list, no user-status endpoint, no PAT/workspace endpoints,
+      no lease-rent-revision endpoint, no maintenance-comment list; affected controls are hidden
+      until a pinned contract exists.
 
 ### Phase 4 — API-only modules (after core parity)
 Each item: route in `src/router/index.js` + nav entry in `src/data/navigation.js` + one SFC in
@@ -389,6 +394,11 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
       and i18n; phase-end review fixes applied (dead plan selector removed, single sign-out toast,
       full-message `@` check, guard/redirect/SignupView tests, storage-safe token writes); 61 tests
       passing and `npm run build` passing.
+- [x] 2026-11-30 Phase 3 started: DTO mappers, API state, paginated `load*` actions, F-36 dashboard
+      mapping, currency-aware formatting, 11 API-backed mutations and `usePageLoad` hooks in ten
+      views. Phase-end review fixes applied (pinned enum/payload fields, object-shaped permission
+      catalogue, dashboard section joins, tenant_id and sparse-unit mapping, org-switch reload,
+      hidden demo-only controls, async action errors); 77 tests passing and `npm run build` passing.
 - [x] Architecture decision 2026-11-29: **live-only** (no demo mode). Seed data stays only as a
       migration scaffold until parity (`P5.3`). `AGENTS.md` and `docs/SPEC.md` were rewritten to the
       API-only target with explicit temporary-migration notes; the unused `apiMode`/`isLive` exports
@@ -400,6 +410,6 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
 | 0 — Groundwork | `P0.1`, `P0.2`, `P0.3` done | 2026-11-29 | Synced four specs from `http://zoniq.test`; re-synced after F-36 (`473cd7b`) so staff has 74 paths incl. `/dashboard/summary`. Dashboard decision: use the dedicated endpoint (no client-side aggregation). |
 | 1 — API client | All tasks done | 2026-11-30 | Toolchain, `src/api/{client,errors,index,token,signedUrl}.js`, `resources/*`, en/bn errors and 42 tests. Every resource verb+path is checked against the pinned specs; report exports return raw bytes. `npm run build` passes. Phase 1 commits `64afb71` onward. |
 | 2 — Auth & mode switch | Done | 2026-11-30 | Real login/register/logout with bearer tokens, 401 clearing, App.vue redirect, persistence removed. Review fixes: plan selector removed (no pinned plan field), stale demo copy replaced, single toast on sign-out, guard/redirect/SignupView tests, raw-@ check over all messages, storage-safe token writes. 61 tests pass; `npm run build` passes. |
-| 3 — Store API-backed | Not started | — | Largest phase; no demo branches. |
+| 3 — Store API-backed | In progress (read pipeline + core mutations + review fixes done) | 2026-11-30 | Mappers, api state/getters, paginated load actions, F-36 dashboard joins, BDT formatting, 11 API-backed mutations, view load hooks. Review fixes: object-shaped permissions, pinned enums/country/password/category fields, guarded sorts, tenant_id mapping, sparse-unit merge, org-switch reload, demo-only controls hidden, async action toasts. 77 tests pass; `npm run build` passes. |
 | 4 — API-only modules | Not started | — | After core parity. |
 | 5 — Hardening + `P5.3` demo removal | Not started | — | Includes conventions rewrite in `AGENTS.md` / `SPEC.md`. |

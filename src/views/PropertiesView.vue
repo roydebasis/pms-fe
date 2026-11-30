@@ -1,8 +1,9 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Search, Plus, MapPin, LayoutGrid, List, Building2, ArrowUpRight, SlidersHorizontal, X } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import { runAction } from '@/composables/useAction'
 import StatusBadge from '@/components/StatusBadge.vue'
 import DetailDrawer from '@/components/DetailDrawer.vue'
 import BaseModal from '@/components/BaseModal.vue'
@@ -11,6 +12,8 @@ import { notify } from '@/composables/useUi'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+import { usePageLoad } from '@/composables/usePageLoad'
+
 const store = useAppStore()
 const router = useRouter()
 const route = useRoute()
@@ -23,7 +26,7 @@ const typeFilter = ref('all')
 const viewMode = ref('grid')
 const selected = ref(null)
 const showCreate = ref(false)
-const form = ref({ name: '', city: '', address: '', type: 'Apartment' })
+const form = ref({ name: '', city: '', address: '', type: 'residential', country: 'BD' })
 
 const advancedOpen = ref(false)
 const occupancyMin = ref('')
@@ -107,16 +110,19 @@ const drawerFields = computed(() => {
   ]
 })
 
-function createProperty() {
+async function createProperty() {
   if (!form.value.name.trim() || !form.value.city.trim()) {
     notify(t('properties.nameCityRequired'), 'error')
     return
   }
-  store.createProperty(form.value)
-  showCreate.value = false
-  form.value = { name: '', city: '', address: '', type: 'Apartment' }
-  notify(t('properties.propertyCreated'))
+  if (await runAction(() => store.createProperty(form.value), 'properties.propertyCreated')) {
+    showCreate.value = false
+    form.value = { name: '', city: '', address: '', type: 'residential', country: 'BD' }
+  }
 }
+usePageLoad({
+  properties: () => store.loadProperties(),
+})
 </script>
 
 <template>
@@ -321,10 +327,15 @@ function createProperty() {
         <div class="field"><label class="field-label">{{ t('properties.fieldPropertyName') }}</label><input v-model="form.name" class="input" :placeholder="t('properties.placeholderName')" /></div>
         <div class="field"><label class="field-label">{{ t('properties.fieldCity') }}</label><input v-model="form.city" class="input" :placeholder="t('properties.placeholderCity')" /></div>
         <div class="field" style="grid-column: 1 / -1"><label class="field-label">{{ t('properties.fieldAddress') }}</label><input v-model="form.address" class="input" :placeholder="t('properties.placeholderAddress')" /></div>
-        <div class="field" style="grid-column: 1 / -1">
+        <div class="field">
           <label class="field-label">{{ t('properties.fieldPropertyType') }}</label>
-          <select v-model="form.type" class="select"><option>Apartment</option><option>Condo</option><option>Townhome</option><option>Mixed-use</option><option>Villa</option></select>
+          <select v-model="form.type" class="select">
+            <option value="residential">{{ t('properties.typeResidential') }}</option>
+            <option value="commercial">{{ t('properties.typeCommercial') }}</option>
+            <option value="mixed">{{ t('properties.typeMixed') }}</option>
+          </select>
         </div>
+        <div class="field"><label class="field-label">{{ t('properties.fieldCountry') }}</label><input v-model="form.country" class="input" maxlength="2" /></div>
       </div>
       <template #footer>
         <button class="btn" @click="showCreate = false">{{ t('common.cancel') }}</button>

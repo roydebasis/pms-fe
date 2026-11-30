@@ -1,17 +1,30 @@
+// The API default is BDT; the active organization may override it. The store
+// calls setDisplayCurrency when the summary/login payload is loaded.
+let displayCurrency = 'BDT'
+
+export function setDisplayCurrency(code) {
+  if (typeof code === 'string' && /^[A-Z]{3}$/.test(code)) displayCurrency = code
+}
+
+export function getDisplayCurrency() {
+  return displayCurrency
+}
+
 export const currency = (value, opts = {}) =>
   new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency: 'USD',
+    currency: opts.currency || displayCurrency,
     maximumFractionDigits: 0,
     ...opts,
   }).format(Number(value) || 0)
 
-export const compactCurrency = (value) =>
+export const compactCurrency = (value, opts = {}) =>
   new Intl.NumberFormat('en-US', {
     style: 'currency',
-    currency: 'USD',
+    currency: opts.currency || displayCurrency,
     notation: 'compact',
     maximumFractionDigits: 1,
+    ...opts,
   }).format(Number(value) || 0)
 
 import { i18n } from '@/i18n'

@@ -22,6 +22,7 @@ export default {
     // Mock dashboard preview
     previewTitle: 'পোর্টফোলিও সারাংশ',
     previewBadge: 'লাইভ ডেমো',
+    previewHint: 'আপনার ওয়ার্কস্পেস তথ্যের একটি লাইভ ভিউ।',
     previewStatProperties: 'সম্পত্তি',
     previewStatOccupancy: 'অধিকৃতি',
     previewStatCollected: 'সংগৃহীত',

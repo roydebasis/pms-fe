@@ -41,6 +41,8 @@ export default {
     fieldFullName: 'Full name',
     fullNamePlaceholder: 'e.g. Jordan Blake',
     fieldEmailAddress: 'Email address',
+    fieldPassword: 'Temporary password',
+    fieldPasswordConfirmation: 'Confirm password',
     emailPlaceholder: "jordan{'@'}company.com",
     inviteHint: 'Residents are added through lease assignments rather than invitations.',
     sendInvite: 'Send invite',

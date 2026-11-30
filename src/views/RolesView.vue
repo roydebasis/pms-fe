@@ -1,13 +1,16 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ShieldCheck, Users, Lock, Check, Info } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import { runAction } from '@/composables/useAction'
 import DetailDrawer from '@/components/DetailDrawer.vue'
 import { initials, titleCase } from '@/utils/format'
 import { notify } from '@/composables/useUi'
 
 const { t } = useI18n()
+import { usePageLoad } from '@/composables/usePageLoad'
+
 const store = useAppStore()
 const selected = ref(null)
 
@@ -52,15 +55,16 @@ const members = computed(() =>
 const isEnabled = (permissionId) =>
   Boolean(selected.value && store.role_has_permission.some((rp) => rp.role_id === selected.value.id && rp.permission_id === permissionId))
 
-function togglePermission(permission) {
+async function togglePermission(permission) {
   if (!selected.value) return
   const granted = !isEnabled(permission.id)
-  store.toggleRolePermission(selected.value.id, permission.id)
-  notify(t('roles.notifyPermission', {
-    permission: permission.name,
-    action: t(granted ? 'roles.granted' : 'roles.revoked'),
-    role: roleLabel(selected.value.name),
-  }), 'info')
+  if (await runAction(() => store.toggleRolePermission(selected.value.id, permission.id))) {
+    notify(t('roles.notifyPermission', {
+      permission: permission.name,
+      action: t(granted ? 'roles.granted' : 'roles.revoked'),
+      role: roleLabel(selected.value.name),
+    }), 'info')
+  }
 }
 
 const drawerFields = computed(() => {
@@ -73,6 +77,10 @@ const drawerFields = computed(() => {
     { label: t('roles.fieldMembers'), value: role.memberCount },
     { label: t('roles.fieldPermissions'), value: role.permissionIds.length, tone: 'primary-text' },
   ]
+})
+usePageLoad({
+  roles: () => store.loadRoles(),
+  users: () => store.loadUsers(),
 })
 </script>
 
