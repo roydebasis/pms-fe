@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import fs from 'node:fs'
+import path from 'node:path'
 import en from '@/i18n/locales/en'
 import bn from '@/i18n/locales/bn'
 import { ERROR_CODES } from '@/api/errors'
+
+const resolve = (messages, key) => key.split('.').reduce((node, part) => node?.[part], messages)
 
 function flatten(messages, prefix = '') {
   return Object.entries(messages).flatMap(([key, value]) =>
@@ -23,10 +27,23 @@ describe('locale parity', () => {
     }
   })
 
+  it('has every statically referenced translation key', () => {
+    const viewsDir = path.resolve(process.cwd(), 'src/views')
+    const keys = new Set()
+    for (const file of fs.readdirSync(viewsDir).filter((name) => name.endsWith('.vue'))) {
+      const source = fs.readFileSync(path.join(viewsDir, file), 'utf8')
+      for (const match of source.matchAll(/\bt\(\s*['"]([^'"]+)['"]\s*\)/g)) keys.add(match[1])
+    }
+    for (const key of keys) {
+      expect(resolve(en, key), `${key} missing in en`).toBeTypeOf('string')
+      expect(resolve(bn, key), `${key} missing in bn`).toBeTypeOf('string')
+    }
+  })
+
   it('does not leave raw @ messages that break the vue-i18n compiler', () => {
     for (const messages of [en, bn]) {
       for (const key of flatten(messages)) {
-        const value = key.split('.').reduce((node, part) => node?.[part], messages)
+        const value = resolve(messages, key)
         if (typeof value === 'string') {
           expect(value.replace(/\{'@'\}/g, ''), key).not.toContain('@')
         }

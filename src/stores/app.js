@@ -558,6 +558,76 @@ export const useAppStore = defineStore('app', {
       return this.roles
     },
 
+    async markNotificationRead(id) {
+      await staffResources.notifications.read(id)
+      await this.loadNotifications()
+    },
+
+    async markAllNotificationsRead() {
+      await staffResources.notifications.readAll()
+      await this.loadNotifications()
+    },
+
+    async loadVacantUnits(query = {}) {
+      const result = await this._loadResource('vacantUnits', () =>
+        fetchAllResources((page) => staffResources.units.vacant({ ...query, page })),
+      )
+      this.vacant_units = result.items.map((dto) => ({
+        ...dto,
+        sqft: dto.square_feet ?? dto.sqft ?? 0,
+      }))
+      return this.vacant_units
+    },
+
+    async loadLeaseDocuments(leaseId) {
+      const result = await this._loadResource('documents', () =>
+        staffResources.documents.leaseDocuments(leaseId),
+      )
+      this.lease_documents = Array.isArray(result) ? result : (result?.data ?? [])
+      return this.lease_documents
+    },
+
+    async loadDocumentChecklist(leaseId) {
+      return staffResources.documents.leaseChecklist(leaseId)
+    },
+
+    async leaseDocumentDownload(leaseId, documentId) {
+      return staffResources.documents.downloadLeaseDocument(leaseId, documentId)
+    },
+
+    async loadIdentityDocument(leaseId, occupantId) {
+      return staffResources.identityDocuments.get(leaseId, occupantId)
+    },
+
+    async uploadIdentityDocument(leaseId, occupantId, formData) {
+      await staffResources.identityDocuments.upload(leaseId, occupantId, formData)
+      await this.loadLeases()
+    },
+
+    async userAvatar(userId) {
+      return staffResources.avatars.userAvatar(userId)
+    },
+
+    async uploadUserAvatar(userId, formData) {
+      await staffResources.avatars.uploadUserAvatar(userId, formData)
+    },
+
+    async organizationLogo(organizationId) {
+      return staffResources.avatars.organizationLogo(organizationId)
+    },
+
+    async uploadOrganizationLogo(organizationId, formData) {
+      await staffResources.avatars.uploadOrganizationLogo(organizationId, formData)
+    },
+
+    async paymentIntent(payload) {
+      return staffResources.payments.intent(payload)
+    },
+
+    async sslcommerzSession(payload) {
+      return staffResources.payments.sslcommerzSession(payload)
+    },
+
     async loadReport(type, query = {}) {
       const reader = {
         'monthly-income': staffResources.reports.monthlyIncome,

@@ -15,6 +15,9 @@ A modern, responsive single-page application for property management, built with
 - **Rent proposals** — status tabs with API-backed **approve / decline** actions; the backend applies the rent change and the UI reloads the affected data.
 - **Expenses** — organization costs with category filters, create/edit/remove flows and private signed receipt links.
 - **Reports** — monthly income, income by property and income-vs-expense views with CSV/XLSX export.
+- **Audit, notifications and documents** — append-only activity timeline, in-app notification centre, typed lease documents with advisory checklist and signed downloads.
+- **Payment methods** — gateway catalogue with Stripe intent / SSLCommerz session creation from the pinned method's `gateway` field.
+- **Vacant units, identity documents and avatars** — vacancy tracking, private occupant identity files, and user/org images with initials fallback.
 - **Maintenance** — kanban board and list views, status transitions, comments and a new-request form.
 - **Users** — team members and residents with an invite form using the pinned registration fields.
 - **Roles & permissions** — role cards with a live permission matrix and membership lists.
@@ -91,7 +94,7 @@ zoniq-ui/
 ├── package.json
 └── src/
     ├── main.js                 # App bootstrap (Pinia + Router + CSS)
-    ├── App.vue                 # Shell layout, persistence watcher, toasts
+    ├── App.vue                 # Shell layout, session-loss redirect, toasts
     ├── router/index.js         # Routes and page metadata
     ├── components/             # AppSidebar, AppTopbar, StatCard,
     │                           # StatusBadge, BaseModal, DetailDrawer
@@ -102,7 +105,7 @@ zoniq-ui/
     ├── stores/app.js           # Pinia store: getters + mutating actions
     ├── styles/main.css         # Design tokens and shared UI primitives
     ├── utils/format.js         # Currency/date/initials formatting helpers
-    └── views/                  # One SFC per page (12 views)
+    └── views/                  # One SFC per route (21 views)
 ```
 
 ## Data model
@@ -117,7 +120,7 @@ The Pinia store derives joined views (for example `unitsDetailed`, `leasesDetail
 
 **Target:** localStorage holds only the per-surface token (`zoniq-token-staff` / `-renter` / `-platform`), `zoniq-theme` and `zoniq-locale`. Domain data lives in Pinia memory from the API.
 
-**During migration:** demo seed data still powers the gated views and can be restored from **Settings → Reset demo data**. The `$state` persistence watcher was removed in Phase 2; the remaining demo scaffold is removed in `P5.3`.
+**During migration:** demo seed data still backs some legacy views until `P5.3`; the demo reset control is hidden. The `$state` persistence watcher was removed in Phase 2.
 
 ## Landing page & demo sign-in
 

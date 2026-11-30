@@ -217,23 +217,24 @@ updates + shared components/tokens + light/dark/narrow verification.
       Receipt upload UI is not included in this task.
 - [x] `P4.2` Reports (F-25) — `/reports` route + nav, three report types with date/property filters,
       CSV/XLSX blob export, en/bn keys and tests.
-- [ ] Audit timeline (F-29) — `GET /audit-events`.
-- [ ] Notifications (F-22) — list, mark read, read all.
-- [ ] Payment methods & gateway checkout (F-27/F-31) — read `GET /payment-methods`, pick by `gateway`;
-      no webhook routes from the UI.
-- [ ] Vacant units (F-26) — `GET /units/vacant`.
-- [ ] Documents (F-19/F-28/F-33) — config-driven categories with `visibility`; hide `staff_only`
-      types on the renter surface; typed lease documents, advisory checklist (`type`,`label`,
-      `uploaded`,`count`) and signed downloads/serve.
-- [ ] Occupant identity documents (F-32) — upload/replace + "No document uploaded" empty state;
-      metadata `{original_name,mime,size,uploaded_at}`; fresh-link on expired signature.
-- [ ] Avatars & logos (F-34) — user/org/staff upload, tenant (`/renter/avatar`) and platform
-      (`/platform/me/avatar`) on their own surfaces; initials fallback while `path_set === false`;
-      metadata `{path_set,mime,size,uploaded_at}`; never display a storage path.
-- [ ] F-35 needs no UI (internal refactor); existing expense/payment-proof/document uploads keep the
-      same payloads and signed-URL flows.
-- [ ] Renter portal and platform admin are **separate surfaces with separate tokens** — plan as a
-      distinct effort; never reuse a staff token there.
+- [x] `P4.3` Audit timeline (F-29) — `/audit` route/nav, `AuditView` timeline from `GET /audit-events`.
+- [x] `P4.4` Notifications (F-22) — `/notifications` route/nav, list with unread filter, mark read
+      and mark all read via pinned endpoints.
+- [x] `P4.5` Payment methods & gateway checkout (F-27/F-31) — `/payment-methods` catalogue with
+      `gateway` badges; Stripe intent / SSLCommerz session chosen from the method's gateway. No
+      webhook route from the UI.
+- [x] `P4.6` Vacant units (F-26) — `/vacant-units` from `GET /units/vacant`.
+- [x] `P4.7` Documents (F-19/F-28/F-33) — `/documents` categories with `visibility`, advisory
+      checklist and signed lease-document downloads. Renter-side `staff_only` hiding is enforced by
+      the API; the renter portal itself is a separate surface.
+- [x] `P4.8` Occupant identity documents (F-32) — `/identity-documents` upload/replace, metadata and
+      signed download, with a "No document uploaded" state.
+- [x] `P4.9` Avatars & logos (F-34) — `/avatars` user avatar and organization logo upload with
+      initials fallback; tenant/platform avatar endpoints are exposed through their own resource
+      factories for the separate portal effort.
+- [x] F-35 needs no UI (internal refactor); existing upload flows are unchanged.
+- [ ] Renter portal and platform admin remain **separate surfaces with separate tokens** — a distinct
+      effort; never reuse a staff token there.
 
 ### Phase 5 — Hardening, versioning & release
 - [ ] Handle 401/402 (`PLAN_EXPIRED` from `CheckPlanStatus`)/403/404/422/429 globally; no token or
@@ -416,5 +417,5 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
 | 1 — API client | All tasks done | 2026-11-30 | Toolchain, `src/api/{client,errors,index,token,signedUrl}.js`, `resources/*`, en/bn errors and 42 tests. Every resource verb+path is checked against the pinned specs; report exports return raw bytes. `npm run build` passes. Phase 1 commits `64afb71` onward. |
 | 2 — Auth & mode switch | Done | 2026-11-30 | Real login/register/logout with bearer tokens, 401 clearing, App.vue redirect, persistence removed. Review fixes: plan selector removed (no pinned plan field), stale demo copy replaced, single toast on sign-out, guard/redirect/SignupView tests, raw-@ check over all messages, storage-safe token writes. 61 tests pass; `npm run build` passes. |
 | 3 — Store API-backed | Complete (except documented contract gaps) | 2026-11-30 | Mappers, api state/getters, paginated load actions, F-36 dashboard joins, BDT formatting, 11 API-backed mutations, view load hooks. Review fixes: object-shaped permissions, pinned enums/country/password/category fields, guarded sorts, tenant_id mapping, sparse-unit merge, org-switch reload, demo-only controls hidden, async action toasts. 77 tests pass; `npm run build` passes. |
-| 4 — API-only modules | `P4.1`, `P4.2` done | 2026-11-30 | Expenses and Reports modules added (routes/nav/views/i18n/tests); 86 tests pass, `npm run build` passes. |
+| 4 — API-only modules | `P4.1`–`P4.9` done | 2026-11-30 | Nine API-only modules added. Phase-end review fixes: removed invalid `method` from Stripe intent, deferred lease selection until leases load, fixed signed-URL feedback and MIME label, translated report columns, preserved notification query, corrected stale README. 92 tests pass; `npm run build` passes. |
 | 5 — Hardening + `P5.3` demo removal | Not started | — | Includes conventions rewrite in `AGENTS.md` / `SPEC.md`. |

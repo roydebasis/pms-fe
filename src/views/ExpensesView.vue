@@ -60,7 +60,6 @@ const drawerFields = computed(() => {
     { label: t('expenses.spentAt'), value: formatDate(expense.spent_at) },
     { label: t('expenses.vendor'), value: expense.vendor || '—' },
     { label: t('expenses.note'), value: expense.note || '—' },
-    { label: t('expenses.receipt'), value: t('expenses.noReceipt') },
   ]
 })
 

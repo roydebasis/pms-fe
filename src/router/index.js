@@ -86,10 +86,52 @@ const routes = [
     meta: { titleKey: 'route.reportsTitle', subtitleKey: 'route.reportsSubtitle', groupKey: 'nav.finance' },
   },
   {
+    path: '/payment-methods',
+    name: 'payment-methods',
+    component: () => import('@/views/PaymentMethodsView.vue'),
+    meta: { titleKey: 'route.paymentMethodsTitle', subtitleKey: 'route.paymentMethodsSubtitle', groupKey: 'nav.finance' },
+  },
+  {
     path: '/maintenance',
     name: 'maintenance',
     component: () => import('@/views/MaintenanceView.vue'),
     meta: { titleKey: 'route.maintenanceTitle', subtitleKey: 'route.maintenanceSubtitle', groupKey: 'nav.operations' },
+  },
+  {
+    path: '/notifications',
+    name: 'notifications',
+    component: () => import('@/views/NotificationsView.vue'),
+    meta: { titleKey: 'route.notificationsTitle', subtitleKey: 'route.notificationsSubtitle', groupKey: 'nav.operations' },
+  },
+  {
+    path: '/documents',
+    name: 'documents',
+    component: () => import('@/views/DocumentsView.vue'),
+    meta: { titleKey: 'route.documentsTitle', subtitleKey: 'route.documentsSubtitle', groupKey: 'nav.operations' },
+  },
+  {
+    path: '/vacant-units',
+    name: 'vacant-units',
+    component: () => import('@/views/VacantUnitsView.vue'),
+    meta: { titleKey: 'route.vacantUnitsTitle', subtitleKey: 'route.vacantUnitsSubtitle', groupKey: 'nav.operations' },
+  },
+  {
+    path: '/identity-documents',
+    name: 'identity-documents',
+    component: () => import('@/views/IdentityDocumentsView.vue'),
+    meta: { titleKey: 'route.identityDocumentsTitle', subtitleKey: 'route.identityDocumentsSubtitle', groupKey: 'nav.operations' },
+  },
+  {
+    path: '/audit',
+    name: 'audit',
+    component: () => import('@/views/AuditView.vue'),
+    meta: { titleKey: 'route.auditTitle', subtitleKey: 'route.auditSubtitle', groupKey: 'nav.administration' },
+  },
+  {
+    path: '/avatars',
+    name: 'avatars',
+    component: () => import('@/views/AvatarsView.vue'),
+    meta: { titleKey: 'route.avatarsTitle', subtitleKey: 'route.avatarsSubtitle', groupKey: 'nav.administration' },
   },
   {
     path: '/users',

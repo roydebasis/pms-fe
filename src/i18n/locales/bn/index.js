@@ -16,12 +16,26 @@ import settings from './settings'
 import errors from './errors'
 import expenses from './expenses'
 import reports from './reports'
+import notifications from './notifications'
+import documents from './documents'
+import vacantUnits from './vacantUnits'
+import identityDocuments from './identityDocuments'
+import audit from './audit'
+import avatars from './avatars'
+import paymentMethods from './paymentMethods'
 
 export default {
   ...shell,
   ...errors,
   ...expenses,
   ...reports,
+  ...notifications,
+  ...documents,
+  ...vacantUnits,
+  ...identityDocuments,
+  ...audit,
+  ...avatars,
+  ...paymentMethods,
   ...landing,
   ...auth,
   ...dashboard,

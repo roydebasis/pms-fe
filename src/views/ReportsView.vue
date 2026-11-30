@@ -28,7 +28,7 @@ const totals = computed(() => store.report?.totals ?? {})
 
 const columnLabel = (key) => {
   const map = { period: 'reports.period', income: 'reports.income', expense: 'reports.expense', net: 'reports.net', property_name: 'reports.property' }
-  return map[key] ? t(map[key]) : key.replace(/_/g, ' ')
+  return map[key] ? t(map[key]) : t(`reports.column.${key}`)
 }
 const cell = (row, key) => {
   const value = row[key]
