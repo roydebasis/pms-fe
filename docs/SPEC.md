@@ -38,6 +38,7 @@ localStorage (target): token / zoniq-theme / zoniq-locale — no domain data
 - `src/api/` (in progress) — single HTTP client used by store actions; views continue to call store actions. `client.js`, `errors.js`, `token.js`, `index.js`, `signedUrl.js` and surface-specific `resources/*` landed in `P1.0`–`P1.4`; no resource path exists outside the pinned specs.
 - `docs/LIVE_API_IMPLEMENTATION_PLAN.md` — tracked, phased implementation plan for live mode, with task IDs, AI execution protocol and decision gates.
 - `docs/TESTING.md` — test toolchain (Vitest/MSW/happy-dom), layout, rules and verification ladder; scripts added in `P1.0`.
+- `docs/WORKSPACE_MIGRATION_PLAN.md` — decided plan for splitting the repo into staff/renter/platform apps plus a shared package.
 - The ERD mapping below is historical domain context only; API DTOs are authoritative (e.g. `lease_tenants` was replaced by `lease_renters`, and F-24…F-36 resources exist only via the API).
 
 ## 3. ERD → implementation mapping

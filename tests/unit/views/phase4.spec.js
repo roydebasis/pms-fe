@@ -6,7 +6,10 @@ const store = {
   notifications: [{ id: 1, type: 'rent_due', title: 'Rent due', body: '', read_at: null, created_at: '2026-11-01' }],
   audit_events: [{ id: 1, action: 'lease.created', created_at: '2026-11-01' }],
   vacant_units: [{ id: 2, property_id: 1, unit_number: 'A1', base_rent: '500.00', square_feet: 500, vacant_since: '2026-10-01', vacancy_duration_days: 31 }],
-  document_categories: [{ value: 'agreement', label: 'Agreement', visibility: 'shared' }],
+  document_categories: [
+    { value: 'agreement', label: 'Agreement', visibility: 'shared' },
+    { value: 'nid', label: 'NID', visibility: 'staff_only' },
+  ],
   lease_documents: [{ id: 3, type: 'agreement', uploaded_at: '2026-11-01' }],
   payment_methods: [{ value: 'card', label: 'Card', gateway: 'stripe' }],
   leases: [{ id: 7 }],
@@ -82,12 +85,21 @@ describe('Phase 4 views', () => {
     expect(wrapper.text()).toContain('A1')
   })
 
-  it('loads the document checklist for the selected lease', async () => {
+  it('loads the document checklist and labels staff_only categories', async () => {
     const { default: View } = await import('@/views/DocumentsView.vue')
-    mount(View, { global: { stubs } })
+    const wrapper = mount(View, { global: { stubs } })
     await flushPromises()
     expect(store.loadDocumentChecklist).toHaveBeenCalledWith(7)
     expect(store.loadDocumentCategories).toHaveBeenCalled()
+    expect(wrapper.text()).toContain('documents.staffOnly')
+  })
+
+  it('shows initials when no avatar image is available', async () => {
+    const { default: View } = await import('@/views/AvatarsView.vue')
+    const wrapper = mount(View, { global: { stubs } })
+    await flushPromises()
+    expect(store.userAvatar).toHaveBeenCalled()
+    expect(wrapper.text()).toContain('AM')
   })
 
   it('renders the payment method catalogue and starts a Stripe intent', async () => {

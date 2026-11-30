@@ -90,7 +90,7 @@ tests/
 | E2E (later) | Login → dashboard → one mutation, in both themes and a narrow viewport |
 
 Run `npm run test:coverage` at the end of each phase and record the result in the plan's progress log.
-Current result after Phase 5 review fixes: **96 tests passing**, including mapper, load-action,
+Current result after closing the §3 testing gap: **97 tests passing**, including mapper, load-action,
 mutation-action, page-state and all Phase 4 view suites. `src/api/*` remains at ~99%
 statements; global percentages now include every lazily imported view pulled in by the router-guard
 test, so the overall figure is lower until those views get their own tests. `client.js` and

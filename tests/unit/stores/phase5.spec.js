@@ -10,6 +10,7 @@ vi.mock('@/api', () => ({ staffResources: api }))
 
 const { useAppStore } = await import('@/stores/app')
 const { runAction } = await import('@/composables/useAction')
+const { notify } = await import('@/composables/useUi')
 vi.mock('@/composables/useUi', () => ({ notify: vi.fn() }))
 
 beforeEach(() => {
@@ -53,5 +54,6 @@ describe('global error mapping', () => {
     const error = { error_code: 'PLAN_EXPIRED', i18nKey: 'errors.PLAN_EXPIRED' }
     const ok = await runAction(() => Promise.reject(error))
     expect(ok).toBe(false)
+    expect(notify).toHaveBeenCalledWith(expect.stringContaining('plan'), 'error')
   })
 })

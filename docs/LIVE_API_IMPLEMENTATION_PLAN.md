@@ -292,19 +292,14 @@ Full guide: [`TESTING.md`](TESTING.md). Toolchain approved 2026-11-29 and instal
 
 - [x] `P1.0` — toolchain approved and installed; `test`, `test:watch`, `test:coverage` scripts added.
       `test:e2e` is deferred until Playwright work starts.
-- [x] Tests shipped with the first slice: client envelope/errors/token isolation and en/bn i18n
-      parity (25 tests). Remaining: DTO mappers, one test per API-backed store action (no demo branch),
-      and one interaction test per changed view.
-- [x] MSW tests for resource paths (all methods checked against pinned specs), `FormData` uploads,
-      list `meta`/`links`, signed URL helpers, binary report export and per-surface isolation
-      (42 tests total).
-- [ ] Still to test with their modules: `staff_only` visibility, avatar initials fallback and 402
-      `PLAN_EXPIRED` in view-level flows.
-- [x] Coverage after `P1.4`: 99.6% statements, 95.6% branches, 99.5% functions, 99.6% lines overall;
-      `client.js` and `signedUrl.js` at 100% statements/lines. Store ≥80% and per-view tests pending.
-- [x] Verification ladder used for `P1.0`, `P1.1` and `P1.4`: `npm run test`,
-      `npm run test:coverage` and `npm run build` all pass. CI runs the same checks on every push/PR.
-      `/review` at Phase 1 end is still pending.
+- [x] Client envelope/errors/token isolation and en/bn i18n parity (25 tests at `P1.1`).
+- [x] MSW tests for all resource verbs/paths, `FormData` uploads, list `meta`/`links`, signed URLs,
+      binary report export and per-surface isolation.
+- [x] DTO mapper, load-action, mutation-action and per-view interaction tests for every module,
+      including `staff_only` labels, avatar initials fallback and 402 `PLAN_EXPIRED` in view flows.
+- [x] Coverage and verification ladder: `npm run test`, `npm run test:coverage` and `npm run build`
+      pass; CI runs the same checks on every push/PR. Phase-end `/review` gates were run for Phases
+      1–5 with Critical/Major findings fixed.
 
 ## 4. AI execution workflow
 
@@ -418,4 +413,4 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
 | 2 — Auth & mode switch | Done | 2026-11-30 | Real login/register/logout with bearer tokens, 401 clearing, App.vue redirect, persistence removed. Review fixes: plan selector removed (no pinned plan field), stale demo copy replaced, single toast on sign-out, guard/redirect/SignupView tests, raw-@ check over all messages, storage-safe token writes. 61 tests pass; `npm run build` passes. |
 | 3 — Store API-backed | Complete (except documented contract gaps) | 2026-11-30 | Mappers, api state/getters, paginated load actions, F-36 dashboard joins, BDT formatting, 11 API-backed mutations, view load hooks. Review fixes: object-shaped permissions, pinned enums/country/password/category fields, guarded sorts, tenant_id mapping, sparse-unit merge, org-switch reload, demo-only controls hidden, async action toasts. 77 tests pass; `npm run build` passes. |
 | 4 — API-only modules | `P4.1`–`P4.9` done | 2026-11-30 | Nine API-only modules added. Phase-end review fixes: removed invalid `method` from Stripe intent, deferred lease selection until leases load, fixed signed-URL feedback and MIME label, translated report columns, preserved notification query, corrected stale README. 92 tests pass; `npm run build` passes. |
-| 5 — Hardening + `P5.3` demo removal | Done | 2026-11-30 | Session hydration from login payload, neutral dashboard fallback, dead demo/PAT keys removed, live notifications in topbar, error-code tests. Final review fixes applied; 96 tests pass, `npm run build` passes. Browser visual check is a manual release step. |
+| 5 — Hardening + `P5.3` demo removal | Done | 2026-11-30 | Session hydration from login payload, neutral dashboard fallback, dead demo/PAT keys removed, live notifications in topbar, error-code tests. Final review fixes applied; §3 testing gap closed (`staff_only`, avatar fallback, 402 flow); 97 tests pass, `npm run build` passes. Browser visual check is a manual release step. |

@@ -80,6 +80,8 @@ and no domain data in localStorage.
   pagination, auth and the module→surface map.
 - `docs/LIVE_API_IMPLEMENTATION_PLAN.md` is the tracked task-by-task plan; all
   phases including the final demo-scaffold removal are complete.
+- `docs/WORKSPACE_MIGRATION_PLAN.md` covers the decided npm-workspace layout for adding the renter
+  and platform admin portals to this repo.
 
 The app never fetches specs at runtime, so `npm run build` works without the
 backend; the views need a reachable API to display data.
