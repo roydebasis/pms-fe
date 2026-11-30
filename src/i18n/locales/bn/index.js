@@ -14,10 +14,12 @@ import users from './users'
 import roles from './roles'
 import settings from './settings'
 import errors from './errors'
+import expenses from './expenses'
 
 export default {
   ...shell,
   ...errors,
+  ...expenses,
   ...landing,
   ...auth,
   ...dashboard,

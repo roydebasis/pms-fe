@@ -12,13 +12,14 @@ A modern, responsive single-page application for property management, built with
 - **Rent charges** — invoice ledger with summary metrics and a working **record payment** action.
 - **Payments** — payment ledger with receipts, a payment-method breakdown, and advanced filters for resident (name/email/mobile), method, year, month, date range, plus quick ranges.
 - **Properties, Units, Leases, Tenants, Rent charges and Rent proposals** — each has a collapsible advanced-filter panel for the most useful domain fields (rent/balance ranges, dates, occupancy, tenant contact details, and more), with an active-filter count and one-click clear.
-- **Rent proposals** — status tabs with working **approve / decline** actions; approving updates the lease rent, creates a rent revision, and adjusts the open charge.
+- **Rent proposals** — status tabs with API-backed **approve / decline** actions; the backend applies the rent change and the UI reloads the affected data.
+- **Expenses** — organization costs with category filters, create/edit/remove flows and private signed receipt links.
 - **Maintenance** — kanban board and list views, status transitions, comments and a new-request form.
-- **Users** — team members and residents with invite, suspend and activate actions.
+- **Users** — team members and residents with an invite form using the pinned registration fields.
 - **Roles & permissions** — role cards with a live permission matrix and membership lists.
 - **Settings** - workspace details and light/dark appearance (API token management and demo-data reset are demo-only and hidden in the live build).
 
-Shared UI touches: collapsible mobile sidebar, global search with `/` keyboard shortcut, notification feed, organization switcher (including **Create workspace**), toasts, detail drawers and modals. A new workspace starts on a Starter trial with cloned system roles and you as its Admin.
+Shared UI touches: collapsible mobile sidebar, global search with `/` keyboard shortcut, activity feed, organization switcher, toasts, loading/empty states, pagination and detail drawers/modals. Workspace creation and demo reset have no pinned staff endpoint and are hidden in the live build.
 
 The topbar language menu switches between **English** (default) and **বাংলা (Bangla)**. The choice is stored in `localStorage` under `zoniq-locale` and applied to `<html lang>`. UI strings live in `src/i18n/locales/{en,bn}/`; API data values (names, addresses, emails) are deliberately left untranslated.
 

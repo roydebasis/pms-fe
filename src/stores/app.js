@@ -558,6 +558,25 @@ export const useAppStore = defineStore('app', {
       return this.roles
     },
 
+    async createExpense(payload) {
+      await staffResources.expenses.create(payload)
+      await this.loadExpenses()
+    },
+
+    async updateExpense(id, payload) {
+      await staffResources.expenses.update(id, payload)
+      await this.loadExpenses()
+    },
+
+    async removeExpense(id) {
+      await staffResources.expenses.remove(id)
+      await this.loadExpenses()
+    },
+
+    async expenseReceipt(id) {
+      return staffResources.expenses.getReceipt(id)
+    },
+
     async loadExpenses(query = {}) {
       const result = await this._loadResource('expenses', () =>
         fetchAllResources((page) => staffResources.expenses.list({ ...query, page })),
