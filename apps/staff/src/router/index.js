@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { i18n } from '@/i18n'
+import { i18n } from '@zoniq/shared/i18n'
 import { isAuthenticated } from '@/composables/useAuth'
 
 const routes = [
@@ -155,7 +155,7 @@ const routes = [
 ]
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory('/staff/'),
   routes,
   scrollBehavior: (to) => {
     if (to.hash) return { el: to.hash, behavior: 'smooth' }

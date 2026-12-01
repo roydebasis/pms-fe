@@ -21,6 +21,8 @@ A modern, responsive single-page application for property management, built with
 - **Maintenance** — kanban board and list views, status transitions, comments and a new-request form.
 - **Users** — team members and residents with an invite form using the pinned registration fields.
 - **Roles & permissions** — role cards with a live permission matrix and membership lists.
+- **Renter portal** — invite-token onboarding, signed email verification, F-37 re-login, leases/ledger, payments, documents, maintenance, notifications and invitation accept/decline with consent.
+- **Platform admin** — separate identity and login, organization/plan/support-grant screens gated by `platform.*` abilities.
 - **Settings** — workspace details and light/dark appearance.
 
 Shared UI touches: collapsible mobile sidebar, global search with `/` keyboard shortcut, activity feed, organization switcher, toasts, loading/empty states, pagination and detail drawers/modals. Workspace creation, demo reset and personal access tokens have no pinned staff endpoint and are not exposed.
@@ -110,7 +112,9 @@ zoniq-ui/
         ├── i18n/, styles/, utils/, stores/mappers.js
 ```
 
-See `docs/WORKSPACE_MIGRATION_PLAN.md` for the renter and platform apps.
+Three apps build from this repo: staff (`/staff/`), renter (`/renter/`) and platform admin
+(`/platform/`), all served from one origin with path routing. Use `npm run dev:renter` and
+`npm run dev:platform` for the portals. See `docs/WORKSPACE_MIGRATION_PLAN.md`.
 
 ## Data model
 

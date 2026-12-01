@@ -4,16 +4,16 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Search, CreditCard, Wallet, TrendingUp, ArrowDownLeft, Landmark, SlidersHorizontal, X } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
-import PageState from '@/components/PageState.vue'
-import PaginationBar from '@/components/PaginationBar.vue'
-import StatCard from '@/components/StatCard.vue'
-import StatusBadge from '@/components/StatusBadge.vue'
-import DetailDrawer from '@/components/DetailDrawer.vue'
-import { currency, formatDate, initials } from '@/utils/format'
+import PageState from '@zoniq/shared/components/PageState.vue'
+import PaginationBar from '@zoniq/shared/components/PaginationBar.vue'
+import StatCard from '@zoniq/shared/components/StatCard.vue'
+import StatusBadge from '@zoniq/shared/components/StatusBadge.vue'
+import DetailDrawer from '@zoniq/shared/components/DetailDrawer.vue'
+import { currency, formatDate, initials } from '@zoniq/shared/utils/format'
 
 const { t } = useI18n()
 
-import { usePageLoad } from '@/composables/usePageLoad'
+import { usePageLoad } from '@zoniq/shared/composables/usePageLoad'
 
 const store = useAppStore()
 const route = useRoute()

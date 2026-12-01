@@ -3,10 +3,10 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Download, Upload } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
-import { openSignedUrl } from '@/api/signedUrl'
-import { notify } from '@/composables/useUi'
-import { usePageLoad } from '@/composables/usePageLoad'
-import { runAction } from '@/composables/useAction'
+import { openSignedUrl } from '@zoniq/shared/api/signedUrl'
+import { notify } from '@zoniq/shared/composables/useUi'
+import { usePageLoad } from '@zoniq/shared/composables/usePageLoad'
+import { runAction } from '@zoniq/shared/composables/useAction'
 
 const { t } = useI18n()
 const store = useAppStore()

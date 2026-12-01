@@ -16,13 +16,13 @@ pinned OpenAPI specs ──▶ packages/shared/src/api/ client ──▶ Pinia s
                                                 │              └── shared components (modal, drawer, badge, KPI, chart pieces)
                                                 └── format utils / theme + toast composable
 
-localStorage (target): token / zoniq-theme / zoniq-locale — no domain data
+localStorage: token / zoniq-theme / zoniq-locale — no domain data
 ```
 
-- `packages/shared/src/api/` — one HTTP client per surface (`client.js`, `errors.js`, `token.js`, `index.js`), plus `resources/*.js` built only from pinned paths. `apps/staff/src/api/` re-exports it during Phase A.
+- `packages/shared/src/api/` — one HTTP client per surface (`client.js`, `errors.js`, `token.js`, `index.js`), plus `resources/*.js` built only from pinned paths. All apps import the shared API directly.
 - API-only modules (Phase 4): Expenses, Reports, Audit, Notifications, Payment methods, Vacant units, Documents, Identity documents and Avatars are live; each adds a route, nav entry, view, en/bn fragment and tests.
 - `apps/staff/src/stores/app.js` — one store (`app`). `api` state tracks `loaded`/`loading`/`error`/`meta`/`links`; `packages/shared/src/stores/mappers.js` converts DTOs into the legacy entity shape. `load*` actions follow `?page=`, mutations call pinned endpoints, and getters stay org-scoped.
-- `apps/staff/src/App.vue` — shell, toast stack, theme application, and redirect on session loss. No domain-state persistence.
+- Three apps share `packages/shared`: `apps/staff` (staff token, 21 routes), `apps/renter` (tenant token, invite onboarding + F-37 login), `apps/platform` (platform token, separate identity, ability-gated screens). Each has its own router, store and token; no app imports another app's code. `apps/staff/src/App.vue` provides the shell, toast stack, theme application and session-loss redirect.
 - `apps/staff/src/router/index.js` — public routes (`/landing`, `/login`, `/signup`, marked `meta.public`) plus 21 gated app routes under `/dashboard` and beyond. App routes have `titleKey`, `subtitleKey`, `groupKey` metadata resolving through `route.*` / `nav.*` keys in `shell.js`. A `beforeEach` guard redirects signed-out users to `/login` and signed-in users away from the auth pages.
 - `apps/staff/src/data/navigation.js` — sidebar groups and icons; must stay in sync with the router.
 - `packages/shared/src/styles/main.css` — design tokens (light + `html[data-mode="dark"]`) and shared primitives.
@@ -33,7 +33,7 @@ localStorage (target): token / zoniq-theme / zoniq-locale — no domain data
 
 ### API-backed additions
 
-- `docs/api/openapi/*.json` — pinned OpenAPI documents for staff, renter, platform and webhooks, refreshed from live URLs by `npm run api:sync` (see `docs/api/CONTRACT.md`). Re-synced 2026-11-29 from `pms-be@473cd7b` via `http://zoniq.test`; includes F-32…F-36 (74 staff paths, including `GET /dashboard/summary`).
+- `docs/api/openapi/*.json` — pinned OpenAPI documents for staff, renter, platform and webhooks, refreshed from live URLs by `npm run api:sync` (see `docs/api/CONTRACT.md`). Re-synced 2026-11-30 from `pms-be@68e82fe` (F-37 renter/platform login; staff 74, renter 33, platform 11 paths).
 - `docs/API_INTEGRATION.md` — environment variables, auth, envelope, pagination, module→surface map and contract workflow.
 - `packages/shared/src/api/` (in progress) — single HTTP client used by store actions; views continue to call store actions. `client.js`, `errors.js`, `token.js`, `index.js`, `signedUrl.js` and surface-specific `resources/*` landed in `P1.0`–`P1.4`; no resource path exists outside the pinned specs.
 - `docs/LIVE_API_IMPLEMENTATION_PLAN.md` — tracked, phased implementation plan for live mode, with task IDs, AI execution protocol and decision gates.
@@ -109,7 +109,7 @@ Approving a proposal is handled by the backend; the UI reloads proposals and the
 
 - Permissions are display/edit data only; the UI does not enforce them (the backend does).
 - Workspace creation, PATs and user-status changes have no pinned endpoint and their controls are hidden.
-- The renter portal and platform admin surfaces are planned but not implemented in this UI.
+- Portal sign-out clears the local token only; no renter or platform logout endpoint is pinned.
 - The UI never calls webhook routes; gateway settlement is backend-only.
 - Backend F-32…F-36 modules (identity documents, typed lease documents, avatars/logos, staff dashboard
   summary) are implemented against the pinned specs.

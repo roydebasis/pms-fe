@@ -3,8 +3,8 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Building2, Sun, Moon, Check, Bell } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
-import { formatDate, initials } from '@/utils/format'
-import { theme, toggleTheme } from '@/composables/useUi'
+import { formatDate, initials } from '@zoniq/shared/utils/format'
+import { theme, toggleTheme } from '@zoniq/shared/composables/useUi'
 
 const { t } = useI18n()
 const store = useAppStore()

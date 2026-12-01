@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { flushPromises } from '@vue/test-utils'
 import router from '@/router'
 import { clearSession, isAuthenticated } from '@/composables/useAuth'
-import { setToken } from '@/api/token'
+import { setToken } from '@zoniq/shared/api/token'
 
 beforeEach(async () => {
   clearSession()

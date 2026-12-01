@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { SUPPORTED_LOCALES, setLocale, i18n } from '@/i18n'
+import { SUPPORTED_LOCALES, setLocale, i18n } from '@zoniq/shared/i18n'
 import {
   Search, Bell, Menu, Sun, Moon, ChevronDown, ChevronsUpDown, Check,
   Settings, ArrowUpRight, Building2, Home, Users,
@@ -10,10 +10,10 @@ import {
 } from 'lucide-vue-next'
 import { navGroups } from '@/data/navigation'
 import { useAppStore } from '@/stores/app'
-import { theme, toggleTheme, notify } from '@/composables/useUi'
+import { theme, toggleTheme, notify } from '@zoniq/shared/composables/useUi'
 import { currentUser, logout } from '@/composables/useAuth'
-import { runAction } from '@/composables/useAction'
-import { currency, relativeDate, initials } from '@/utils/format'
+import { runAction } from '@zoniq/shared/composables/useAction'
+import { currency, relativeDate, initials } from '@zoniq/shared/utils/format'
 
 const { t } = useI18n()
 const route = useRoute()

@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
-import { createApiClient } from '@/api/client'
+import { createApiClient } from '@zoniq/shared/api/client'
 import {
   createPlatformResources,
   createRenterResources,
   createStaffResources,
-} from '@/api/resources'
-import { downloadSignedUrl, needsFreshLink, openSignedUrl, servePaths } from '@/api/signedUrl'
+} from '@zoniq/shared/api/resources'
+import { downloadSignedUrl, needsFreshLink, openSignedUrl, servePaths } from '@zoniq/shared/api/signedUrl'
 import staffSpec from '../../../docs/api/openapi/staff.json'
 import renterSpec from '../../../docs/api/openapi/renter.json'
 import platformSpec from '../../../docs/api/openapi/platform.json'
@@ -109,7 +109,7 @@ describe('surface isolation', () => {
   it('does not expose staff-only resources on the renter client', () => {
     const renter = createRenterResources(createApiClient({ baseUrl: `${BASE}/renter`, surface: 'renter' }))
     expect(Object.keys(renter)).not.toContain('users')
-    expect(Object.keys(renter)).not.toContain('dashboard')
+    expect(Object.keys(renter)).toContain('dashboard')
     expect(Object.keys(renter)).not.toContain('properties')
     expect(Object.keys(renter)).not.toContain('expenses')
   })

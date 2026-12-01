@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ApiError, errorKey, ERROR_CODES } from '@/api/errors'
+import { ApiError, errorKey, ERROR_CODES } from '@zoniq/shared/api/errors'
 
 describe('errorKey', () => {
   it('maps known backend codes to i18n keys', () => {

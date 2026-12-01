@@ -6,6 +6,8 @@ Applies to all work in `D:\Projects\HERD\zoniq-ui`. Read `README.md`, `docs/SPEC
 
 This is a Vue 3 SPA backed by the `pms-be` API — **live-only**. Domain data comes exclusively from the pinned v1 endpoints through `packages/shared/src/api/`; there is no seed dataset, demo mode or domain-state persistence. API contracts are pinned in `docs/api/openapi/` and refreshed with `npm run api:sync`. Do not invent endpoints, fields or enum values; if the pinned contract does not cover what is needed, stop and ask.
 
+The repo is an npm workspace with three apps — `apps/staff` (`/staff/`, staff token), `apps/renter` (`/renter/`, tenant token) and `apps/platform` (`/platform/`, platform token) — sharing `packages/shared`. Surface tokens must never be mixed, and each app owns its router, store and views.
+
 ## API-backed conventions
 
 1. Read `docs/api/CONTRACT.md` and the pinned spec for the surface you are changing. Never fetch a live URL from application code or from an AI task.

@@ -7,8 +7,8 @@ import AppSidebar from '@/components/AppSidebar.vue'
 import AppTopbar from '@/components/AppTopbar.vue'
 import { activeOrganizationId, isAuthenticated, isLoggingOut, organizations } from '@/composables/useAuth'
 import { useAppStore } from '@/stores/app'
-import { i18n } from '@/i18n'
-import { applyTheme, notify, toastStack } from '@/composables/useUi'
+import { i18n } from '@zoniq/shared/i18n'
+import { applyTheme, notify, toastStack } from '@zoniq/shared/composables/useUi'
 
 const store = useAppStore()
 const route = useRoute()

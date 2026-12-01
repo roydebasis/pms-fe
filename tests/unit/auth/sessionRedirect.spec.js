@@ -13,7 +13,7 @@ vi.mock('@/composables/useAuth', () => ({ isAuthenticated, isLoggingOut, activeO
 vi.mock('@/stores/app', () => ({
   useAppStore: () => ({ activeOrganizationId: 1, $state: {}, hydrateSession: vi.fn() }),
 }))
-vi.mock('@/composables/useUi', () => ({ notify, toastStack: [], applyTheme: () => {} }))
+vi.mock('@zoniq/shared/composables/useUi', () => ({ notify, toastStack: [], applyTheme: () => {} }))
 vi.mock('vue-router', async () => {
   const actual = await vi.importActual('vue-router')
   return {

@@ -6,7 +6,7 @@ import {
   renterResources,
   staffApi,
   staffResources,
-} from '@/api'
+} from '@zoniq/shared/api'
 
 describe('surface clients and resources', () => {
   it('exports one client and one resource bundle per authenticated surface', () => {
@@ -14,7 +14,7 @@ describe('surface clients and resources', () => {
     expect(renterApi).toBeDefined()
     expect(platformApi).toBeDefined()
     expect(Object.keys(staffResources)).toContain('dashboard')
-    expect(Object.keys(renterResources)).not.toContain('dashboard')
+    expect(Object.keys(renterResources)).toContain('dashboard')
     expect(Object.keys(platformResources)).toContain('platform')
   })
 })

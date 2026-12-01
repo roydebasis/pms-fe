@@ -23,6 +23,8 @@ import identityDocuments from './identityDocuments'
 import audit from './audit'
 import avatars from './avatars'
 import paymentMethods from './paymentMethods'
+import renter from './renter'
+import platform from './platform'
 
 export default {
   ...shell,
@@ -36,6 +38,8 @@ export default {
   ...audit,
   ...avatars,
   ...paymentMethods,
+  ...renter,
+  ...platform,
   ...landing,
   ...auth,
   ...dashboard,

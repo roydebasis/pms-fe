@@ -13,7 +13,7 @@ import {
   mapTenant,
   mapUnit,
   mapUser,
-} from '@/stores/mappers'
+} from '@zoniq/shared/stores/mappers'
 
 describe('DTO mappers', () => {
   it('maps a property with nested units into the legacy shape', () => {

@@ -3,11 +3,11 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Download } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
-import PageState from '@/components/PageState.vue'
-import { openSignedUrl } from '@/api/signedUrl'
-import { notify } from '@/composables/useUi'
-import { usePageLoad } from '@/composables/usePageLoad'
-import { runAction } from '@/composables/useAction'
+import PageState from '@zoniq/shared/components/PageState.vue'
+import { openSignedUrl } from '@zoniq/shared/api/signedUrl'
+import { notify } from '@zoniq/shared/composables/useUi'
+import { usePageLoad } from '@zoniq/shared/composables/usePageLoad'
+import { runAction } from '@zoniq/shared/composables/useAction'
 
 const { t } = useI18n()
 const store = useAppStore()

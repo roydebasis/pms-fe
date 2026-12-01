@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
-import { buildUrl, createApiClient } from '@/api/client'
-import { ApiError } from '@/api/errors'
+import { buildUrl, createApiClient } from '@zoniq/shared/api/client'
+import { ApiError } from '@zoniq/shared/api/errors'
 import { server } from '../../mocks/server'
 
 const BASE = 'http://localhost:8000/api/v1'

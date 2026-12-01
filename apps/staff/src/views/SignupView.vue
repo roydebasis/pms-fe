@@ -17,9 +17,9 @@ import {
   User,
 } from 'lucide-vue-next'
 import { register } from '@/composables/useAuth'
-import { ApiError } from '@/api/errors'
-import { notify } from '@/composables/useUi'
-import { SUPPORTED_LOCALES, setLocale } from '@/i18n'
+import { ApiError } from '@zoniq/shared/api/errors'
+import { notify } from '@zoniq/shared/composables/useUi'
+import { SUPPORTED_LOCALES, setLocale } from '@zoniq/shared/i18n'
 
 const { t, locale } = useI18n()
 const router = useRouter()

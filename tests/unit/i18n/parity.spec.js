@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import en from '@/i18n/locales/en'
-import bn from '@/i18n/locales/bn'
-import { ERROR_CODES } from '@/api/errors'
+import en from '@zoniq/shared/i18n/locales/en'
+import bn from '@zoniq/shared/i18n/locales/bn'
+import { ERROR_CODES } from '@zoniq/shared/api/errors'
 
 const resolve = (messages, key) => key.split('.').reduce((node, part) => node?.[part], messages)
 

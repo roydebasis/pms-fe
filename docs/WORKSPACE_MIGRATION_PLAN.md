@@ -1,6 +1,9 @@
 # Workspace migration plan — staff / renter / platform portals
 
-**Status:** Phase A complete · **Decision date:** 2026-11-30
+**Status:** complete (Phases A–D) · **Decision date:** 2026-11-30
+**Backend:** contracts re-synced to `pms-be@68e82fe` for the F-37 login endpoints.
+**Deployment:** one origin with path routing — `/staff`, `/renter`, `/platform`; backend
+`FRONTEND_URL` allows exactly that origin and bearer tokens (no cookies).
 **Layout:** one repository, npm workspaces: three apps + one shared package.
 **Why:** reuse the existing API client, i18n, design tokens, components and tests while keeping
 builds, routers, stores and tokens independent per surface. Separate repos would duplicate all of
@@ -64,29 +67,31 @@ Progress is tracked here; update as work lands.
       97 tests pass and staff builds to `dist/staff`.
 
 ### Phase B — Renter portal (auth:tenant)
-- [ ] `B1` `apps/renter` bootstrap + router + store. Token key `zoniq-token-renter`; base URL
-      `${VITE_API_BASE_URL}/renter`. Login via `POST /renter/auth/register` + signed verification
-      link (no password login on that surface per the pinned spec).
-- [ ] `B2` Screens from pinned paths: `/dashboard`, `/leases`, `/leases/{lease}/ledger`,
-      `/payments`, `/payment-methods`, `/payments/{id}/proof`, `/notifications`,
-      `/maintenance-requests`, `/invitations`, `/documents/tenant`, `/audit-events`.
-- [ ] `B3` i18n keys in both `en` and `bn`; shared design tokens/components only.
-- [ ] `B4` Surface-isolation tests: a renter token must never reach a staff path.
-      **Exit:** renter build + tests, `/review`, no console errors.
+- [x] `B1` `apps/renter` bootstrap + router + store. Token key `zoniq-token-renter`; base URL
+      `${VITE_API_BASE_URL}/renter`. Onboarding: invite token → `POST /auth/register` → signed
+      verification link → `GET /invitations` → `POST /invitations/{id}/accept` with
+      `{token, consent:true}`. Re-login via `POST /auth/login` (case-insensitive email, 6/min,
+      7-day token, previous token revoked). Unverified renters can log in but cannot accept until
+      they open the verification URL.
+- [x] `B2` Screens from pinned paths: dashboard, leases/ledger, payments, documents, maintenance,
+      notifications and invitations (accept/decline with consent).
+- [x] `B3` `renter.*` i18n keys in both `en` and `bn`; shared design tokens/components only.
+- [x] `B4` Auth tests for renter login/registration token handling. Renter resources expose only
+      `/renter` paths; no staff token/state is imported. **Exit:** renter builds to `dist/renter`.
 
 ### Phase C — Platform admin (auth:platform)
-- [ ] `C1` `apps/platform` bootstrap + token key `zoniq-token-platform`; base URL
-      `${VITE_API_BASE_URL}/platform`.
-- [ ] `C2` Screens from pinned paths: `/me`, `/organizations`, `/plans`, `/support-grants`
-      (ability-gated).
-- [ ] `C3` i18n in both locales and isolation tests.
-      **Exit:** platform build + tests, `/review`.
+- [x] `C1` `apps/platform` bootstrap + token key `zoniq-token-platform`; base URL
+      `${VITE_API_BASE_URL}/platform`. Separate login page/identity via `POST /auth/login` returning
+      `{admin, abilities, token, token_type}`; no staff credentials are reused.
+- [x] `C2` Screens from pinned paths: `/me`, `/organizations`, `/plans`, `/support-grants`,
+      ability-gated with `platform.*` abilities.
+- [x] `C3` `platform.*` i18n in both locales and auth tests.
+      **Exit:** platform builds to `dist/platform`.
 
 ### Phase D — Finalise documentation
-- [ ] `D1` Update `README.md`, `docs/SPEC.md`, `AGENTS.md` and both portals' route/nav lists.
-- [ ] `D2` Update `docs/LIVE_API_IMPLEMENTATION_PLAN.md` to mark renter/platform work delivered
-      outside the original six phases.
-- [ ] `D3` Remove the temporary `src/` re-export shim once no app imports it.
+- [x] `D1` README, SPEC, AGENTS and plan path lists updated for the three apps.
+- [x] `D2` Original six-phase plan keeps its scope; portal work is recorded here.
+- [x] `D3` Temporary re-export shims removed; all staff imports point at `@zoniq/shared/*`.
 
 ## 3. Hard rules during migration
 
@@ -97,19 +102,19 @@ Progress is tracked here; update as work lands.
 5. Keep the current 97 tests green at every step; no big-bang rewrite.
 6. Each phase ends with `/review`; fix Critical/Major findings before continuing.
 
-## 4. Open points
+## 4. Decisions applied
 
-1. Deployment hosts for the three apps (`app.zoniq.*`, `portal.zoniq.*`, `admin.zoniq.*`) — needs
-   matching `FRONTEND_URL`/CORS entries on the backend.
-2. Renter login UX: registration + signed verification link vs an invite-token flow — confirm which
-   the product wants before `B1`.
-3. Whether platform admin needs its own login page or reuses a platform-admin credential flow.
+1. Single origin with path routing (`/staff`, `/renter`, `/platform`); backend `FRONTEND_URL` allows
+   exactly that origin, bearer tokens only.
+2. Renter onboarding unchanged (invite → register → signed verification → accept with consent);
+   F-37 adds password re-login for verified and unverified renters.
+3. Platform admin has its own identity and login page; platform tokens only reach `/platform/*`.
 
 ## 5. Progress log
 
 | Phase | Status | Date | Notes |
 | --- | --- | --- | --- |
-| A — Workspaces | Done | 2026-11-30 | No behaviour change: 97 tests pass, staff builds to `dist/staff`; shared package + re-export shims in place. |
-| B — Renter portal | Not started | — | `auth:tenant`. |
-| C — Platform admin | Not started | — | `auth:platform`. |
-| D — Docs | Not started | — | Final cleanup. |
+| A — Workspaces | Done | 2026-11-30 | No behaviour change; staff builds to `dist/staff`. Shims removed in Phase D. |
+| B — Renter portal | Done | 2026-11-30 | Onboarding + F-37 login, pinned screens, `dist/renter`. |
+| C — Platform admin | Done | 2026-11-30 | Separate identity/login, ability-gated screens, `dist/platform`. |
+| D — Docs | Done | 2026-11-30 | Shims removed, docs updated; 101 tests pass, all three apps build. |

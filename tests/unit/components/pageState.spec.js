@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { ref } from 'vue'
-import PageState from '@/components/PageState.vue'
-import PaginationBar from '@/components/PaginationBar.vue'
+import PageState from '@zoniq/shared/components/PageState.vue'
+import PaginationBar from '@zoniq/shared/components/PaginationBar.vue'
 
 vi.mock('vue-i18n', async () => {
   const actual = await vi.importActual('vue-i18n')

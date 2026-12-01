@@ -7,18 +7,18 @@ import {
 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import { currentUser } from '@/composables/useAuth'
-import PageState from '@/components/PageState.vue'
-import PaginationBar from '@/components/PaginationBar.vue'
-import { runAction } from '@/composables/useAction'
-import StatCard from '@/components/StatCard.vue'
-import StatusBadge from '@/components/StatusBadge.vue'
-import { currency, compactCurrency, relativeDate, formatShortDate, formatTodayLong, initials } from '@/utils/format'
-import { notify } from '@/composables/useUi'
+import PageState from '@zoniq/shared/components/PageState.vue'
+import PaginationBar from '@zoniq/shared/components/PaginationBar.vue'
+import { runAction } from '@zoniq/shared/composables/useAction'
+import StatCard from '@zoniq/shared/components/StatCard.vue'
+import StatusBadge from '@zoniq/shared/components/StatusBadge.vue'
+import { currency, compactCurrency, relativeDate, formatShortDate, formatTodayLong, initials } from '@zoniq/shared/utils/format'
+import { notify } from '@zoniq/shared/composables/useUi'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
 const router = useRouter()
-import { usePageLoad } from '@/composables/usePageLoad'
+import { usePageLoad } from '@zoniq/shared/composables/usePageLoad'
 
 const store = useAppStore()
 const stats = computed(() => store.dashboardStats)

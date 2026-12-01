@@ -11,7 +11,7 @@ const api = {
   dashboard: { summary: vi.fn() },
 }
 
-vi.mock('@/api', () => ({ staffResources: api }))
+vi.mock('@zoniq/shared/api', () => ({ staffResources: api }))
 
 const { useAppStore } = await import('@/stores/app')
 

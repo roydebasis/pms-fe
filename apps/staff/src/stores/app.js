@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
-import { i18n } from '@/i18n'
-import { staffResources } from '@/api'
-import { setDisplayCurrency } from '@/utils/format'
+import { i18n } from '@zoniq/shared/i18n'
+import { staffResources } from '@zoniq/shared/api'
+import { setDisplayCurrency } from '@zoniq/shared/utils/format'
 import {
   mapCharge,
   mapDashboardSummary,
@@ -17,7 +17,7 @@ import {
   mapTenant,
   mapUnit,
   mapUser,
-} from './mappers'
+} from '@zoniq/shared/stores/mappers'
 
 const dateOnlyLocal = (value) => (typeof value === 'string' ? value.slice(0, 10) : '')
 

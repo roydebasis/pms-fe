@@ -20,7 +20,7 @@ const categories = vi.fn()
 const summary = vi.fn()
 const activate = vi.fn()
 
-vi.mock('@/api', () => ({
+vi.mock('@zoniq/shared/api', () => ({
   staffResources: {
     properties: { list: list.properties },
     leases: { list: list.leases },

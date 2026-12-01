@@ -6,7 +6,7 @@ const auth = {
   logout: vi.fn(),
 }
 
-vi.mock('@/api', () => ({ staffResources: { auth } }))
+vi.mock('@zoniq/shared/api', () => ({ staffResources: { auth } }))
 
 const {
   activeOrganizationId,
@@ -18,8 +18,8 @@ const {
   organizations,
   register,
 } = await import('@/composables/useAuth')
-const { getToken, handleUnauthenticated, setToken } = await import('@/api/token')
-const { ApiError } = await import('@/api/errors')
+const { getToken, handleUnauthenticated, setToken } = await import('@zoniq/shared/api/token')
+const { ApiError } = await import('@zoniq/shared/api/errors')
 
 const session = {
   user: { id: 3, email: 'alex@example.com' },

@@ -12,6 +12,8 @@
   },
   "scripts": {
     "dev": "npm run dev --workspace @zoniq/staff -- --host 0.0.0.0",
+    "dev:renter": "npm run dev --workspace @zoniq/renter -- --host 0.0.0.0",
+    "dev:platform": "npm run dev --workspace @zoniq/platform -- --host 0.0.0.0",
     "build": "npm run build --workspaces --if-present",
     "preview": "npm run preview --workspace @zoniq/staff -- --host 0.0.0.0",
     "api:sync": "node scripts/sync-api-contract.mjs",

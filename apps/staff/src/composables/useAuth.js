@@ -1,7 +1,7 @@
-// Phase A compatibility shim — removed in Phase D3 when apps import @zoniq/shared directly.
+// Staff-surface auth: a real bearer token from the staff login/register payload.
 import { ref } from 'vue'
-import { staffResources } from '@/api'
-import { clearAllTokens, getToken, setToken, setUnauthenticatedHandler } from '@/api/token'
+import { staffResources } from '@zoniq/shared/api'
+import { clearAllTokens, getToken, setToken, setUnauthenticatedHandler } from '@zoniq/shared/api/token'
 
 // Auth is derived from a real staff bearer token; no demo flag remains.
 export const isAuthenticated = ref(Boolean(getToken('staff')))

@@ -3,18 +3,18 @@ import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Search, Plus, MapPin, LayoutGrid, List, Building2, ArrowUpRight, SlidersHorizontal, X } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
-import PageState from '@/components/PageState.vue'
-import PaginationBar from '@/components/PaginationBar.vue'
-import { runAction } from '@/composables/useAction'
-import StatusBadge from '@/components/StatusBadge.vue'
-import DetailDrawer from '@/components/DetailDrawer.vue'
-import BaseModal from '@/components/BaseModal.vue'
-import { currency, formatDate, initials } from '@/utils/format'
-import { notify } from '@/composables/useUi'
+import PageState from '@zoniq/shared/components/PageState.vue'
+import PaginationBar from '@zoniq/shared/components/PaginationBar.vue'
+import { runAction } from '@zoniq/shared/composables/useAction'
+import StatusBadge from '@zoniq/shared/components/StatusBadge.vue'
+import DetailDrawer from '@zoniq/shared/components/DetailDrawer.vue'
+import BaseModal from '@zoniq/shared/components/BaseModal.vue'
+import { currency, formatDate, initials } from '@zoniq/shared/utils/format'
+import { notify } from '@zoniq/shared/composables/useUi'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
-import { usePageLoad } from '@/composables/usePageLoad'
+import { usePageLoad } from '@zoniq/shared/composables/usePageLoad'
 
 const store = useAppStore()
 const router = useRouter()

@@ -1,14 +1,19 @@
-import { createRenterAuthResource, createStaffAuthResource } from './auth'
+import {
+  createPlatformAuthResource,
+  createRenterAuthResource,
+  createStaffAuthResource,
+} from './auth'
 import { createAuditEventsResource } from './auditEvents'
 import {
   createPlatformAvatarsResource,
   createRenterAvatarsResource,
   createStaffAvatarsResource,
 } from './avatars'
-import { createDashboardResource } from './dashboard'
+import { createDashboardResource, createRenterDashboardResource } from './dashboard'
 import { createRenterDocumentsResource, createStaffDocumentsResource } from './documents'
 import { createExpensesResource } from './expenses'
 import { createIdentityDocumentsResource } from './identityDocuments'
+import { createRenterInvitationsResource } from './invitations'
 import { createLeasesResource } from './leases'
 import {
   createRenterMaintenanceResource,
@@ -21,6 +26,7 @@ import {
 } from './organizations'
 import { createPaymentMethodsResource } from './paymentMethods'
 import { createRenterPaymentsResource, createStaffPaymentsResource } from './payments'
+import { createRenterLeasesResource } from './renterLeases'
 import { createPlatformResource } from './platform'
 import { createPropertiesResource } from './properties'
 import { createProposalsResource } from './proposals'
@@ -62,6 +68,9 @@ export function createStaffResources(api) {
 export function createRenterResources(api) {
   return {
     auth: createRenterAuthResource(api),
+    dashboard: createRenterDashboardResource(api),
+    leases: createRenterLeasesResource(api),
+    invitations: createRenterInvitationsResource(api),
     payments: createRenterPaymentsResource(api),
     maintenance: createRenterMaintenanceResource(api),
     notifications: createNotificationsResource(api),
@@ -74,6 +83,7 @@ export function createRenterResources(api) {
 
 export function createPlatformResources(api) {
   return {
+    auth: createPlatformAuthResource(api),
     organizations: createPlatformOrganizationsResource(api),
     avatars: createPlatformAvatarsResource(api),
     platform: createPlatformResource(api),

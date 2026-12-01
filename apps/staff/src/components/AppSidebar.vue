@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { X, LifeBuoy } from 'lucide-vue-next'
 import { navGroups } from '@/data/navigation'
 import { useAppStore } from '@/stores/app'
-import { notify } from '@/composables/useUi'
+import { notify } from '@zoniq/shared/composables/useUi'
 
 defineProps({ mobileOpen: Boolean })
 const emit = defineEmits(['close'])

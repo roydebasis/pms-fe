@@ -2,6 +2,7 @@ export default {
   documents: {
     selectLease: 'Select lease',
     categories: 'Document types',
+    name: 'Name',
     checklist: 'Checklist',
     uploaded: 'Uploaded',
     missing: 'Missing',

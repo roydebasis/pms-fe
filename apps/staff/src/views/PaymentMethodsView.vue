@@ -3,10 +3,10 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Play } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
-import PageState from '@/components/PageState.vue'
-import { currency } from '@/utils/format'
-import { notify } from '@/composables/useUi'
-import { runAction } from '@/composables/useAction'
+import PageState from '@zoniq/shared/components/PageState.vue'
+import { currency } from '@zoniq/shared/utils/format'
+import { notify } from '@zoniq/shared/composables/useUi'
+import { runAction } from '@zoniq/shared/composables/useAction'
 
 const { t } = useI18n()
 const store = useAppStore()

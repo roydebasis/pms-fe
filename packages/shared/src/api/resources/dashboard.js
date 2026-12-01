@@ -4,3 +4,9 @@ export function createDashboardResource(api) {
     summary: () => api.get('/dashboard/summary'),
   }
 }
+
+// Paths: renter /dashboard. Returns rent collected, outstanding dues,
+// occupancy and the renter's own leases.
+export function createRenterDashboardResource(api) {
+  return () => api.get('/dashboard')
+}

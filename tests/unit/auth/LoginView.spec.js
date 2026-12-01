@@ -7,7 +7,7 @@ const push = vi.fn()
 const notify = vi.fn()
 
 vi.mock('@/composables/useAuth', () => ({ login }))
-vi.mock('@/composables/useUi', () => ({ notify }))
+vi.mock('@zoniq/shared/composables/useUi', () => ({ notify }))
 vi.mock('vue-router', async () => {
   const actual = await vi.importActual('vue-router')
   return { ...actual, useRouter: () => ({ push }) }
@@ -18,7 +18,7 @@ vi.mock('vue-i18n', async () => {
 })
 
 const { default: LoginView } = await import('@/views/LoginView.vue')
-const { ApiError } = await import('@/api/errors')
+const { ApiError } = await import('@zoniq/shared/api/errors')
 
 function render() {
   return mount(LoginView, {

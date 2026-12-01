@@ -4,10 +4,10 @@ import { useI18n } from 'vue-i18n'
 import { Upload } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import { currentUser } from '@/composables/useAuth'
-import { initials } from '@/utils/format'
-import { notify } from '@/composables/useUi'
-import { openSignedUrl } from '@/api/signedUrl'
-import { runAction } from '@/composables/useAction'
+import { initials } from '@zoniq/shared/utils/format'
+import { notify } from '@zoniq/shared/composables/useUi'
+import { openSignedUrl } from '@zoniq/shared/api/signedUrl'
+import { runAction } from '@zoniq/shared/composables/useAction'
 
 const { t } = useI18n()
 const store = useAppStore()

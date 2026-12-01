@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { clearAllTokens, clearToken, getToken, hasToken, setToken } from '@/api/token'
+import { clearAllTokens, clearToken, getToken, hasToken, setToken } from '@zoniq/shared/api/token'
 
 describe('token storage', () => {
   it('keeps each surface token separate', () => {

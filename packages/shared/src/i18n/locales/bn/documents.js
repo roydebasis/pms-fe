@@ -2,6 +2,7 @@ export default {
   documents: {
     selectLease: 'ভাড়া চুক্তি বেছে নিন',
     categories: 'নথির ধরন',
+    name: 'নাম',
     checklist: 'চেকলিস্ট',
     uploaded: 'আপলোড করা',
     missing: 'অনুপস্থিত',

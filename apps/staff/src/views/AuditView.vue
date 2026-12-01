@@ -3,10 +3,10 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'
-import PageState from '@/components/PageState.vue'
-import PaginationBar from '@/components/PaginationBar.vue'
-import { formatDate } from '@/utils/format'
-import { usePageLoad } from '@/composables/usePageLoad'
+import PageState from '@zoniq/shared/components/PageState.vue'
+import PaginationBar from '@zoniq/shared/components/PaginationBar.vue'
+import { formatDate } from '@zoniq/shared/utils/format'
+import { usePageLoad } from '@zoniq/shared/composables/usePageLoad'
 
 const { t } = useI18n()
 const route = useRoute()

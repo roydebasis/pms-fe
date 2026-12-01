@@ -6,12 +6,12 @@ const api = {
   dashboard: { summary: vi.fn() },
   organizations: { activate: vi.fn() },
 }
-vi.mock('@/api', () => ({ staffResources: api }))
+vi.mock('@zoniq/shared/api', () => ({ staffResources: api }))
 
 const { useAppStore } = await import('@/stores/app')
-const { runAction } = await import('@/composables/useAction')
+const { runAction } = await import('@zoniq/shared/composables/useAction')
 const { notify } = await import('@zoniq/shared/composables/useUi')
-vi.mock('@/composables/useUi', () => ({ notify: vi.fn() }))
+vi.mock('@zoniq/shared/composables/useUi', () => ({ notify: vi.fn() }))
 vi.mock('@zoniq/shared/composables/useUi', () => ({ notify: vi.fn() }))
 
 beforeEach(() => {

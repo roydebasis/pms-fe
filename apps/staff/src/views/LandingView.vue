@@ -26,9 +26,9 @@ import {
   Instagram,
   Facebook,
 } from 'lucide-vue-next'
-import { SUPPORTED_LOCALES, setLocale } from '@/i18n'
-import { notify } from '@/composables/useUi'
-import { initials } from '@/utils/format'
+import { SUPPORTED_LOCALES, setLocale } from '@zoniq/shared/i18n'
+import { notify } from '@zoniq/shared/composables/useUi'
+import { initials } from '@zoniq/shared/utils/format'
 
 const { t, locale } = useI18n()
 

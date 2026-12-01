@@ -4,15 +4,15 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ShieldCheck, Users, Lock, Check, Info } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
-import PageState from '@/components/PageState.vue'
-import PaginationBar from '@/components/PaginationBar.vue'
-import { runAction } from '@/composables/useAction'
-import DetailDrawer from '@/components/DetailDrawer.vue'
-import { initials, titleCase } from '@/utils/format'
-import { notify } from '@/composables/useUi'
+import PageState from '@zoniq/shared/components/PageState.vue'
+import PaginationBar from '@zoniq/shared/components/PaginationBar.vue'
+import { runAction } from '@zoniq/shared/composables/useAction'
+import DetailDrawer from '@zoniq/shared/components/DetailDrawer.vue'
+import { initials, titleCase } from '@zoniq/shared/utils/format'
+import { notify } from '@zoniq/shared/composables/useUi'
 
 const { t } = useI18n()
-import { usePageLoad } from '@/composables/usePageLoad'
+import { usePageLoad } from '@zoniq/shared/composables/usePageLoad'
 
 const route = useRoute()
 const router = useRouter()

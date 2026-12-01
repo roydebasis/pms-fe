@@ -37,7 +37,7 @@ export function createRenterDocumentsResource(api) {
     leaseDocuments: (leaseId, query) =>
       api.get(`/leases/${leaseId}/documents`, { query, withMeta: true }),
     download: (documentId) => api.get(`/documents/${documentId}/download`),
-    tenantDocuments: () => api.get('/documents/tenant'),
+    tenantDocuments: (query) => api.get('/documents/tenant', { query, withMeta: true }),
     propertyDocuments: (propertyId, query) =>
       api.get(`/properties/${propertyId}/documents`, { query, withMeta: true }),
     scopedDownload: (documentId) => api.get(`/scoped-documents/${documentId}/download`),
