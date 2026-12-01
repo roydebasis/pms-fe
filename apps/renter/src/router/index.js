@@ -7,10 +7,12 @@ const routes = [
   { path: '/', name: 'renter-dashboard', component: () => import('../views/DashboardView.vue') },
   { path: '/leases', name: 'renter-leases', component: () => import('../views/LeasesView.vue') },
   { path: '/payments', name: 'renter-payments', component: () => import('../views/PaymentsView.vue') },
+  { path: '/payment-methods', name: 'renter-payment-methods', component: () => import('../views/PaymentMethodsView.vue') },
   { path: '/documents', name: 'renter-documents', component: () => import('../views/DocumentsView.vue') },
   { path: '/maintenance', name: 'renter-maintenance', component: () => import('../views/MaintenanceView.vue') },
   { path: '/notifications', name: 'renter-notifications', component: () => import('../views/NotificationsView.vue') },
   { path: '/invitations', name: 'renter-invitations', component: () => import('../views/InvitationsView.vue') },
+  { path: '/audit', name: 'renter-audit', component: () => import('../views/AuditView.vue') },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 

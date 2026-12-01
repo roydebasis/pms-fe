@@ -5,6 +5,7 @@ const empty = () => ({
   loaded: {}, loading: {}, error: {}, meta: {},
   dashboard: null, leases: [], ledger: [], payments: [], paymentMethods: [],
   notifications: [], maintenance: [], documents: [], invitations: [], auditEvents: [],
+  leaseDocuments: [],
 })
 
 export const useRenterStore = defineStore('renter', {
@@ -74,10 +75,39 @@ export const useRenterStore = defineStore('renter', {
       await renterResources.maintenance.create(payload)
       await this.loadMaintenance()
     },
+    async addMaintenanceComment(id, body) {
+      await renterResources.maintenance.comment(id, { body })
+    },
+    async startCheckout(payload) {
+      return renterResources.payments.sslcommerzSession(payload)
+    },
+    async uploadPaymentProof(paymentId, formData) {
+      await renterResources.payments.uploadProof(paymentId, formData)
+    },
+    async paymentProof(paymentId) {
+      return renterResources.payments.getProof(paymentId)
+    },
     async loadDocuments() {
       const data = await this.load('documents', () => renterResources.documents.tenantDocuments())
       this.documents = Array.isArray(data) ? data : (data?.data ?? [])
       return this.documents
+    },
+    async loadLeaseDocuments(leaseId) {
+      const data = await this.load('leaseDocuments', () => renterResources.leases.documents(leaseId))
+      this.leaseDocuments = Array.isArray(data) ? data : (data?.data ?? [])
+      return this.leaseDocuments
+    },
+    async downloadLeaseDocument(documentId) {
+      return renterResources.documents.download(documentId)
+    },
+    async downloadTenantDocument(documentId) {
+      return renterResources.documents.scopedDownload(documentId)
+    },
+    async loadAvatar() {
+      return this.load('avatar', () => renterResources.avatars.avatar())
+    },
+    async uploadAvatar(formData) {
+      await renterResources.avatars.uploadAvatar(formData)
     },
     async loadInvitations() {
       const data = await this.load('invitations', () => renterResources.invitations.list())

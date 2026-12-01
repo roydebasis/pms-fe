@@ -4,7 +4,7 @@ import { platformResources } from '@zoniq/shared/api'
 export const usePlatformStore = defineStore('platform', {
   state: () => ({
     loaded: {}, loading: {}, error: {}, meta: {},
-    me: null, organizations: [], plans: [], grants: [],
+    me: null, organizations: [], plans: [], grants: [], organization: null,
   }),
   getters: {
     isLoaded: (state) => (key) => Boolean(state.loaded[key]),
@@ -38,6 +38,10 @@ export const usePlatformStore = defineStore('platform', {
       this.organizations = Array.isArray(data) ? data : (data?.data ?? [])
       return this.organizations
     },
+    async loadOrganization(id) {
+      this.organization = await this.load('organization', () => platformResources.organizations.get(id))
+      return this.organization
+    },
     async loadPlans() {
       const data = await this.load('plans', () => platformResources.platform.listPlans())
       this.plans = Array.isArray(data) ? data : (data?.data ?? [])
@@ -47,14 +51,32 @@ export const usePlatformStore = defineStore('platform', {
       await platformResources.platform.createPlan(payload)
       await this.loadPlans()
     },
+    async updatePlan(id, payload) {
+      await platformResources.platform.updatePlan(id, payload)
+      await this.loadPlans()
+    },
+    async removePlan(id) {
+      await platformResources.platform.removePlan(id)
+      await this.loadPlans()
+    },
     async loadGrants() {
       const data = await this.load('grants', () => platformResources.platform.listSupportGrants())
       this.grants = Array.isArray(data) ? data : (data?.data ?? [])
       return this.grants
     },
+    async createGrant(payload) {
+      await platformResources.platform.createSupportGrant(payload)
+      await this.loadGrants()
+    },
     async revokeGrant(id) {
       await platformResources.platform.revokeSupportGrant(id)
       await this.loadGrants()
+    },
+    async loadAvatar() {
+      return this.load('avatar', () => platformResources.avatars.avatar())
+    },
+    async uploadAvatar(formData) {
+      await platformResources.avatars.uploadAvatar(formData)
     },
   },
 })

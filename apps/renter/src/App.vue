@@ -34,10 +34,12 @@ function signOut() {
         <RouterLink to="/">{{ t('renter.dashboard') }}</RouterLink>
         <RouterLink to="/leases">{{ t('renter.leases') }}</RouterLink>
         <RouterLink to="/payments">{{ t('renter.payments') }}</RouterLink>
+        <RouterLink to="/payment-methods">{{ t('nav.paymentMethods') }}</RouterLink>
         <RouterLink to="/documents">{{ t('renter.documents') }}</RouterLink>
         <RouterLink to="/maintenance">{{ t('renter.maintenance') }}</RouterLink>
         <RouterLink to="/notifications">{{ t('renter.notifications') }}</RouterLink>
         <RouterLink to="/invitations">{{ t('renter.accept') }}</RouterLink>
+        <RouterLink to="/audit">{{ t('nav.audit') }}</RouterLink>
       </nav>
       <div class="user-area">
         <span>{{ currentTenant?.email }}</span>

@@ -11,12 +11,13 @@ const { t } = useI18n()
 const store = useRenterStore()
 const leases = computed(() => store.leases ?? [])
 const form = ref({ unit_id: '', title: '', description: '', category: 'other', priority: 'medium' })
+const comments = ref({})
 
 const categories = ['plumbing', 'electrical', 'hvac', 'appliance', 'structural', 'pest', 'other']
 const priorities = ['low', 'medium', 'high', 'emergency']
 
-const categoryLabel = (value) => t(`renter.category${value.charAt(0).toUpperCase()}${value.slice(1)}`)
-const priorityLabel = (value) => t(`renter.priority${value.charAt(0).toUpperCase()}${value.slice(1)}`)
+const categoryLabel = (value) => (value ? t(`renter.category${value.charAt(0).toUpperCase()}${value.slice(1)}`) : '—')
+const priorityLabel = (value) => (value ? t(`renter.priority${value.charAt(0).toUpperCase()}${value.slice(1)}`) : '—')
 
 usePageLoad({
   leases: () => store.loadLeases(),
@@ -35,6 +36,13 @@ async function submit() {
   if (saved) {
     form.value = { unit_id: '', title: '', description: '', category: 'other', priority: 'medium' }
   }
+}
+
+async function addComment(item) {
+  const body = (comments.value[item.id] ?? '').trim()
+  if (!body) return
+  const saved = await runAction(() => store.addMaintenanceComment(item.id, body), 'renter.commentAdded')
+  if (saved) comments.value[item.id] = ''
 }
 </script>
 
@@ -72,12 +80,16 @@ async function submit() {
     </section>
     <div class="card table-wrap">
       <table class="table">
-        <thead><tr><th>{{ t('maintenance.fieldTitle') }}</th><th>{{ t('common.status') }}</th><th>{{ t('maintenance.fieldPriority') }}</th></tr></thead>
+        <thead><tr><th>{{ t('maintenance.fieldTitle') }}</th><th>{{ t('common.status') }}</th><th>{{ t('maintenance.fieldPriority') }}</th><th>{{ t('renter.comment') }}</th></tr></thead>
         <tbody>
           <tr v-for="item in store.maintenance" :key="item.id">
             <td>{{ item.title }}</td>
             <td>{{ item.status }}</td>
             <td>{{ priorityLabel(item.priority) }}</td>
+            <td class="comment-cell">
+              <input v-model="comments[item.id]" class="input" :placeholder="t('maintenance.writeComment')" />
+              <button class="btn btn-sm" type="button" :disabled="!(comments[item.id] ?? '').trim()" @click="addComment(item)">{{ t('renter.addComment') }}</button>
+            </td>
           </tr>
         </tbody>
       </table>
@@ -92,5 +104,7 @@ h1 { font-size: 22px; font-weight: 750; }
 .textarea { margin-bottom: 4px; }
 .row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .col { display: flex; flex-direction: column; gap: 6px; }
+.comment-cell { display: flex; gap: 6px; align-items: center; }
+.comment-cell .input { min-width: 180px; }
 @media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
 </style>

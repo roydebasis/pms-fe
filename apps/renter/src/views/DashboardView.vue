@@ -1,17 +1,48 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRenterStore } from '../stores/app'
 import PageState from '@zoniq/shared/components/PageState.vue'
 import { currency, formatDate } from '@zoniq/shared/utils/format'
+import { openSignedUrl } from '@zoniq/shared/api/signedUrl'
+import { runAction } from '@zoniq/shared/composables/useAction'
 import { usePageLoad } from '@zoniq/shared/composables/usePageLoad'
 
 const { t } = useI18n()
 const store = useRenterStore()
 const summary = computed(() => store.dashboard ?? {})
 const leases = computed(() => summary.value.leases ?? [])
+const avatar = ref(null)
+const avatarFile = ref(null)
 
 usePageLoad({ dashboard: () => store.loadDashboard() })
+
+onMounted(async () => {
+  try {
+    avatar.value = await store.loadAvatar()
+  } catch {
+    avatar.value = null
+  }
+})
+
+function pickAvatar(event) {
+  avatarFile.value = event.target.files?.[0] ?? null
+}
+
+async function uploadAvatar() {
+  if (!avatarFile.value) return
+  const form = new FormData()
+  form.append('file', avatarFile.value)
+  const saved = await runAction(async () => {
+    await store.uploadAvatar(form)
+    avatar.value = await store.loadAvatar()
+  }, 'renter.avatarUploaded')
+  if (saved) avatarFile.value = null
+}
+
+function viewAvatar() {
+  if (avatar.value?.url) openSignedUrl(avatar.value.url)
+}
 </script>
 
 <template>
@@ -23,6 +54,17 @@ usePageLoad({ dashboard: () => store.loadDashboard() })
       <div class="card card-pad"><small>{{ t('renter.outstandingDues') }}</small><strong>{{ currency(summary.outstanding_dues ?? 0) }}</strong></div>
       <div class="card card-pad"><small>{{ t('renter.occupancy') }}</small><strong>{{ summary.occupancy_rate ?? 0 }}%</strong></div>
     </div>
+    <section class="card card-pad avatar-card">
+      <div>
+        <strong>{{ t('renter.avatar') }}</strong>
+        <p class="muted">{{ avatar?.path_set ? avatar.mime : t('renter.noAvatar') }}</p>
+      </div>
+      <div class="avatar-actions">
+        <button v-if="avatar?.path_set" class="btn btn-sm" type="button" @click="viewAvatar">{{ t('common.viewAll') }}</button>
+        <input class="file" type="file" accept=".jpg,.jpeg,.png,.webp" @change="pickAvatar" />
+        <button class="btn btn-sm btn-primary" type="button" :disabled="!avatarFile" @click="uploadAvatar">{{ t('renter.uploadAvatar') }}</button>
+      </div>
+    </section>
     <div class="card table-wrap">
       <table class="table">
         <thead><tr><th>{{ t('properties.title') }}</th><th>{{ t('maintenance.fieldUnit') }}</th><th class="num">{{ t('leases.monthlyRent') }}</th><th>{{ t('common.status') }}</th></tr></thead>
@@ -45,5 +87,8 @@ h1 { font-size: 22px; font-weight: 750; }
 .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .kpis strong { display: block; font-size: 20px; margin-top: 6px; }
 .num { text-align: right; }
+.avatar-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.avatar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.file { font-size: 11px; max-width: 190px; }
 @media (max-width: 700px) { .kpis { grid-template-columns: 1fr; } }
 </style>

@@ -1,17 +1,46 @@
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePlatformStore } from '../stores/app'
 import { currentAdmin, abilities } from '../composables/useAuth'
 import PageState from '@zoniq/shared/components/PageState.vue'
+import { openSignedUrl } from '@zoniq/shared/api/signedUrl'
+import { runAction } from '@zoniq/shared/composables/useAction'
 
 const { t } = useI18n()
 const store = usePlatformStore()
 const me = computed(() => store.me ?? {})
 const effectiveAbilities = computed(() => me.value.abilities ?? abilities.value)
-onMounted(() => {
+const avatar = ref(null)
+const avatarFile = ref(null)
+
+onMounted(async () => {
   if (!store.me) store.loadMe().catch(() => {})
+  try {
+    avatar.value = await store.loadAvatar()
+  } catch {
+    avatar.value = null
+  }
 })
+
+function pickAvatar(event) {
+  avatarFile.value = event.target.files?.[0] ?? null
+}
+
+async function uploadAvatar() {
+  if (!avatarFile.value) return
+  const form = new FormData()
+  form.append('file', avatarFile.value)
+  const saved = await runAction(async () => {
+    await store.uploadAvatar(form)
+    avatar.value = await store.loadAvatar()
+  }, 'platform.avatarUploaded')
+  if (saved) avatarFile.value = null
+}
+
+function viewAvatar() {
+  if (avatar.value?.url) openSignedUrl(avatar.value.url)
+}
 </script>
 
 <template>
@@ -22,10 +51,24 @@ onMounted(() => {
       <p><strong>{{ currentAdmin?.name ?? me.name }}</strong> · {{ currentAdmin?.email ?? me.email }}</p>
       <p class="muted">{{ t('platform.abilities') }}: {{ effectiveAbilities.join(', ') || '—' }}</p>
     </section>
+    <section class="card card-pad avatar-card">
+      <div>
+        <strong>{{ t('platform.avatar') }}</strong>
+        <p class="muted">{{ avatar?.path_set ? avatar.mime : t('platform.noAvatar') }}</p>
+      </div>
+      <div class="avatar-actions">
+        <button v-if="avatar?.path_set" class="btn btn-sm" type="button" @click="viewAvatar">{{ t('common.viewAll') }}</button>
+        <input class="file" type="file" accept=".jpg,.jpeg,.png,.webp" @change="pickAvatar" />
+        <button class="btn btn-sm btn-primary" type="button" :disabled="!avatarFile" @click="uploadAvatar">{{ t('platform.uploadAvatar') }}</button>
+      </div>
+    </section>
   </div>
 </template>
 
 <style scoped>
 .stack { display: flex; flex-direction: column; gap: 16px; }
 h1 { font-size: 22px; font-weight: 750; }
+.avatar-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.avatar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.file { font-size: 11px; max-width: 190px; }
 </style>

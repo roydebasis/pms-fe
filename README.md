@@ -21,8 +21,8 @@ A modern, responsive single-page application for property management, built with
 - **Maintenance** — kanban board and list views, status transitions, comments and a new-request form.
 - **Users** — team members and residents with an invite form using the pinned registration fields.
 - **Roles & permissions** — role cards with a live permission matrix and membership lists.
-- **Renter portal** — invite-token onboarding, signed email verification, F-37 re-login, leases/ledger, payments, documents, maintenance, notifications and invitation accept/decline with consent.
-- **Platform admin** — separate identity and login, organization/plan/support-grant screens gated by `platform.*` abilities.
+- **Renter portal** - invite-token onboarding, signed email verification, F-37 re-login, leases/ledger, payments with SSLCommerz checkout and proof upload, payment-method catalogue, tenant and lease documents, maintenance with comments, notifications, invitation accept/decline with consent, avatar upload and an audit trail.
+- **Platform admin** - separate identity and login, `/me` re-hydration after reload, organization list and detail, plan create/edit/delete, support-grant create/revoke, every screen gated by `platform.*` abilities.
 - **Settings** — workspace details and light/dark appearance.
 
 Shared UI touches: collapsible mobile sidebar, global search with `/` keyboard shortcut, activity feed, organization switcher, toasts, loading/empty states, pagination and detail drawers/modals. Workspace creation, demo reset and personal access tokens have no pinned staff endpoint and are not exposed.
@@ -74,7 +74,7 @@ and no domain data in localStorage.
 - `.env.example` defines `VITE_API_BASE_URL` and the `OPENAPI_*` sync URLs.
   Copy it to `.env` and point it at a shared backend (for example `http://zoniq.test`).
 - `docs/api/openapi/` holds pinned OpenAPI specs for staff, renter, platform
-  and webhooks from `pms-be@473cd7b`; `docs/api/CONTRACT.md` records hashes and
+  and webhooks from `pms-be@68e82fe`; `docs/api/CONTRACT.md` records hashes and
   source URLs.
 - `npm run api:sync` refreshes those files from the live URLs after a backend
   release — commit the result.
