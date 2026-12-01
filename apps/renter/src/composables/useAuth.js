@@ -12,6 +12,7 @@ function applySession(data) {
   setToken('renter', data.token)
   currentTenant.value = data.tenant ?? data.user ?? null
   verificationUrl.value = data.verification_url ?? null
+  isLoggingOut.value = false
   isAuthenticated.value = true
 }
 

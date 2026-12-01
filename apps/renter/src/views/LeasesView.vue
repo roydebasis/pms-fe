@@ -54,7 +54,7 @@ usePageLoad({ leases: () => store.loadLeases() })
     </div>
     <PaginationBar :meta="store.apiMeta('leases')" />
 
-    <section v-if="openLeaseId" class="stack">
+    <section v-if="openLeaseId && ledger" class="stack">
       <h2>{{ t('renter.ledger') }}</h2>
       <PageState :loading="store.isLoading('ledger')" :error="store.apiError('ledger')" :empty="!charges.length" />
       <div class="card card-pad balance">
