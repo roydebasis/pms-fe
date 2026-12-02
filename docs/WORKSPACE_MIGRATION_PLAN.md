@@ -1,7 +1,7 @@
 # Workspace migration plan — staff / renter / platform portals
 
 **Status:** complete (Phases A–D) · **Decision date:** 2026-11-30
-**Backend:** contracts re-synced to `pms-be@68e82fe` for the F-37 login endpoints.
+**Backend:** contracts re-synced to `pms-be@f621c3f` (F-37 login endpoints; F-38 fix has no contract delta).
 **Deployment:** one origin with path routing — `/staff`, `/renter`, `/platform`; backend
 `FRONTEND_URL` allows exactly that origin and bearer tokens (no cookies).
 **Layout:** one repository, npm workspaces: three apps + one shared package.
@@ -118,3 +118,4 @@ Progress is tracked here; update as work lands.
 | B — Renter portal | Done | 2026-11-30 | Onboarding + F-37 login, pinned screens, `dist/renter`. |
 | C — Platform admin | Done | 2026-11-30 | Separate identity/login, ability-gated screens, `dist/platform`. |
 | D — Docs | Done | 2026-11-30 | Shims removed, docs updated; 101 tests pass, all three apps build. |
+| Portal gap closure | Done | 2026-12-02 | Renter checkout/proofs/comments/documents/audit/payment methods/avatar; platform plan CRUD, org detail, grant creation, avatars. 107 tests pass; all three apps build. |

@@ -33,7 +33,7 @@ localStorage: token / zoniq-theme / zoniq-locale — no domain data
 
 ### API-backed additions
 
-- `docs/api/openapi/*.json` — pinned OpenAPI documents for staff, renter, platform and webhooks, refreshed from live URLs by `npm run api:sync` (see `docs/api/CONTRACT.md`). Re-synced 2026-11-30 from `pms-be@68e82fe` (F-37 renter/platform login; staff 74, renter 33, platform 11 paths).
+- `docs/api/openapi/*.json` — pinned OpenAPI documents for staff, renter, platform and webhooks, refreshed by `npm run api:sync` (see `docs/api/CONTRACT.md`). Re-synced 2026-12-02 from `pms-be@f621c3f` (F-37 login plus the F-38 fix; no schema delta, still staff 74 / renter 33 / platform 11 / webhooks 5 paths).
 - `docs/API_INTEGRATION.md` — environment variables, auth, envelope, pagination, module→surface map and contract workflow.
 - `packages/shared/src/api/` (in progress) — single HTTP client used by store actions; views continue to call store actions. `client.js`, `errors.js`, `token.js`, `index.js`, `signedUrl.js` and surface-specific `resources/*` landed in `P1.0`–`P1.4`; no resource path exists outside the pinned specs.
 - `docs/LIVE_API_IMPLEMENTATION_PLAN.md` — tracked, phased implementation plan for live mode, with task IDs, AI execution protocol and decision gates.

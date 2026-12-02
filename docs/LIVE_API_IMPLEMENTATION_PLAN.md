@@ -1,7 +1,7 @@
 # Live API implementation plan — Zoniq UI
 
-**Status:** complete — all phases P0–P5 delivered · **Created:** 2026-11-28 · **Owner:** frontend
-**Updated:** 2026-11-29 against backend `473cd7b` (F-00…F-36 released; F-36 is the staff dashboard summary).
+**Status:** complete — all phases P0–P5 plus the workspace migration (staff/renter/platform) delivered · **Created:** 2026-11-28 · **Owner:** frontend
+**Updated:** 2026-12-02 against backend `f621c3f` (F-37 renter/platform login; F-38 lease-visibility bug fix with **no contract delta**).
 **Target:** make `zoniq-ui` a **live-only** app backed by the pinned **v1** contracts. There is no
 permanent demo mode; the seed scaffold was removed in `P5.3`.
 **Source of truth:** `docs/api/openapi/*.json`, `docs/api/_conventions.md`, `docs/API_INTEGRATION.md`.
@@ -107,11 +107,16 @@ Progress is tracked with the checkboxes below; update this file as work lands.
 - [x] `P0.2` — `.env.example` now includes all four `OPENAPI_*` URLs (including
       `OPENAPI_WEBHOOKS_URL`) and `BACKEND_COMMIT=bdbe50a`, pointed at `http://zoniq.test`. No
       `VITE_API_MODE` — the target is live-only.
-- [ ] Resolve the discrepancy table above with the backend owner; re-sync again if specs change.
+- [x] Resolve the discrepancy table above with the backend owner; re-synced again if specs change.
+      Outcome (2026-12-02): staff invitations still have no staff-spec paths; the frontend uses the
+      renter `/invitations*` paths and never the anomalous `/-invitations` entries. No staff
+      invitation screen exists, so nothing in the UI depends on the missing paths.
 - [x] Decide the staff-dashboard approach — F-36 `GET /dashboard/summary`; no client aggregation.
 - [ ] Confirm backend CORS allows the exact SPA origin (`FRONTEND_URL`, scheme/host/port, no path).
       Backend uses bearer tokens with `supports_credentials = false` — no CSRF cookie or
-      `withCredentials` in the client.
+      `withCredentials` in the client. **Ops-owned:** backend `config/cors.php` reads `FRONTEND_URL`;
+      production must set it to `https://app.example.com` (the repo's `.env` still holds the local
+      `http://localhost:5173`).
 
 ### Phase 1 — HTTP client (`src/api/`)
 - [x] `src/api/client.js` — one `fetch` wrapper per surface:
@@ -186,7 +191,7 @@ Progress is tracked with the checkboxes below; update this file as work lands.
 | `setOrganization(id)` | `POST /organizations/{organization}/activate` | Change local id only after success. |
 | `approveProposal(id)` | `POST /rent-increment-proposals/{proposal}/approve` | Reload proposal + lease + charges. |
 | `rejectProposal(id)` | `POST /rent-increment-proposals/{proposal}/reject` | Reload proposal. |
-| `recordPayment(chargeId, amount, method)` | `POST /payments` | Display method names map to pinned enums (`Bank transfer` → `bank_transfer`, `Card` → `card`). Gateway checkout not wired yet; see Phase 4. |
+| `recordPayment(chargeId, amount, method)` | `POST /payments` | Display method names map to pinned enums (`Bank transfer` → `bank_transfer`, `Card` → `card`). Gateway checkout wired in Phase 4 (`/payments/intent`, `/payments/sslcommerz/session`). |
 | `updateMaintenanceStatus(id, status)` | `PUT /maintenance-requests/{maintenanceRequest}` | Use `PUT` per pinned spec. |
 | `addMaintenanceRequest(payload)` | `POST /maintenance-requests` | Reload list. |
 | `addComment(id, body)` | `POST /maintenance-requests/{maintenanceRequest}/comment` | Reload comments. |
@@ -201,12 +206,15 @@ Progress is tracked with the checkboxes below; update this file as work lands.
 
 - [x] Per-view loading/empty/error states via shared `PageState` and `PaginationBar`; `usePageLoad`
       re-runs on `?page=`/`?q=` changes, and ten data views pass those query values to `load*`.
-- [ ] Still pending: rent-charge reads (no pinned list endpoint) and gateway checkout / reports
-      wiring (Phase 4). Failures notify with `error_code` keys via `usePageLoad`; successful actions
-      notify from the views.
-- [ ] Known contract gaps: no rent-charge list, no user-status endpoint, no PAT/workspace endpoints,
-      no lease-rent-revision endpoint, no maintenance-comment list; affected controls are hidden
-      until a pinned contract exists.
+- [x] Gateway checkout wired in Phase 4 for staff; the renter portal adds SSLCommerz checkout and
+      payment-proof upload. Failures notify with `error_code` keys via `usePageLoad`; successful
+      actions notify from the views.
+- [ ] Rent-charge reads remain unavailable as a standalone list: the pinned contract only has
+      `POST /rent-charges` and `/rent-charges/{id}/resend-invoice`, so the screen derives rows from
+      lease DTOs. Revisit only when the backend publishes a list endpoint.
+- [x] Known contract gaps documented: no rent-charge list, no user-status endpoint, no PAT/workspace
+      endpoints, no lease-rent-revision endpoint, no maintenance-comment list; affected controls are
+      hidden until a pinned contract exists.
 
 ### Phase 4 — API-only modules (after core parity)
 Each item: route in `src/router/index.js` + nav entry in `src/data/navigation.js` + one SFC in
@@ -233,8 +241,10 @@ updates + shared components/tokens + light/dark/narrow verification.
       initials fallback; tenant/platform avatar endpoints are exposed through their own resource
       factories for the separate portal effort.
 - [x] F-35 needs no UI (internal refactor); existing upload flows are unchanged.
-- [ ] Renter portal and platform admin remain **separate surfaces with separate tokens** — a distinct
-      effort; never reuse a staff token there.
+- [x] Renter portal and platform admin are **separate surfaces with separate tokens** —
+      `apps/renter` and `apps/platform` under the npm workspace, each with its own router, store,
+      token and views. Token mixing is impossible by construction; delivered with the workspace
+      phases B–D (commits `afa75df`, `f6a1202`, `2460312`).
 
 ### Phase 5 — Hardening, versioning & release
 - [x] `P5.1` Error hardening — 401 clears all tokens and redirects; every `ApiError` code (including
@@ -246,7 +256,7 @@ updates + shared components/tokens + light/dark/narrow verification.
       store-shape adapter for `LeaseResource.tenants`, not as demo data.
 - [x] Theme/viewport/release checks — design tokens cover light/dark and narrow layouts; `npm run
       build` and `npm run test` pass. Browser visual confirmation remains a manual release step.
-- [x] Contract workflow documented in README; `docs/api/CONTRACT.md` hashes current (`473cd7b`).
+- [x] Contract workflow documented in README; `docs/api/CONTRACT.md` hashes current (`f621c3f`).
 - [x] `P5.2` v2 readiness — no v2 contract exists. When one is published, add `routes/v2/`, a new
       Scramble surface and pinned `docs/api/v2/*.json`; the frontend selects the version through
       `VITE_API_BASE_URL`. Version the transport only; keep `App\Actions\*` / `App\Modules\*` shared
@@ -404,6 +414,12 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
       migration scaffold until parity (`P5.3`). `AGENTS.md` and `docs/SPEC.md` were rewritten to the
       API-only target with explicit temporary-migration notes; the unused `apiMode`/`isLive` exports
       were removed from `src/api/index.js`.
+- [x] 2026-12-02 Contracts re-synced against backend `f621c3f`. All four generated documents are
+      byte-identical to the pinned `68e82fe` pins after normalization (hashes unchanged:
+      staff `2662a6b444d4dbb3`, renter `f90efe613e07a638`, platform `459dc59b4271e06e`,
+      webhooks `ec15f0ef4d8067b3`; 74/33/11/5 paths). F-38 was a behavioural fix only, so no
+      frontend resource changed. `sync-api-contract.mjs` now also accepts `OPENAPI_*_FILE` local
+      exports when the backend host is not serving.
 
 ## 8. Progress log
 | Phase | Status | Date | Notes |
@@ -414,3 +430,4 @@ Contract/source facts below were checked on 2026-11-28 before implementation and
 | 3 — Store API-backed | Complete (except documented contract gaps) | 2026-11-30 | Mappers, api state/getters, paginated load actions, F-36 dashboard joins, BDT formatting, 11 API-backed mutations, view load hooks. Review fixes: object-shaped permissions, pinned enums/country/password/category fields, guarded sorts, tenant_id mapping, sparse-unit merge, org-switch reload, demo-only controls hidden, async action toasts. 77 tests pass; `npm run build` passes. |
 | 4 — API-only modules | `P4.1`–`P4.9` done | 2026-11-30 | Nine API-only modules added. Phase-end review fixes: removed invalid `method` from Stripe intent, deferred lease selection until leases load, fixed signed-URL feedback and MIME label, translated report columns, preserved notification query, corrected stale README. 92 tests pass; `npm run build` passes. |
 | 5 — Hardening + `P5.3` demo removal | Done | 2026-11-30 | Session hydration from login payload, neutral dashboard fallback, dead demo/PAT keys removed, live notifications in topbar, error-code tests. Final review fixes applied; §3 testing gap closed (`staff_only`, avatar fallback, 402 flow); 97 tests pass, `npm run build` passes. Browser visual check is a manual release step. |
+| B–D — Workspace + portals | Done | 2026-12-02 | `apps/renter` + `apps/platform` on the shared package; shims removed; portal gap closure (checkout, proofs, comments, lease/tenant documents, audit, payment methods, avatars, plan CRUD, org detail, grant creation). Contracts re-synced to `f621c3f` with no schema delta. 107 tests pass; all three apps build. Commits `afa75df`, `f6a1202`, `2460312`. |

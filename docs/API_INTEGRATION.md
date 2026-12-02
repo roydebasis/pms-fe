@@ -13,6 +13,8 @@ Copy `.env.example` to `.env` and set:
 | `OPENAPI_STAFF_URL` | Live staff spec for `npm run api:sync`. |
 | `OPENAPI_RENTER_URL` | Live renter spec for `npm run api:sync`. |
 | `OPENAPI_PLATFORM_URL` | Live platform spec for `npm run api:sync`. |
+| `OPENAPI_WEBHOOKS_URL` | Pinned webhooks spec (informational; the UI never calls webhooks). |
+| `OPENAPI_*_FILE` | Optional local Scramble export used instead of the matching URL (offline sync). |
 | `BACKEND_COMMIT` | Backend commit recorded in `docs/api/CONTRACT.md`. |
 
 The backend must allow the UI origin through CORS (`FRONTEND_URL` in the
@@ -75,5 +77,8 @@ The UI does not call webhook routes.
 3. Commit regenerated `docs/api/openapi/*.json` and `docs/api/CONTRACT.md`.
 4. AI assistants implement from the pinned files, not from a live URL.
 
-If the backend is unreachable, `npm run api:sync` fails but `npm run build`
-and local development still work from the pinned files.
+If the backend host is not serving, generate the specs from a backend checkout with
+`composer docs:api` (or `php artisan scramble:export --path=… --api=…`) and point the
+matching `OPENAPI_*_FILE` variables at those exports. The sync normalizes the JSON
+before hashing, so URL and file sources produce identical pins. `CONTRACT.md` still
+records the canonical URLs.

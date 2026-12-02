@@ -74,7 +74,7 @@ and no domain data in localStorage.
 - `.env.example` defines `VITE_API_BASE_URL` and the `OPENAPI_*` sync URLs.
   Copy it to `.env` and point it at a shared backend (for example `http://zoniq.test`).
 - `docs/api/openapi/` holds pinned OpenAPI specs for staff, renter, platform
-  and webhooks from `pms-be@68e82fe`; `docs/api/CONTRACT.md` records hashes and
+  and webhooks from `pms-be@f621c3f`; `docs/api/CONTRACT.md` records hashes and
   source URLs.
 - `npm run api:sync` refreshes those files from the live URLs after a backend
   release — commit the result.

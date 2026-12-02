@@ -29,45 +29,53 @@ async function loadEnv() {
   return values;
 }
 
-async function fetchSpec(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+async function fetchSpec(url, filePath) {
+  let json;
 
-  if (!response.ok) {
-    throw new Error(`Failed to fetch ${url}: HTTP ${response.status}`);
+  if (filePath) {
+    json = JSON.parse(await readFile(filePath, 'utf8'));
+  } else {
+    const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch ${url}: HTTP ${response.status}`);
+    }
+
+    json = await response.json();
   }
 
-  const json = await response.json();
-
   if (!json.openapi || !json.paths) {
-    throw new Error(`${url} does not look like an OpenAPI document.`);
+    throw new Error(`${filePath || url} does not look like an OpenAPI document.`);
   }
 
   return json;
 }
 
-const env = await loadEnv();
+const env = { ...(await loadEnv()), ...process.env };
 const sources = [
-  ['staff.json', env.OPENAPI_STAFF_URL],
-  ['renter.json', env.OPENAPI_RENTER_URL],
-  ['platform.json', env.OPENAPI_PLATFORM_URL],
-  ['webhooks.json', env.OPENAPI_WEBHOOKS_URL],
-].filter(([, url]) => Boolean(url));
+  ['staff.json', env.OPENAPI_STAFF_URL, env.OPENAPI_STAFF_FILE],
+  ['renter.json', env.OPENAPI_RENTER_URL, env.OPENAPI_RENTER_FILE],
+  ['platform.json', env.OPENAPI_PLATFORM_URL, env.OPENAPI_PLATFORM_FILE],
+  ['webhooks.json', env.OPENAPI_WEBHOOKS_URL, env.OPENAPI_WEBHOOKS_FILE],
+].filter(([, url, file]) => Boolean(url || file));
 
 if (sources.length < 3) {
-  throw new Error('Set OPENAPI_STAFF_URL, OPENAPI_RENTER_URL and OPENAPI_PLATFORM_URL in .env.');
+  throw new Error('Set OPENAPI_STAFF_URL, OPENAPI_RENTER_URL and OPENAPI_PLATFORM_URL in .env (or the matching *_FILE paths).');
 }
 
 await mkdir(outDir, { recursive: true });
 
 const rows = [];
 
-for (const [file, url] of sources) {
-  const json = await fetchSpec(url);
+for (const [file, url, filePath] of sources) {
+  const json = await fetchSpec(url, filePath);
   const contents = `${JSON.stringify(json, null, 2)}\n`;
   await writeFile(path.join(outDir, file), contents, 'utf8');
 
   const hash = createHash('sha256').update(contents).digest('hex').slice(0, 16);
-  rows.push(`| ${file} | ${Object.keys(json.paths).length} | \`${hash}\` | ${url} |`);
+  const source = url ?? 'local export';
+  rows.push(`| ${file} | ${Object.keys(json.paths).length} | \`${hash}\` | ${source} |`);
+  if (filePath) console.log(`${file}: read from ${filePath}`);
 }
 
 const report = `# Frontend API contract
