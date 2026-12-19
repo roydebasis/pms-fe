@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Download, Upload } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
@@ -21,6 +21,15 @@ const display = (value) =>
   value === null || value === undefined || value === '' ? t('common.notAvailable') : value
 
 usePageLoad({ leases: () => store.loadLeases({ page: 1 }) })
+
+// Leases arrive after mount; seed the selector once they load.
+watch(
+  () => store.leases,
+  (leases) => {
+    if (!leaseId.value && leases.length) leaseId.value = leases[0].id
+  },
+  { immediate: true },
+)
 
 async function load() {
   if (!leaseId.value || !occupantId.value) return

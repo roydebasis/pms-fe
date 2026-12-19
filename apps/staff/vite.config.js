@@ -6,6 +6,8 @@ import { aliases } from '../../vite.aliases.mjs'
 
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
+  // Env files live at the workspace root (README/.env.example), not in the app.
+  envDir: fileURLToPath(new URL('../..', import.meta.url)),
   base: '/staff/',
   plugins: [tailwindcss(), vue()],
   resolve: { alias: aliases },

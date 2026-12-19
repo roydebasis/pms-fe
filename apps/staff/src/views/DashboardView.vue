@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import {
   Building2, Home, Wallet, Wrench, ArrowUpRight, ArrowDownRight, Check, X,
   CalendarClock, Clock, Receipt, TrendingUp, CircleDollarSign, AlertTriangle,
@@ -17,6 +17,7 @@ import { notify } from '@zoniq/shared/composables/useUi'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+const route = useRoute()
 const router = useRouter()
 import { usePageLoad } from '@zoniq/shared/composables/usePageLoad'
 

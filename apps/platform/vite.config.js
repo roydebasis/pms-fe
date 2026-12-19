@@ -6,6 +6,7 @@ import { aliases } from '../../vite.aliases.mjs'
 
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
+  envDir: fileURLToPath(new URL('../..', import.meta.url)),
   base: '/platform/',
   plugins: [tailwindcss(), vue()],
   resolve: { alias: aliases },

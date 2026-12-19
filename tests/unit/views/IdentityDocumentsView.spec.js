@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { reactive } from 'vue'
 
-const store = {
+const store = reactive({
   leases: [{ id: 7 }],
   loadLeases: vi.fn().mockResolvedValue([]),
   loadOccupantIdentity: vi.fn(),
   loadIdentityDocument: vi.fn(),
   uploadIdentityDocument: vi.fn().mockResolvedValue({}),
-}
+})
 
 vi.mock('@/stores/app', () => ({ useAppStore: () => store }))
 vi.mock('vue-router', async () => {
@@ -26,6 +27,10 @@ function render() {
 }
 
 async function loadFor(wrapper) {
+  // Leases arrive asynchronously; the selector must seed itself from them.
+  store.leases = [{ id: 7 }]
+  await wrapper.vm.$nextTick()
+  expect(wrapper.find('select').element.value).toBe('7')
   await wrapper.find('input[type="number"]').setValue('4')
   await wrapper.findAll('button').find((b) => b.text() === 'common.details').trigger('click')
   await flushPromises()
@@ -33,6 +38,7 @@ async function loadFor(wrapper) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  store.leases = []
   store.loadLeases.mockResolvedValue([])
   store.loadIdentityDocument.mockResolvedValue({ url: 'https://signed.example/doc' })
   store.loadOccupantIdentity.mockResolvedValue({
