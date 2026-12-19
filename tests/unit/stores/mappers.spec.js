@@ -3,6 +3,7 @@ import {
   mapCharge,
   mapDashboardSummary,
   mapExpense,
+  mapIdentityDocument,
   mapLease,
   mapMaintenanceRequest,
   mapNotification,
@@ -70,6 +71,24 @@ describe('DTO mappers', () => {
       .toMatchObject({ role: 'tenant', organization_id: 1 })
     expect(mapUnit({ id: 9, property_id: 1, unit_number: 'A', square_feet: 500, base_rent: '10.00' }))
       .toMatchObject({ sqft: 500, base_rent: 10 })
+  })
+
+  it('maps identity-document metadata with nullable fields and integer size', () => {
+    expect(mapIdentityDocument({
+      original_name: 'nid.pdf', mime: 'application/pdf', size: 1048576,
+      uploaded_at: '2026-12-18T09:30:00+00:00',
+    })).toEqual({
+      original_name: 'nid.pdf', mime: 'application/pdf', size: 1048576,
+      uploaded_at: '2026-12-18',
+    })
+
+    // The pin allows every metadata field to be null; `size` is no longer a string.
+    expect(mapIdentityDocument({
+      original_name: null, mime: null, size: null, uploaded_at: null,
+    })).toEqual({ original_name: null, mime: null, size: null, uploaded_at: null })
+    expect(mapIdentityDocument(null)).toEqual({
+      original_name: null, mime: null, size: null, uploaded_at: null,
+    })
   })
 
   it('maps F-36 summary, preserving null sections', () => {

@@ -15,12 +15,20 @@ const occupantId = ref(null)
 const file = ref(null)
 const metadata = ref(null)
 
+// Pinned metadata fields may be null; show a translated fallback instead of
+// rendering "null"/blank.
+const display = (value) =>
+  value === null || value === undefined || value === '' ? t('common.notAvailable') : value
+
 usePageLoad({ leases: () => store.loadLeases({ page: 1 }) })
 
 async function load() {
   if (!leaseId.value || !occupantId.value) return
   await runAction(async () => {
-    metadata.value = await store.loadIdentityDocument(leaseId.value, occupantId.value)
+    const meta = await store.loadOccupantIdentity(leaseId.value, occupantId.value)
+    // A 404 here means no document is uploaded yet — not a failed load.
+    const link = await store.loadIdentityDocument(leaseId.value, occupantId.value).catch(() => null)
+    metadata.value = { ...meta, url: link?.url ?? null }
   })
 }
 
@@ -70,8 +78,9 @@ async function download() {
       </div>
       <p v-if="!metadata" class="muted">{{ t('identityDocuments.none') }}</p>
       <dl v-else class="meta">
-        <div><dt>{{ t('documents.uploaded') }}</dt><dd>{{ metadata.uploaded_at }}</dd></div>
-        <div><dt>{{ t('identityDocuments.mime') }}</dt><dd>{{ metadata.mime }}</dd></div>
+        <div><dt>{{ t('identityDocuments.fileName') }}</dt><dd>{{ display(metadata.original_name) }}</dd></div>
+        <div><dt>{{ t('identityDocuments.mime') }}</dt><dd>{{ display(metadata.mime) }}</dd></div>
+        <div><dt>{{ t('documents.uploaded') }}</dt><dd>{{ display(metadata.uploaded_at) }}</dd></div>
       </dl>
     </div>
   </div>

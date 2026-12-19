@@ -3,6 +3,7 @@ export default {
     lease: 'ভাড়া চুক্তি',
     occupant: 'অধিবাসী',
     file: 'নথি ফাইল',
+    fileName: 'ফাইলের নাম',
     upload: 'আপলোড',
     replace: 'প্রতিস্থাপন',
     download: 'ডাউনলোড',

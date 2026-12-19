@@ -6,6 +6,7 @@ import {
   mapCharge,
   mapDashboardSummary,
   mapExpense,
+  mapIdentityDocument,
   mapLease,
   mapMaintenanceRequest,
   mapNotification,
@@ -600,6 +601,13 @@ export const useAppStore = defineStore('app', {
 
     async loadIdentityDocument(leaseId, occupantId) {
       return staffResources.identityDocuments.get(leaseId, occupantId)
+    },
+
+    // OccupantResource carries the identity-document metadata (nullable/typed
+    // per the pin); the signed-URL endpoint only returns `url`.
+    async loadOccupantIdentity(leaseId, occupantId) {
+      const occupant = await staffResources.leases.getOccupant(leaseId, occupantId)
+      return mapIdentityDocument(occupant?.identity_document)
     },
 
     async uploadIdentityDocument(leaseId, occupantId, formData) {

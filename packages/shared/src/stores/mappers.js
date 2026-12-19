@@ -102,6 +102,19 @@ export function mapTenant(dto, organizationId) {
   }
 }
 
+// OccupantResource.identity_document: the pinned schema allows every metadata
+// field to be null and types `size` as integer|null (previously string). Keep
+// those values as-is — do not coerce `size` to a string or fill nulls here;
+// display fallbacks belong in the view via i18n.
+export function mapIdentityDocument(dto) {
+  return {
+    original_name: dto?.original_name ?? null,
+    mime: dto?.mime ?? null,
+    size: dto?.size ?? null,
+    uploaded_at: dateOnly(dto?.uploaded_at),
+  }
+}
+
 export function mapCharge(dto) {
   return {
     id: dto.id,

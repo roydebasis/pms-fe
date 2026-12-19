@@ -3,6 +3,7 @@ export default {
     lease: 'Lease',
     occupant: 'Occupant',
     file: 'Document file',
+    fileName: 'File name',
     upload: 'Upload',
     replace: 'Replace',
     download: 'Download',

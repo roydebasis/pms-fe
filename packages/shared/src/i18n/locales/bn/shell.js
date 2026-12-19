@@ -89,6 +89,7 @@ export default {
     all: 'সব',
     viewAll: 'সব দেখুন',
     details: 'বিস্তারিত',
+    notAvailable: 'পাওয়া যায়নি',
     search: 'খুঁজুন',
     status: 'অবস্থা',
     amount: 'অর্থ',

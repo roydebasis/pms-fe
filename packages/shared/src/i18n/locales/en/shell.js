@@ -89,6 +89,7 @@ export default {
     all: 'All',
     viewAll: 'View all',
     details: 'Details',
+    notAvailable: 'Not available',
     search: 'Search',
     status: 'Status',
     amount: 'Amount',
