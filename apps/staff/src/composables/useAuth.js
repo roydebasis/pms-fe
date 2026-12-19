@@ -24,15 +24,33 @@ function parseOrganizations(value) {
   return []
 }
 
-function applySession(data) {
-  if (!data?.token) return null
-  setToken('staff', data.token)
+function applyUserData(data) {
   isLoggingOut.value = false
-  currentUser.value = data.user ?? null
+  // The login payload only carries id/email; GET /auth/me supplies the full
+  // user (name, phone, roles) when it re-hydrates a stored token.
+  currentUser.value = data.user ?? {
+    id: data.id,
+    name: data.name,
+    email: data.email,
+    phone: data.phone,
+  }
   organizations.value = parseOrganizations(data.organizations)
   activeOrganizationId.value = data.active_organization_id ?? organizations.value[0]?.id ?? null
   isAuthenticated.value = true
   return data
+}
+
+function applySession(data) {
+  if (!data?.token) return null
+  setToken('staff', data.token)
+  return applyUserData(data)
+}
+
+/** Re-hydrate identity/session from GET /auth/me on a fresh page load. */
+export async function hydrateSessionFromApi() {
+  if (!getToken('staff')) return null
+  const data = await staffResources.auth.me()
+  return applyUserData(data)
 }
 
 /** Authenticate with POST /auth/login and store the Sanctum token. */

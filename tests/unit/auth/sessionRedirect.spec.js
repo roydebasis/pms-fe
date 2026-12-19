@@ -8,8 +8,15 @@ const isAuthenticated = ref(false)
 const isLoggingOut = ref(false)
 const activeOrganizationId = ref(1)
 const organizations = ref([])
+const hydrateSessionFromApi = vi.fn().mockResolvedValue(null)
 
-vi.mock('@/composables/useAuth', () => ({ isAuthenticated, isLoggingOut, activeOrganizationId, organizations }))
+vi.mock('@/composables/useAuth', () => ({
+  isAuthenticated,
+  isLoggingOut,
+  activeOrganizationId,
+  organizations,
+  hydrateSessionFromApi,
+}))
 vi.mock('@/stores/app', () => ({
   useAppStore: () => ({ activeOrganizationId: 1, $state: {}, hydrateSession: vi.fn() }),
 }))
@@ -48,6 +55,12 @@ beforeEach(() => {
 })
 
 describe('session loss', () => {
+  it('re-hydrates a stored session from /auth/me on mount', async () => {
+    render()
+    await flushPromises()
+    expect(hydrateSessionFromApi).toHaveBeenCalledOnce()
+  })
+
   it('redirects a gated page and notifies on 401', async () => {
     render()
     await flushPromises()

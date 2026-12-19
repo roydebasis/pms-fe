@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const auth = {
   login: vi.fn(),
+  me: vi.fn(),
   register: vi.fn(),
   logout: vi.fn(),
 }
@@ -12,6 +13,7 @@ const {
   activeOrganizationId,
   clearSession,
   currentUser,
+  hydrateSessionFromApi,
   isAuthenticated,
   login,
   logout,
@@ -45,6 +47,31 @@ describe('useAuth', () => {
     expect(currentUser.value).toEqual(session.user)
     expect(organizations.value).toEqual([{ id: 1, name: 'Acme' }])
     expect(activeOrganizationId.value).toBe(1)
+  })
+
+  it('re-hydrates name and organizations from GET /auth/me', async () => {
+    setToken('staff', 'stored-token')
+    auth.me.mockResolvedValue({
+      id: 3, name: 'Alex Morgan', email: 'alex@example.com', phone: null,
+      active_organization_id: 2,
+      organizations: [{ id: 2, name: 'Harbor' }],
+      roles: [{ id: 1, name: 'org_admin' }],
+      permissions: [],
+    })
+
+    await hydrateSessionFromApi()
+
+    expect(auth.me).toHaveBeenCalledOnce()
+    expect(getToken('staff')).toBe('stored-token')
+    expect(currentUser.value).toMatchObject({ id: 3, name: 'Alex Morgan', email: 'alex@example.com' })
+    expect(organizations.value).toEqual([{ id: 2, name: 'Harbor' }])
+    expect(activeOrganizationId.value).toBe(2)
+    expect(isAuthenticated.value).toBe(true)
+  })
+
+  it('does not call /auth/me without a stored token', async () => {
+    await hydrateSessionFromApi()
+    expect(auth.me).not.toHaveBeenCalled()
   })
 
   it('stores the token returned by registration', async () => {

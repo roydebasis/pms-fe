@@ -5,7 +5,13 @@ import { useI18n } from 'vue-i18n'
 import { CheckCircle2, AlertTriangle, Info } from 'lucide-vue-next'
 import AppSidebar from '@/components/AppSidebar.vue'
 import AppTopbar from '@/components/AppTopbar.vue'
-import { activeOrganizationId, isAuthenticated, isLoggingOut, organizations } from '@/composables/useAuth'
+import {
+  activeOrganizationId,
+  hydrateSessionFromApi,
+  isAuthenticated,
+  isLoggingOut,
+  organizations,
+} from '@/composables/useAuth'
 import { useAppStore } from '@/stores/app'
 import { i18n } from '@zoniq/shared/i18n'
 import { applyTheme, notify, toastStack } from '@zoniq/shared/composables/useUi'
@@ -25,14 +31,28 @@ watch(
 const isPublicPage = computed(() => route.meta.public === true)
 const mobileOpen = ref(false)
 
+// A stored token is re-hydrated from GET /auth/me on every fresh load, so the
+// shell and dashboard know the user and organizations without persisting them.
 // A 401 from any API client clears the session; leave gated pages immediately.
-// No domain data is persisted — only token/theme/locale live in localStorage.
-watch(isAuthenticated, (authenticated) => {
-  if (!authenticated && !isLoggingOut.value && !isPublicPage.value) {
-    notify(translate('errors.UNAUTHENTICATED'), 'error')
-    router.push({ name: 'login' })
-  }
-})
+watch(
+  isAuthenticated,
+  async (authenticated) => {
+    if (!authenticated) {
+      if (!isLoggingOut.value && !isPublicPage.value) {
+        notify(translate('errors.UNAUTHENTICATED'), 'error')
+        router.push({ name: 'login' })
+      }
+      return
+    }
+    // A failed /me is handled by the global 401 handler; never block the shell.
+    try {
+      await hydrateSessionFromApi()
+    } catch {
+      // No extra toast: errors are mapped centrally by the API client.
+    }
+  },
+  { immediate: true },
+)
 
 watch(
   () => i18n.global.locale.value,

@@ -132,7 +132,8 @@ The app opens on a public landing page with navigation, capability chips, a cont
 
 - Public routes: `/landing`, `/login`, `/signup` (rendered without the admin shell)
 - App routes: `/dashboard` and the existing pages, all gated by `src/composables/useAuth.js`
-- Auth uses a real staff bearer token from `POST /auth/login` (or `/auth/register`); a 401 clears every surface token and redirects to `/login`
+- Auth uses a real staff bearer token from `POST /auth/login` (or `/auth/register`); `GET /auth/me` re-hydrates the user and organizations on a fresh load (the login payload only carries id/email)
+- A 401 clears every surface token and redirects to `/login`
 - Pricing CTAs link to `/signup`; the pinned registration endpoint has no plan field, so no plan is preselected
 
 ## Styling with Tailwind

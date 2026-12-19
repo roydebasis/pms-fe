@@ -2,6 +2,7 @@
 export function createStaffAuthResource(api) {
   return {
     login: (body) => api.post('/auth/login', body),
+    me: () => api.get('/auth/me'),
     logout: () => api.post('/auth/logout'),
     register: (body) => api.post('/auth/register', body),
     forgotPassword: (body) => api.post('/auth/forgot-password', body),

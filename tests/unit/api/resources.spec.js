@@ -49,6 +49,13 @@ describe('staff resources use pinned paths', () => {
     expect(new URL(seen[0].url).pathname).toBe('/api/v1/dashboard/summary')
   })
 
+  it('reads the pinned /auth/me session endpoint', async () => {
+    const seen = capture()
+    await staff().auth.me()
+    expect(seen[0].method).toBe('GET')
+    expect(new URL(seen[0].url).pathname).toBe('/api/v1/auth/me')
+  })
+
   it('passes page queries and returns list metadata', async () => {
     capture()
     const result = await staff().properties.list({ page: 2, q: '' })
