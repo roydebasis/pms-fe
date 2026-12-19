@@ -10325,13 +10325,22 @@
             ],
             "properties": {
               "original_name": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "mime": {
-                "type": "string"
+                "type": [
+                  "string",
+                  "null"
+                ]
               },
               "size": {
-                "type": "string"
+                "type": [
+                  "integer",
+                  "null"
+                ]
               },
               "uploaded_at": {
                 "type": [
