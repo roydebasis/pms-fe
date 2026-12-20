@@ -20,7 +20,6 @@ const route = useRoute()
 const search = ref(route.query.q || '')
 watch(() => route.query.q, (value) => { search.value = value || '' })
 const statusFilter = ref('all')
-const periodFilter = ref('all')
 const selected = ref(null)
 const showPayment = ref(false)
 const paymentCharge = ref(null)
@@ -33,8 +32,6 @@ const dueFrom = ref('')
 const dueTo = ref('')
 const amountMin = ref('')
 const amountMax = ref('')
-const yearFilter = ref('all')
-const monthFilter = ref('all')
 
 const filtered = computed(() => {
   const q = search.value.trim().toLowerCase()
@@ -44,35 +41,18 @@ const filtered = computed(() => {
   return store.chargesDetailed.filter((charge) => {
     const text = `${charge.tenant?.name || ''} ${charge.property?.name || ''} ${charge.unit?.unit_number || ''} ${charge.id}`.toLowerCase()
     const residentText = `${charge.tenant?.name || ''} ${charge.tenant?.email || ''} ${charge.tenant?.phone || ''}`.toLowerCase()
-    const [year, month] = (charge.due_date || '').split('-')
     return (!q || text.includes(q))
       && (statusFilter.value === 'all' || charge.status === statusFilter.value)
-      && (periodFilter.value === 'all' || charge.due_date.startsWith(periodFilter.value))
       && (!resident || residentText.includes(resident))
       && (propertyFilter.value === 'all' || String(charge.property?.id) === propertyFilter.value)
       && (!dueFrom.value || charge.due_date >= dueFrom.value)
       && (!dueTo.value || charge.due_date <= dueTo.value)
       && (min === null || charge.amount_due >= min)
       && (max === null || charge.amount_due <= max)
-      && (yearFilter.value === 'all' || year === yearFilter.value)
-      && (monthFilter.value === 'all' || month === monthFilter.value)
   })
 })
 
-const periods = computed(() => [...new Set(store.chargesDetailed.map((c) => c.due_date.slice(0, 7)))])
-
 const properties = computed(() => store.orgProperties)
-const years = computed(() =>
-  [...new Set(store.chargesDetailed.map((c) => c.due_date.slice(0, 4)))].sort().reverse(),
-)
-const months = computed(() => [
-  ['01', t('rentCharges.january')], ['02', t('rentCharges.february')],
-  ['03', t('rentCharges.march')], ['04', t('rentCharges.april')],
-  ['05', t('rentCharges.may')], ['06', t('rentCharges.june')],
-  ['07', t('rentCharges.july')], ['08', t('rentCharges.august')],
-  ['09', t('rentCharges.september')], ['10', t('rentCharges.october')],
-  ['11', t('rentCharges.november')], ['12', t('rentCharges.december')],
-])
 const presets = computed(() => [
   { key: 'all', label: t('rentCharges.presetAll') },
   { key: 'thisMonth', label: t('rentCharges.presetThisMonth') },
@@ -83,43 +63,37 @@ const presets = computed(() => [
 const activeFilterCount = computed(() =>
   [residentQuery, dueFrom, dueTo, amountMin, amountMax].filter((v) => v.value !== '' && v.value !== null && v.value !== undefined).length +
   (statusFilter.value !== 'all' ? 1 : 0) +
-  (periodFilter.value !== 'all' ? 1 : 0) +
-  (propertyFilter.value !== 'all' ? 1 : 0) +
-  (yearFilter.value !== 'all' ? 1 : 0) +
-  (monthFilter.value !== 'all' ? 1 : 0),
+  (propertyFilter.value !== 'all' ? 1 : 0),
 )
 
 function clearFilters() {
   search.value = ''
   statusFilter.value = 'all'
-  periodFilter.value = 'all'
   residentQuery.value = ''
   propertyFilter.value = 'all'
   dueFrom.value = ''
   dueTo.value = ''
   amountMin.value = ''
   amountMax.value = ''
-  yearFilter.value = 'all'
-  monthFilter.value = 'all'
 }
 
 function applyPreset(preset) {
+  // Quick ranges set the due-date range directly — no separate year/month filters.
   dueFrom.value = ''
   dueTo.value = ''
-  yearFilter.value = 'all'
-  monthFilter.value = 'all'
   const now = new Date()
-  const year = String(now.getFullYear())
-  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const year = now.getFullYear()
+  const month = now.getMonth()
+  const iso = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
   if (preset === 'thisMonth') {
-    yearFilter.value = year
-    monthFilter.value = month
+    dueFrom.value = iso(new Date(year, month, 1))
+    dueTo.value = iso(new Date(year, month + 1, 0))
   } else if (preset === 'lastMonth') {
-    const last = new Date(now.getFullYear(), now.getMonth() - 1, 1)
-    yearFilter.value = String(last.getFullYear())
-    monthFilter.value = String(last.getMonth() + 1).padStart(2, '0')
+    dueFrom.value = iso(new Date(year, month - 1, 1))
+    dueTo.value = iso(new Date(year, month, 0))
   } else if (preset === 'thisYear') {
-    yearFilter.value = year
+    dueFrom.value = iso(new Date(year, 0, 1))
+    dueTo.value = iso(new Date(year, 11, 31))
   }
 }
 
@@ -199,10 +173,6 @@ async function submitPayment() {
           <option value="pending">{{ t('status.pending') }}</option>
           <option value="overdue">{{ t('status.overdue') }}</option>
         </select>
-        <select v-model="periodFilter" class="select" style="width: 145px">
-          <option value="all">{{ t('rentCharges.allPeriods') }}</option>
-          <option v-for="period in periods" :key="period" :value="period">{{ period }}</option>
-        </select>
         <button class="btn btn-sm" :class="{ 'btn-primary': advancedOpen }" @click="advancedOpen = !advancedOpen">
           <SlidersHorizontal :size="15" /> {{ t('common.filters') }}
           <span v-if="activeFilterCount" class="filter-count">{{ activeFilterCount }}</span>
@@ -237,20 +207,6 @@ async function submitPayment() {
               <input v-model="amountMin" class="input" type="number" min="0" :placeholder="t('common.min')" />
               <input v-model="amountMax" class="input" type="number" min="0" :placeholder="t('common.max')" />
             </div>
-          </div>
-          <div class="field">
-            <label class="field-label">{{ t('rentCharges.filterYear') }}</label>
-            <select v-model="yearFilter" class="select">
-              <option value="all">{{ t('rentCharges.allYears') }}</option>
-              <option v-for="year in years" :key="year" :value="year">{{ year }}</option>
-            </select>
-          </div>
-          <div class="field">
-            <label class="field-label">{{ t('rentCharges.filterMonth') }}</label>
-            <select v-model="monthFilter" class="select">
-              <option value="all">{{ t('rentCharges.allMonths') }}</option>
-              <option v-for="[value, label] in months" :key="value" :value="value">{{ label }}</option>
-            </select>
           </div>
         </div>
         <div class="row gap-8 wrap preset-row">
