@@ -46,5 +46,9 @@ export default {
     filterProperty: 'সম্পত্তি',
     allProperties: 'সমস্ত সম্পত্তি',
     onlyOutstanding: 'শুধুমাত্র বকেয়া বিলসহ চুক্তি',
+    terminateLease: 'ভাড়া চুক্তি বাতিল',
+    terminateHint: 'বাতিলকরণ ব্যাকএন্ডে রেকর্ড করা হয়। আজ শেষ করতে তারিখ ফাঁকা রাখুন।',
+    terminateEndDate: 'শেষ তারিখ',
+    leaseTerminated: 'ভাড়া চুক্তি বাতিল করা হয়েছে',
   },
 }

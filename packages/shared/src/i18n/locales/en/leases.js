@@ -46,5 +46,9 @@ export default {
     filterProperty: 'Property',
     allProperties: 'All properties',
     onlyOutstanding: 'Only leases with outstanding charges',
+    terminateLease: 'Terminate lease',
+    terminateHint: 'Termination is recorded by the backend. Leave the date empty to end it today.',
+    terminateEndDate: 'End date',
+    leaseTerminated: 'Lease terminated',
   },
 }

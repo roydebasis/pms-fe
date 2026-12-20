@@ -7,7 +7,10 @@ import PageState from '@zoniq/shared/components/PageState.vue'
 import PaginationBar from '@zoniq/shared/components/PaginationBar.vue'
 import StatusBadge from '@zoniq/shared/components/StatusBadge.vue'
 import DetailDrawer from '@zoniq/shared/components/DetailDrawer.vue'
-import { currency, formatDate, initials, titleCase } from '@zoniq/shared/utils/format'
+import BaseModal from '@zoniq/shared/components/BaseModal.vue'
+import { currency, formatDate, initials, titleCase, todayISO } from '@zoniq/shared/utils/format'
+import { runAction } from '@zoniq/shared/composables/useAction'
+import { notify } from '@zoniq/shared/composables/useUi'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -22,6 +25,8 @@ watch(() => route.query.q, (value) => { search.value = value || '' })
 const modeFilter = ref('all')
 const statusFilter = ref('all')
 const selected = ref(null)
+const showTerminate = ref(false)
+const terminateDate = ref('')
 
 const advancedOpen = ref(false)
 const rentMin = ref('')
@@ -123,6 +128,23 @@ const drawerFields = computed(() => {
     { label: t('leases.fieldRentRevisions'), value: l.revisionCount },
   ]
 })
+
+function openTerminate() {
+  terminateDate.value = todayISO()
+  showTerminate.value = true
+}
+
+async function confirmTerminate() {
+  if (!selected.value) return
+  const payload = {
+    end_date: terminateDate.value ? `${terminateDate.value}T00:00:00Z` : null,
+  }
+  if (await runAction(() => store.terminateLease(selected.value.id, payload), 'leases.leaseTerminated')) {
+    showTerminate.value = false
+    selected.value = null
+  }
+}
+
 usePageLoad({
   properties: () => store.loadProperties({ page: Number(route.query.page) || 1, q: route.query.q }),
   leases: () => store.loadLeases({ page: Number(route.query.page) || 1, q: route.query.q }),
@@ -318,11 +340,25 @@ function setPage(page) {
       </template>
       <template #footer>
         <button class="btn" @click="selected = null">{{ t('common.close') }}</button>
+        <button v-if="selected?.status === 'active'" class="btn btn-danger" type="button" @click="openTerminate">{{ t('leases.terminateLease') }}</button>
         <button class="btn btn-primary" @click="router.push({ path: '/rent-charges', query: { q: selected?.tenant?.name } }); selected = null">
           {{ t('leases.viewCharges') }} <ArrowUpRight :size="14" />
         </button>
       </template>
     </DetailDrawer>
+
+    <BaseModal :open="showTerminate" :title="t('leases.terminateLease')" :subtitle="selected ? t('leases.leaseNumber', { id: selected.id }) : ''" @close="showTerminate = false">
+      <p class="muted hint">{{ t('leases.terminateHint') }}</p>
+      <div class="field">
+        <label class="field-label">{{ t('leases.terminateEndDate') }}</label>
+        <input v-model="terminateDate" class="input" type="date" />
+      </div>
+      <template #footer>
+        <button class="btn" type="button" @click="showTerminate = false">{{ t('common.cancel') }}</button>
+        <button class="btn btn-danger" type="button" @click="confirmTerminate">{{ t('leases.terminateLease') }}</button>
+      </template>
+    </BaseModal>
+
     <PaginationBar :meta="store.apiMeta('leases')" :model-value="Number(route.query.page) || 1" @update:model-value="setPage" />
   </div>
 </template>
@@ -345,4 +381,5 @@ function setPage(page) {
 .charge-row:last-child { border-bottom: 0; }
 .charge-row strong { font-size: 12.5px; }
 .charge-row small { font-size: 11px; }
+.hint { font-size: 12px; margin-bottom: 12px; }
 </style>

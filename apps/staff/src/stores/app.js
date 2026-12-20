@@ -646,6 +646,11 @@ export const useAppStore = defineStore('app', {
       return staffResources.documents.downloadTenantDocument(this.activeOrganizationId, renterId, documentId)
     },
 
+    async terminateLease(leaseId, payload) {
+      await staffResources.leases.terminate(leaseId, payload)
+      await this.loadLeases()
+    },
+
     async loadOccupants(leaseId) {
       const result = await this._loadResource('occupants', () =>
         staffResources.leases.listOccupants(leaseId),

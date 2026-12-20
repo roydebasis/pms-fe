@@ -7,7 +7,7 @@ A modern, responsive single-page application for property management, built with
 - **Dashboard** — portfolio KPIs, a 6-month revenue chart, occupancy by property, recent payments, a rent-approval queue, an activity feed and a maintenance watchlist.
 - **Properties** — grid/list views, search and filters, occupancy stats, resident avatars, and a create-property flow.
 - **Units** — searchable, sortable inventory table with status/property filters, a detail drawer with maintenance history, and a create-unit flow.
-- **Leases** — active agreements with increment modes, next-review dates, rent-revision history and related charges.
+- **Leases** — active agreements with increment modes, next-review dates, rent-revision history, related charges and a termination action backed by `POST /leases/{lease}/terminate`.
 - **Lease people** — occupants and guarantors by lease with create/edit/remove flows, identity types and portal-access flags.
 - **Tenants** — resident profiles with lease details, outstanding balances, co-tenants and charge history.
 - **Rent charges** — invoice ledger with summary metrics and a working **record payment** action.
