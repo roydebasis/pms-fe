@@ -304,6 +304,7 @@ h1, h2, h3, h4, h5, p {
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
+  cursor: pointer;
   transition: background 0.16s, border-color 0.16s, transform 0.1s, box-shadow 0.16s;
 }
 .btn:hover { background: var(--surface-3); border-color: var(--text-subtle); }

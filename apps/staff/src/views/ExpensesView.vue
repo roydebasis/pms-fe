@@ -165,7 +165,7 @@ usePageLoad({
           </tr>
         </thead>
         <tbody>
-          <tr v-for="expense in filtered" :key="expense.id" @click="selected = expense">
+          <tr v-for="expense in filtered" :key="expense.id" class="clickable" @click="selected = expense">
             <td class="muted">{{ formatDate(expense.spent_at) }}</td>
             <td><span class="badge badge-neutral">{{ categoryLabel(expense.category) }}</span></td>
             <td>{{ store.propertyById(expense.property_id)?.name ?? '—' }}</td>
