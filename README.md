@@ -16,7 +16,7 @@ A modern, responsive single-page application for property management, built with
 - **Rent proposals** — status tabs with API-backed **approve / decline** actions; the backend applies the rent change and the UI reloads the affected data.
 - **Expenses** — organization costs with category filters, create/edit/remove flows, private receipt upload and signed receipt links.
 - **Reports** — monthly income, income by property and income-vs-expense views with CSV/XLSX export.
-- **Audit, notifications and documents** — append-only activity timeline, in-app notification centre, typed lease documents with advisory checklist and signed downloads.
+- **Audit, notifications and documents** — append-only activity timeline, in-app notification centre, typed lease documents with advisory checklist, property/tenant document uploads and signed downloads.
 - **Payment methods** — gateway catalogue with Stripe intent / SSLCommerz session creation from the pinned method's `gateway` field.
 - **Vacant units, identity documents and avatars** — vacancy tracking, private occupant identity files, and user/org images with initials fallback.
 - **Maintenance** — kanban board and list views, status transitions, comments and a new-request form.

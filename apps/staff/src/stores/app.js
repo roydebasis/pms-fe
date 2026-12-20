@@ -48,6 +48,8 @@ function createInitialState() {
     personal_access_tokens: [],
     vacant_units: [],
     lease_documents: [],
+    property_documents: [],
+    tenant_documents: [],
     document_categories: [],
     payment_methods: [],
     expenses: [],
@@ -516,7 +518,9 @@ export const useAppStore = defineStore('app', {
       // so it cannot collide with an unrelated user row.
       const incoming = result.items.map((dto) => ({
         ...mapTenant(dto, this.activeOrganizationId),
+        // Document endpoints use the OrganizationRenter id, not tenant_id.
         id: dto.tenant_id ?? dto.id,
+        renter_id: dto.id,
       }))
       this.users = [
         ...this.users.filter((user) => !incoming.some((tenant) => tenant.id === user.id)),
@@ -606,6 +610,40 @@ export const useAppStore = defineStore('app', {
 
     async leaseDocumentDownload(leaseId, documentId) {
       return staffResources.documents.downloadLeaseDocument(leaseId, documentId)
+    },
+
+    async loadPropertyDocuments(propertyId) {
+      const result = await this._loadResource('propertyDocuments', () =>
+        staffResources.documents.propertyDocuments(propertyId),
+      )
+      this.property_documents = Array.isArray(result) ? result : (result?.data ?? [])
+      return this.property_documents
+    },
+
+    async uploadPropertyDocument(propertyId, formData) {
+      await staffResources.documents.uploadPropertyDocument(propertyId, formData)
+      await this.loadPropertyDocuments(propertyId)
+    },
+
+    async propertyDocumentDownload(propertyId, documentId) {
+      return staffResources.documents.downloadPropertyDocument(propertyId, documentId)
+    },
+
+    async loadTenantDocuments(renterId) {
+      const result = await this._loadResource('tenantDocuments', () =>
+        staffResources.documents.tenantDocuments(this.activeOrganizationId, renterId),
+      )
+      this.tenant_documents = Array.isArray(result) ? result : (result?.data ?? [])
+      return this.tenant_documents
+    },
+
+    async uploadTenantDocument(renterId, formData) {
+      await staffResources.documents.uploadTenantDocument(this.activeOrganizationId, renterId, formData)
+      await this.loadTenantDocuments(renterId)
+    },
+
+    async tenantDocumentDownload(renterId, documentId) {
+      return staffResources.documents.downloadTenantDocument(this.activeOrganizationId, renterId, documentId)
     },
 
     async loadOccupants(leaseId) {
