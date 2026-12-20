@@ -11,7 +11,7 @@ A modern, responsive single-page application for property management, built with
 - **Lease people** — occupants and guarantors by lease with create/edit/remove flows, identity types and portal-access flags.
 - **Tenants** — resident profiles with lease details, outstanding balances, co-tenants and charge history.
 - **Rent charges** — invoice ledger with summary metrics and a working **record payment** action.
-- **Payments** — payment ledger with receipts, a payment-method breakdown, and advanced filters for resident (name/email/mobile), method, year, month, date range, plus quick ranges.
+- **Payments** — payment ledger with receipts, private proof upload/download, refunds recorded from the pinned endpoints, a payment-method breakdown, and advanced filters for resident (name/email/mobile), method, year, month, date range, plus quick ranges.
 - **Properties, Units, Leases, Tenants, Rent charges and Rent proposals** — each has a collapsible advanced-filter panel for the most useful domain fields (rent/balance ranges, dates, occupancy, tenant contact details, and more), with an active-filter count and one-click clear.
 - **Rent proposals** — status tabs with API-backed **approve / decline** actions; the backend applies the rent change and the UI reloads the affected data.
 - **Expenses** — organization costs with category filters, create/edit/remove flows and private signed receipt links.

@@ -38,6 +38,7 @@ function createInitialState() {
     rent_increment_proposals: [],
     rent_charges: [],
     payments: [],
+    refunds: [],
     maintenance_requests: [],
     maintenance_request_comments: [],
     roles: [],
@@ -242,16 +243,22 @@ export const useAppStore = defineStore('app', {
 
     paymentsDetailed() {
       const chargeMap = new Map(this.orgCharges.map((c) => [c.id, c]))
+      // No staff charge-list endpoint is pinned: charges may be absent, so
+      // scope by the payment's pinned lease_id as well.
+      const leaseIds = new Set(this.orgLeaseIds)
       return this.payments
-        .filter((p) => chargeMap.has(p.rent_charge_id))
+        .filter((p) => chargeMap.has(p.rent_charge_id) || leaseIds.has(p.lease_id))
         .map((payment) => {
-          const charge = chargeMap.get(payment.rent_charge_id)
-          const lease = this.leaseById(charge.lease_id)
+          const charge = chargeMap.get(payment.rent_charge_id) ?? null
+          const lease = this.leaseById(charge?.lease_id ?? payment.lease_id)
           const tenant = lease ? this.primaryTenant(lease.id)?.user : null
+          const unit = this.unitById(lease?.unit_id)
           return {
             ...payment,
             charge,
             lease,
+            unit,
+            property: this.propertyById(unit?.property_id),
             tenant,
             payer: this.userById(payment.paid_by_user_id),
           }
@@ -685,6 +692,31 @@ export const useAppStore = defineStore('app', {
 
     async sslcommerzSession(payload) {
       return staffResources.payments.sslcommerzSession(payload)
+    },
+
+    async paymentProof(paymentId) {
+      return staffResources.payments.getProof(paymentId)
+    },
+
+    async uploadPaymentProof(paymentId, formData) {
+      await staffResources.payments.uploadProof(paymentId, formData)
+    },
+
+    async loadRefunds(paymentId) {
+      const result = await this._loadResource('refunds', () =>
+        staffResources.payments.refunds(paymentId),
+      )
+      this.refunds = Array.isArray(result) ? result : (result?.data ?? [])
+      return this.refunds
+    },
+
+    async createRefund(paymentId, payload) {
+      await staffResources.payments.createRefund(paymentId, payload)
+      await this.loadRefunds(paymentId)
+    },
+
+    async refundDetail(refundId) {
+      return staffResources.payments.getRefund(refundId)
     },
 
     async loadReport(type, query = {}) {

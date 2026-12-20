@@ -29,6 +29,9 @@ watch(
   { immediate: true },
 )
 const isPublicPage = computed(() => route.meta.public === true)
+// Gated views must not read until /auth/me has supplied activeOrganizationId;
+// otherwise org-scoped loaders run with a null organization id.
+const sessionReady = ref(!isAuthenticated.value)
 const mobileOpen = ref(false)
 
 // A stored token is re-hydrated from GET /auth/me on every fresh load, so the
@@ -38,18 +41,21 @@ watch(
   isAuthenticated,
   async (authenticated) => {
     if (!authenticated) {
+      sessionReady.value = true
       if (!isLoggingOut.value && !isPublicPage.value) {
         notify(translate('errors.UNAUTHENTICATED'), 'error')
         router.push({ name: 'login' })
       }
       return
     }
+    sessionReady.value = false
     // A failed /me is handled by the global 401 handler; never block the shell.
     try {
       await hydrateSessionFromApi()
     } catch {
       // No extra toast: errors are mapped centrally by the API client.
     }
+    sessionReady.value = true
   },
   { immediate: true },
 )
@@ -79,12 +85,12 @@ const toastIcon = {
       <div class="main-column">
         <AppTopbar @menu="mobileOpen = true" />
         <main class="main-content">
-          <RouterView />
+          <RouterView v-if="sessionReady" />
         </main>
       </div>
     </template>
 
-    <RouterView v-else />
+    <RouterView v-if="isPublicPage" />
 
     <div class="toast-stack">
       <TransitionGroup name="toast">
