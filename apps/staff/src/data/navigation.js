@@ -12,6 +12,7 @@ import {
   Bell,
   FileSearch,
   Fingerprint,
+  ContactRound,
   Image,
   History,
   Wrench,
@@ -52,6 +53,7 @@ export const navGroups = [
       { labelKey: 'nav.documents', to: '/documents', icon: FileSearch },
       { labelKey: 'nav.vacantUnits', to: '/vacant-units', icon: Home },
       { labelKey: 'nav.identityDocuments', to: '/identity-documents', icon: Fingerprint },
+      { labelKey: 'nav.leasePeople', to: '/lease-people', icon: ContactRound },
     ],
   },
   {

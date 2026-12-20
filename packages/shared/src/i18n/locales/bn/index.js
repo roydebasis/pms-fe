@@ -20,6 +20,7 @@ import notifications from './notifications'
 import documents from './documents'
 import vacantUnits from './vacantUnits'
 import identityDocuments from './identityDocuments'
+import leasePeople from './leasePeople'
 import audit from './audit'
 import avatars from './avatars'
 import paymentMethods from './paymentMethods'
@@ -35,6 +36,7 @@ export default {
   ...documents,
   ...vacantUnits,
   ...identityDocuments,
+  ...leasePeople,
   ...audit,
   ...avatars,
   ...paymentMethods,

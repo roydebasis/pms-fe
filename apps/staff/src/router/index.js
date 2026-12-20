@@ -122,6 +122,12 @@ const routes = [
     meta: { titleKey: 'route.identityDocumentsTitle', subtitleKey: 'route.identityDocumentsSubtitle', groupKey: 'nav.operations' },
   },
   {
+    path: '/lease-people',
+    name: 'lease-people',
+    component: () => import('@/views/LeasePeopleView.vue'),
+    meta: { titleKey: 'route.leasePeopleTitle', subtitleKey: 'route.leasePeopleSubtitle', groupKey: 'nav.operations' },
+  },
+  {
     path: '/audit',
     name: 'audit',
     component: () => import('@/views/AuditView.vue'),

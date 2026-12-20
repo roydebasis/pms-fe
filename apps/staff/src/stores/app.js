@@ -33,6 +33,8 @@ function createInitialState() {
     leases: [],
     lease_tenants: [],
     lease_rent_revisions: [],
+    occupants: [],
+    guarantors: [],
     rent_increment_proposals: [],
     rent_charges: [],
     payments: [],
@@ -597,6 +599,52 @@ export const useAppStore = defineStore('app', {
 
     async leaseDocumentDownload(leaseId, documentId) {
       return staffResources.documents.downloadLeaseDocument(leaseId, documentId)
+    },
+
+    async loadOccupants(leaseId) {
+      const result = await this._loadResource('occupants', () =>
+        staffResources.leases.listOccupants(leaseId),
+      )
+      this.occupants = Array.isArray(result) ? result : (result?.data ?? [])
+      return this.occupants
+    },
+
+    async loadGuarantors(leaseId) {
+      const result = await this._loadResource('guarantors', () =>
+        staffResources.leases.listGuarantors(leaseId),
+      )
+      this.guarantors = Array.isArray(result) ? result : (result?.data ?? [])
+      return this.guarantors
+    },
+
+    async createOccupant(leaseId, payload) {
+      await staffResources.leases.createOccupant(leaseId, payload)
+      await this.loadOccupants(leaseId)
+    },
+
+    async updateOccupant(leaseId, occupantId, payload) {
+      await staffResources.leases.updateOccupant(leaseId, occupantId, payload)
+      await this.loadOccupants(leaseId)
+    },
+
+    async removeOccupant(leaseId, occupantId) {
+      await staffResources.leases.removeOccupant(leaseId, occupantId)
+      await this.loadOccupants(leaseId)
+    },
+
+    async createGuarantor(leaseId, payload) {
+      await staffResources.leases.createGuarantor(leaseId, payload)
+      await this.loadGuarantors(leaseId)
+    },
+
+    async updateGuarantor(leaseId, guarantorId, payload) {
+      await staffResources.leases.updateGuarantor(leaseId, guarantorId, payload)
+      await this.loadGuarantors(leaseId)
+    },
+
+    async removeGuarantor(leaseId, guarantorId) {
+      await staffResources.leases.removeGuarantor(leaseId, guarantorId)
+      await this.loadGuarantors(leaseId)
     },
 
     async loadIdentityDocument(leaseId, occupantId) {

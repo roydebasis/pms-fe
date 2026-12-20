@@ -20,10 +20,10 @@ localStorage: token / zoniq-theme / zoniq-locale — no domain data
 ```
 
 - `packages/shared/src/api/` — one HTTP client per surface (`client.js`, `errors.js`, `token.js`, `index.js`), plus `resources/*.js` built only from pinned paths. All apps import the shared API directly.
-- API-only modules (Phase 4): Expenses, Reports, Audit, Notifications, Payment methods, Vacant units, Documents, Identity documents and Avatars are live; each adds a route, nav entry, view, en/bn fragment and tests.
+- API-only modules (Phase 4): Expenses, Reports, Audit, Notifications, Payment methods, Vacant units, Documents, Identity documents, Avatars and Lease people are live; each adds a route, nav entry, view, en/bn fragment and tests.
 - `apps/staff/src/stores/app.js` — one store (`app`). `api` state tracks `loaded`/`loading`/`error`/`meta`/`links`; `packages/shared/src/stores/mappers.js` converts DTOs into the legacy entity shape. `load*` actions follow `?page=`, mutations call pinned endpoints, and getters stay org-scoped.
-- Three apps share `packages/shared`: `apps/staff` (staff token, 21 gated routes), `apps/renter` (tenant token: invite onboarding + F-37 login, dashboard, leases/ledger, payments with SSLCommerz checkout and proof upload, payment methods, tenant and lease documents, maintenance + comments, notifications, invitations, avatar, audit) and `apps/platform` (platform token: separate identity, `/me` re-hydration, organization list + detail, plan CRUD, support-grant create/revoke, all ability-gated). Each has its own router, store and token; no app imports another app's code. `apps/staff/src/App.vue` provides the shell, toast stack, theme application, `GET /auth/me` session re-hydration and session-loss redirect.
-- `apps/staff/src/router/index.js` — public routes (`/landing`, `/login`, `/signup`, marked `meta.public`) plus 21 gated app routes under `/dashboard` and beyond. App routes have `titleKey`, `subtitleKey`, `groupKey` metadata resolving through `route.*` / `nav.*` keys in `shell.js`. A `beforeEach` guard redirects signed-out users to `/login` and signed-in users away from the auth pages.
+- Three apps share `packages/shared`: `apps/staff` (staff token, 22 gated routes), `apps/renter` (tenant token: invite onboarding + F-37 login, dashboard, leases/ledger, payments with SSLCommerz checkout and proof upload, payment methods, tenant and lease documents, maintenance + comments, notifications, invitations, avatar, audit) and `apps/platform` (platform token: separate identity, `/me` re-hydration, organization list + detail, plan CRUD, support-grant create/revoke, all ability-gated). Each has its own router, store and token; no app imports another app's code. `apps/staff/src/App.vue` provides the shell, toast stack, theme application, `GET /auth/me` session re-hydration and session-loss redirect.
+- `apps/staff/src/router/index.js` — public routes (`/landing`, `/login`, `/signup`, marked `meta.public`) plus 22 gated app routes under `/dashboard` and beyond. App routes have `titleKey`, `subtitleKey`, `groupKey` metadata resolving through `route.*` / `nav.*` keys in `shell.js`. A `beforeEach` guard redirects signed-out users to `/login` and signed-in users away from the auth pages.
 - `apps/staff/src/data/navigation.js` — sidebar groups and icons; must stay in sync with the router.
 - `packages/shared/src/styles/main.css` — design tokens (light + `html[data-mode="dark"]`) and shared primitives.
 - `packages/shared/src/styles/tailwind.css` — Tailwind v4 **theme + utilities only** (preflight deliberately omitted). Tokens from `main.css` are bridged via `@theme static inline`, and the `dark` variant is remapped to `[data-mode="dark"]` so it follows the app's theme toggle. Existing pages remain on hand-written CSS; utilities are available for new work.
@@ -51,6 +51,8 @@ localStorage: token / zoniq-theme / zoniq-locale — no domain data
 | UNIT | `units` | Units, Properties drawer |
 | LEASE | `leases` | Leases |
 | LEASE_TENANT | `lease_tenants` | Tenants, lease drawers |
+| OCCUPANT | `occupants` | Lease people, identity documents |
+| GUARANTOR | `guarantors` | Lease people |
 | LEASE_RENT_REVISION | `lease_rent_revisions` | Leases drawer (history) |
 | RENT_INCREMENT_PROPOSAL | `rent_increment_proposals` | Proposals, Dashboard queue |
 | RENT_CHARGE | `rent_charges` | Rent charges |
