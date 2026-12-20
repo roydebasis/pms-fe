@@ -4,7 +4,7 @@ import { reactive } from 'vue'
 
 const store = reactive({
   paymentsDetailed: [{
-    id: 1, amount: 2500, paid_at: '2026-12-01', method: 'card', status: 'succeeded',
+    id: 1, rent_charge_id: 11, amount: 2500, paid_at: '2026-12-01', method: 'card', status: 'succeeded',
     tenant: { name: 'Alex', avatar_color: null }, unit: { unit_number: 'A1' },
     property: { name: 'Maple' }, charge: { id: 2 },
   }],
@@ -20,6 +20,7 @@ const store = reactive({
   loadRefunds: vi.fn().mockResolvedValue([]),
   createRefund: vi.fn().mockResolvedValue({}),
   refundDetail: vi.fn().mockResolvedValue({ id: 3, refund_trans_id: 'TX-1', amount: '500.00', applied: false }),
+  resendInvoice: vi.fn().mockResolvedValue([]),
 })
 
 vi.mock('@/stores/app', () => ({ useAppStore: () => store }))
@@ -80,6 +81,17 @@ describe('PaymentsView follow-through', () => {
     await flushPromises()
 
     expect(store.createRefund).toHaveBeenCalledWith(1, { amount: 500, remarks: 'Overpayment' })
+  })
+
+  it('resends the invoice for the payment charge', async () => {
+    const wrapper = render()
+    await flushPromises()
+    await wrapper.find('tbody tr').trigger('click')
+    await flushPromises()
+    await wrapper.findAll('.drawer button').find((b) => b.text() === 'payments.resendInvoice').trigger('click')
+    await flushPromises()
+
+    expect(store.resendInvoice).toHaveBeenCalledWith(11)
   })
 
   it('opens the pinned refund detail from a refund row', async () => {

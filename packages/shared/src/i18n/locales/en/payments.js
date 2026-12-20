@@ -83,5 +83,7 @@ export default {
     refundAppliedNo: 'No',
     refundCreatedAt: 'Created',
     refundView: 'Details',
+    resendInvoice: 'Resend invoice',
+    invoiceResent: 'Invoice resent',
   },
 }

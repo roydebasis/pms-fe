@@ -73,5 +73,7 @@ export default {
     presetThisMonth: 'This month',
     presetLastMonth: 'Last month',
     presetThisYear: 'This year',
+    resendInvoice: 'Resend invoice',
+    invoiceResent: 'Invoice resent',
   },
 }

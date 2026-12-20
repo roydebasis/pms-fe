@@ -73,5 +73,7 @@ export default {
     presetThisMonth: 'এই মাস',
     presetLastMonth: 'গত মাস',
     presetThisYear: 'এই বছর',
+    resendInvoice: 'বিল পুনরায় পাঠান',
+    invoiceResent: 'বিল পুনরায় পাঠানো হয়েছে',
   },
 }

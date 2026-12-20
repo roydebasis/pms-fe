@@ -2,7 +2,7 @@
 import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Search, CreditCard, Wallet, TrendingUp, ArrowDownLeft, Landmark, SlidersHorizontal, X, Upload, RotateCcw } from 'lucide-vue-next'
+import { Search, CreditCard, Wallet, TrendingUp, ArrowDownLeft, Landmark, SlidersHorizontal, X, Upload, RotateCcw, Send } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import PageState from '@zoniq/shared/components/PageState.vue'
 import PaginationBar from '@zoniq/shared/components/PaginationBar.vue'
@@ -178,6 +178,11 @@ async function uploadProof(event) {
 function openRefund() {
   refundForm.value = { amount: '', remarks: '' }
   showRefund.value = true
+}
+
+function resendInvoice() {
+  if (!selected.value?.rent_charge_id) return
+  runAction(() => store.resendInvoice(selected.value.rent_charge_id), 'payments.invoiceResent')
 }
 
 async function saveRefund() {
@@ -411,7 +416,10 @@ function setPage(page) {
           <p v-else class="muted" style="font-size: 12px">{{ t('payments.refundEmpty') }}</p>
         </div>
       </template>
-      <template #footer><button class="btn" @click="selected = null">{{ t('common.close') }}</button></template>
+      <template #footer>
+        <button class="btn" type="button" @click="selected = null">{{ t('common.close') }}</button>
+        <button class="btn" type="button" :disabled="!selected?.rent_charge_id" @click="resendInvoice"><Send :size="14" /> {{ t('payments.resendInvoice') }}</button>
+      </template>
     </DetailDrawer>
 
     <BaseModal :open="showRefund" :title="t('payments.addRefund')" @close="showRefund = false">

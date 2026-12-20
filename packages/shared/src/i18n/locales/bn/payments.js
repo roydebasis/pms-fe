@@ -83,5 +83,7 @@ export default {
     refundAppliedNo: 'না',
     refundCreatedAt: 'তৈরি',
     refundView: 'বিশদ',
+    resendInvoice: 'বিল পুনরায় পাঠান',
+    invoiceResent: 'বিল পুনরায় পাঠানো হয়েছে',
   },
 }

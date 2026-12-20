@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Search, Receipt, Wallet, AlertTriangle, CheckCircle2, Plus, CreditCard, SlidersHorizontal, X } from 'lucide-vue-next'
+import { Search, Receipt, Wallet, AlertTriangle, CheckCircle2, Plus, CreditCard, SlidersHorizontal, X, Send } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import { runAction } from '@zoniq/shared/composables/useAction'
 import StatCard from '@zoniq/shared/components/StatCard.vue'
@@ -149,6 +149,11 @@ const drawerFields = computed(() => {
     { label: t('rentCharges.payment'), value: c.payment ? `${currency(c.payment.amount)} · ${formatDate(c.payment.paid_at)}` : t('rentCharges.notReceived') },
   ]
 })
+
+function resendInvoice(charge) {
+  if (!charge?.id) return
+  runAction(() => store.resendInvoice(charge.id), 'rentCharges.invoiceResent')
+}
 
 function openPayment(charge) {
   paymentCharge.value = charge
@@ -326,6 +331,7 @@ async function submitPayment() {
       </template>
       <template #footer>
         <button class="btn" @click="selected = null">{{ t('common.close') }}</button>
+        <button class="btn" type="button" @click="resendInvoice(selected)"><Send :size="14" /> {{ t('rentCharges.resendInvoice') }}</button>
         <button v-if="selected?.status !== 'paid'" class="btn btn-primary" @click="openPayment(selected)">
           <CreditCard :size="14" /> {{ t('rentCharges.recordPayment') }}
         </button>

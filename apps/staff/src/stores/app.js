@@ -916,6 +916,10 @@ export const useAppStore = defineStore('app', {
       await Promise.all([this.loadPayments(), this.loadDashboard()])
     },
 
+    async resendInvoice(chargeId) {
+      await staffResources.rentCharges.resendInvoice(chargeId)
+    },
+
     async updateMaintenanceStatus(id, status) {
       await staffResources.maintenance.update(id, { status })
       await this.loadMaintenance()
