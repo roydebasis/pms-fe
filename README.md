@@ -14,7 +14,7 @@ A modern, responsive single-page application for property management, built with
 - **Payments** — payment ledger with receipts, private proof upload/download, refunds recorded from the pinned endpoints, a payment-method breakdown, and advanced filters for resident (name/email/mobile), method, year, month, date range, plus quick ranges.
 - **Properties, Units, Leases, Tenants, Rent charges and Rent proposals** — each has a collapsible advanced-filter panel for the most useful domain fields (rent/balance ranges, dates, occupancy, tenant contact details, and more), with an active-filter count and one-click clear.
 - **Rent proposals** — status tabs with API-backed **approve / decline** actions; the backend applies the rent change and the UI reloads the affected data.
-- **Expenses** — organization costs with category filters, create/edit/remove flows and private signed receipt links.
+- **Expenses** — organization costs with category filters, create/edit/remove flows, private receipt upload and signed receipt links.
 - **Reports** — monthly income, income by property and income-vs-expense views with CSV/XLSX export.
 - **Audit, notifications and documents** — append-only activity timeline, in-app notification centre, typed lease documents with advisory checklist and signed downloads.
 - **Payment methods** — gateway catalogue with Stripe intent / SSLCommerz session creation from the pinned method's `gateway` field.

@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Plus, Pencil, Trash2, Paperclip } from 'lucide-vue-next'
+import { Plus, Pencil, Trash2, Paperclip, Upload } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import PageState from '@zoniq/shared/components/PageState.vue'
 import PaginationBar from '@zoniq/shared/components/PaginationBar.vue'
@@ -106,6 +106,15 @@ async function viewReceipt(expense) {
   })
 }
 
+async function uploadReceipt(expense, event) {
+  const file = event.target.files?.[0]
+  if (!file) return
+  const form = new FormData()
+  form.append('file', file)
+  await runAction(() => store.uploadExpenseReceipt(expense.id, form), 'expenses.receiptUploaded')
+  event.target.value = ''
+}
+
 function setPage(page) {
   router.push({ query: { ...route.query, page: String(page) } })
 }
@@ -163,6 +172,10 @@ usePageLoad({
             <td class="muted">{{ expense.vendor || '—' }}</td>
             <td class="num">{{ currency(expense.amount) }}</td>
             <td class="row-actions">
+              <label class="btn btn-sm" :aria-label="t('expenses.uploadReceipt')" @click.stop>
+                <Upload :size="13" />
+                <input class="visually-hidden" type="file" accept=".pdf,.jpg,.jpeg,.png" @click.stop @change="uploadReceipt(expense, $event)" />
+              </label>
               <button class="btn btn-sm" type="button" :aria-label="t('expenses.viewReceipt')" @click.stop="viewReceipt(expense)"><Paperclip :size="13" /></button>
               <button class="btn btn-sm" type="button" :aria-label="t('expenses.editExpense')" @click.stop="openEdit(expense)"><Pencil :size="13" /></button>
               <button class="btn btn-sm btn-danger" type="button" :aria-label="t('expenses.removeConfirm')" @click.stop="remove(expense)"><Trash2 :size="13" /></button>
@@ -216,6 +229,7 @@ usePageLoad({
 .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .search-field { max-width: 320px; }
 .row-actions { display: flex; gap: 4px; justify-content: flex-end; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
 </style>

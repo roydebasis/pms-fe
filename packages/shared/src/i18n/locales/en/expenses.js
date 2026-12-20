@@ -12,6 +12,8 @@ export default {
     note: 'Note',
     receipt: 'Receipt',
     viewReceipt: 'View receipt',
+    uploadReceipt: 'Upload receipt',
+    receiptUploaded: 'Receipt uploaded',
     noReceipt: 'No receipt uploaded',
     categoryMaintenance: 'Maintenance',
     categoryUtilities: 'Utilities',

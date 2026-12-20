@@ -764,6 +764,10 @@ export const useAppStore = defineStore('app', {
       return staffResources.expenses.getReceipt(id)
     },
 
+    async uploadExpenseReceipt(id, formData) {
+      await staffResources.expenses.uploadReceipt(id, formData)
+    },
+
     async loadExpenses(query = {}) {
       const result = await this._loadResource('expenses', () =>
         fetchAllResources((page) => staffResources.expenses.list({ ...query, page })),

@@ -12,6 +12,8 @@ export default {
     note: 'নোট',
     receipt: 'রিসিট',
     viewReceipt: 'রিসিট দেখুন',
+    uploadReceipt: 'রিসিট আপলোড করুন',
+    receiptUploaded: 'রিসিট আপলোড করা হয়েছে',
     noReceipt: 'কোনো রিসিট আপলোড করা হয়নি',
     categoryMaintenance: 'রক্ষণাবেক্ষণ',
     categoryUtilities: 'ইউটিলিটি',
