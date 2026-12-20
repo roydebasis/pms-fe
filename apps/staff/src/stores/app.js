@@ -970,6 +970,11 @@ export const useAppStore = defineStore('app', {
       await this.loadUsers()
     },
 
+    async assignUserRole(userId, roleId) {
+      await staffResources.users.setRole(userId, { role_id: roleId })
+      await this.loadUsers()
+    },
+
     async toggleRolePermission(roleId, permissionId) {
       const current = new Set(this.role_has_permission
         .filter((row) => row.role_id === roleId)

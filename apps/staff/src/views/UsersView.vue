@@ -25,6 +25,8 @@ const roleFilter = ref('all')
 const typeFilter = ref('all')
 const selected = ref(null)
 const showInvite = ref(false)
+const showRole = ref(false)
+const roleForm = ref({ role_id: null })
 const form = ref({ name: '', email: '', password: '', password_confirmation: '', role: 'property_manager' })
 
 const teamRoles = ['admin', 'property_manager', 'maintenance', 'accountant', 'viewer']
@@ -85,6 +87,27 @@ const drawerFields = computed(() => {
     { label: t('users.fieldRolePermissions'), value: permissionCount(u.id) },
   ]
 })
+
+const roleDisplayName = (role) => (namedRoleKeys[role.name] ? t(namedRoleKeys[role.name]) : titleCase(role.name))
+
+function openRole(user) {
+  const current = store.roles.find((role) => role.name === user.role)
+  roleForm.value = { role_id: current?.id ?? store.roles[0]?.id ?? null }
+  showRole.value = true
+}
+
+async function saveRole() {
+  if (!selected.value || !roleForm.value.role_id) {
+    notify(t('users.roleRequired'), 'error')
+    return
+  }
+  if (await runAction(
+    () => store.assignUserRole(selected.value.id, roleForm.value.role_id),
+    'users.roleAssigned',
+  )) {
+    showRole.value = false
+  }
+}
 
 async function inviteUser() {
   if (!form.value.name.trim() || !form.value.email.includes('@') || !form.value.password) {
@@ -204,8 +227,22 @@ function setPage(page) {
       </template>
       <template #footer>
         <button class="btn" @click="selected = null">{{ t('common.close') }}</button>
+        <button class="btn btn-primary" type="button" @click="openRole(selected)"><ShieldCheck :size="15" /> {{ t('users.changeRole') }}</button>
       </template>
     </DetailDrawer>
+
+    <BaseModal :open="showRole" :title="t('users.changeRole')" :subtitle="selected?.name" @close="showRole = false">
+      <div class="field">
+        <label class="field-label">{{ t('users.selectRole') }}</label>
+        <select v-model="roleForm.role_id" class="select">
+          <option v-for="role in store.roles" :key="role.id" :value="role.id">{{ roleDisplayName(role) }}</option>
+        </select>
+      </div>
+      <template #footer>
+        <button class="btn" type="button" @click="showRole = false">{{ t('common.cancel') }}</button>
+        <button class="btn btn-primary" type="button" @click="saveRole">{{ t('common.save') }}</button>
+      </template>
+    </BaseModal>
 
     <BaseModal :open="showInvite" :title="t('users.inviteTitle')" :subtitle="t('users.inviteSubtitle')" @close="showInvite = false">
       <div class="form-grid">
