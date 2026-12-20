@@ -3,8 +3,8 @@
 Synced from the live backend by `npm run api:sync`. AI assistants should read
 these local files plus `docs/api/_conventions.md`, not a network URL.
 
-- Backend commit: `f621c3f`
-- Synced at: 2026-12-19T18:34:35.076Z
+- Backend commit: `21e8bb1`
+- Synced at: 2026-12-20T07:42:27.022Z
 
 | File | Paths | SHA-256 (first 16) | Source |
 |------|-------|--------------------|--------|
