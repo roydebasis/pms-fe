@@ -58,5 +58,12 @@ export default {
     presetThisYear: 'This year',
     resendInvoice: 'Resend invoice',
     invoiceResent: 'Invoice resent',
+    createCharge: 'Create charge',
+    newChargeTitle: 'New rent charge',
+    fieldLease: 'Lease',
+    fieldPeriodStart: 'Period start',
+    fieldPeriodEnd: 'Period end',
+    chargeCreated: 'Rent charge created',
+    chargeFormRequired: 'Choose a lease, dates and an amount.',
   },
 }

@@ -926,6 +926,11 @@ export const useAppStore = defineStore('app', {
       await Promise.all([this.loadPayments(), this.loadRentCharges(), this.loadDashboard()])
     },
 
+    async createRentCharge(payload) {
+      await staffResources.rentCharges.create(payload)
+      await this.loadRentCharges()
+    },
+
     async resendInvoice(chargeId) {
       await staffResources.rentCharges.resendInvoice(chargeId)
     },

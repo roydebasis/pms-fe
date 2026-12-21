@@ -8,6 +8,7 @@ const store = {
     property: { id: 2, name: 'Maple' }, unit: { unit_number: 'A1' },
   }],
   orgProperties: [{ id: 2, name: 'Maple' }],
+  orgLeases: [{ id: 7 }],
   isLoading: vi.fn(() => false),
   isLoaded: vi.fn(() => true),
   apiError: vi.fn(() => null),
@@ -16,6 +17,7 @@ const store = {
   loadLeases: vi.fn().mockResolvedValue([]),
   loadProposals: vi.fn().mockResolvedValue([]),
   loadRentCharges: vi.fn().mockResolvedValue([]),
+  createRentCharge: vi.fn().mockResolvedValue({}),
   recordPayment: vi.fn().mockResolvedValue({}),
   resendInvoice: vi.fn().mockResolvedValue([]),
 }
@@ -41,7 +43,10 @@ function render() {
         StatCard: { template: '<div />' },
         StatusBadge: { template: '<div />' },
         DetailDrawer: { template: '<div />' },
-        BaseModal: { template: '<div />' },
+        BaseModal: {
+          props: ['open'],
+          template: '<div class="modal" v-if="open"><slot /><slot name="footer" /></div>',
+        },
       },
     },
   })
@@ -56,6 +61,30 @@ describe('RentChargesView filters', () => {
 
     expect(wrapper.findAll('.toolbar select')).toHaveLength(1)
     expect(wrapper.text()).not.toContain('rentCharges.allPeriods')
+  })
+
+  it('creates a charge with pinned date-time fields', async () => {
+    const wrapper = render()
+    await flushPromises()
+    await wrapper.findAll('button').find((b) => b.text() === 'rentCharges.createCharge').trigger('click')
+    await flushPromises()
+
+    const modal = wrapper.find('.modal')
+    await modal.findAll('input')[0].setValue('25000')
+    const dates = modal.findAll('input[type="date"]')
+    await dates[0].setValue('2026-12-01')
+    await dates[1].setValue('2026-12-31')
+    await dates[2].setValue('2026-12-10')
+    await modal.findAll('button').find((b) => b.text() === 'rentCharges.createCharge').trigger('click')
+    await flushPromises()
+
+    expect(store.createRentCharge).toHaveBeenCalledWith({
+      lease_id: 7,
+      period_start: '2026-12-01T00:00:00Z',
+      period_end: '2026-12-31T00:00:00Z',
+      due_date: '2026-12-10T00:00:00Z',
+      amount_due: 25000,
+    })
   })
 
   it('sends the pinned preset enum and keeps every filter server-side', async () => {

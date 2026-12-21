@@ -37,6 +37,8 @@ const dueTo = ref('')
 const amountMin = ref('')
 const amountMax = ref('')
 const activePreset = ref('all_time')
+const showCreate = ref(false)
+const chargeForm = ref({ lease_id: null, period_start: '', period_end: '', due_date: '', amount_due: '' })
 
 // The server applies every kept filter via GET /rent-charges; the view only
 // renders the current page of API-scoped rows.
@@ -150,8 +152,36 @@ function setPage(page) {
   router.push({ query: { ...route.query, page: String(page) } })
 }
 
+function openCreate() {
+  chargeForm.value = {
+    lease_id: store.orgLeases[0]?.id ?? null,
+    period_start: '',
+    period_end: '',
+    due_date: '',
+    amount_due: '',
+  }
+  showCreate.value = true
+}
+
+async function saveCharge() {
+  const f = chargeForm.value
+  if (!f.lease_id || !f.period_start || !f.period_end || !f.due_date || !Number(f.amount_due)) {
+    notify(t('rentCharges.chargeFormRequired'), 'error')
+    return
+  }
+  const ok = await runAction(() => store.createRentCharge({
+    lease_id: Number(f.lease_id),
+    period_start: `${f.period_start}T00:00:00Z`,
+    period_end: `${f.period_end}T00:00:00Z`,
+    due_date: `${f.due_date}T00:00:00Z`,
+    amount_due: Number(f.amount_due),
+  }), 'rentCharges.chargeCreated')
+  if (ok) showCreate.value = false
+}
+
 usePageLoad({
   properties: () => store.loadProperties({ page: 1 }),
+  leases: () => store.loadLeases({ page: 1 }),
   rentCharges: () => loadCharges(),
 })
 </script>
@@ -168,7 +198,10 @@ usePageLoad({
         <h1 class="page-title">{{ t('rentCharges.title') }}</h1>
         <p class="page-subtitle">{{ t('rentCharges.subtitle') }}</p>
       </div>
-      <button class="btn" @click="statusFilter = 'overdue'"><AlertTriangle :size="16" /> {{ t('rentCharges.viewOverdue') }}</button>
+      <div class="row gap-8">
+        <button class="btn" type="button" @click="statusFilter = 'overdue'"><AlertTriangle :size="16" /> {{ t('rentCharges.viewOverdue') }}</button>
+        <button class="btn btn-primary" type="button" @click="openCreate"><Plus :size="16" /> {{ t('rentCharges.createCharge') }}</button>
+      </div>
     </div>
 
     <div class="grid grid-4" style="margin-bottom: 18px">
@@ -330,6 +363,25 @@ usePageLoad({
         <button class="btn btn-primary" @click="submitPayment"><CheckCircle2 :size="15" /> {{ t('rentCharges.confirmPayment') }}</button>
       </template>
     </BaseModal>
+    <BaseModal :open="showCreate" :title="t('rentCharges.newChargeTitle')" @close="showCreate = false">
+      <div class="form-grid">
+        <div class="field">
+          <label class="field-label">{{ t('rentCharges.fieldLease') }}</label>
+          <select v-model="chargeForm.lease_id" class="select">
+            <option v-for="lease in store.orgLeases" :key="lease.id" :value="lease.id">#{{ lease.id }}</option>
+          </select>
+        </div>
+        <div class="field"><label class="field-label">{{ t('rentCharges.amountDue') }}</label><input v-model.number="chargeForm.amount_due" class="input" type="number" min="0" /></div>
+        <div class="field"><label class="field-label">{{ t('rentCharges.fieldPeriodStart') }}</label><input v-model="chargeForm.period_start" class="input" type="date" /></div>
+        <div class="field"><label class="field-label">{{ t('rentCharges.fieldPeriodEnd') }}</label><input v-model="chargeForm.period_end" class="input" type="date" /></div>
+        <div class="field"><label class="field-label">{{ t('rentCharges.dueDate') }}</label><input v-model="chargeForm.due_date" class="input" type="date" /></div>
+      </div>
+      <template #footer>
+        <button class="btn" type="button" @click="showCreate = false">{{ t('common.cancel') }}</button>
+        <button class="btn btn-primary" type="button" @click="saveCharge"><Plus :size="15" /> {{ t('rentCharges.createCharge') }}</button>
+      </template>
+    </BaseModal>
+
     <PaginationBar :meta="store.apiMeta('rentCharges')" :model-value="Number(route.query.page) || 1" @update:model-value="setPage" />
   </div>
 </template>

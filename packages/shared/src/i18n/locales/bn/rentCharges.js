@@ -58,5 +58,12 @@ export default {
     presetThisYear: 'এই বছর',
     resendInvoice: 'বিল পুনরায় পাঠান',
     invoiceResent: 'বিল পুনরায় পাঠানো হয়েছে',
+    createCharge: 'বিল তৈরি করুন',
+    newChargeTitle: 'নতুন ভাড়া বিল',
+    fieldLease: 'ভাড়া চুক্তি',
+    fieldPeriodStart: 'সময়কালের শুরু',
+    fieldPeriodEnd: 'সময়কালের শেষ',
+    chargeCreated: 'ভাড়া বিল তৈরি হয়েছে',
+    chargeFormRequired: 'একটি চুক্তি, তারিখ এবং অর্থ বেছে নিন।',
   },
 }
