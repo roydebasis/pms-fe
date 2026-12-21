@@ -985,6 +985,16 @@ export const useAppStore = defineStore('app', {
       await this.loadUsers()
     },
 
+    async updateUser(userId, payload) {
+      await staffResources.users.update(userId, payload)
+      await this.loadUsers()
+    },
+
+    async deleteUser(userId) {
+      await staffResources.users.remove(userId)
+      await this.loadUsers()
+    },
+
     async assignUserRole(userId, roleId) {
       await staffResources.users.setRole(userId, { role_id: roleId })
       await this.loadUsers()

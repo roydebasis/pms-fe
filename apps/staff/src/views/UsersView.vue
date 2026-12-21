@@ -2,7 +2,7 @@
 import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Search, Plus, UserPlus, ShieldCheck, Mail } from 'lucide-vue-next'
+import { Search, Plus, UserPlus, ShieldCheck, Mail, Pencil, Trash2 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import PageState from '@zoniq/shared/components/PageState.vue'
 import PaginationBar from '@zoniq/shared/components/PaginationBar.vue'
@@ -27,6 +27,8 @@ const selected = ref(null)
 const showInvite = ref(false)
 const showRole = ref(false)
 const roleForm = ref({ role_id: null })
+const showEdit = ref(false)
+const editForm = ref({ name: '', email: '', phone: '' })
 const form = ref({ name: '', email: '', password: '', password_confirmation: '', role: 'property_manager' })
 
 const teamRoles = ['admin', 'property_manager', 'maintenance', 'accountant', 'viewer']
@@ -89,6 +91,33 @@ const drawerFields = computed(() => {
 })
 
 const roleDisplayName = (role) => (namedRoleKeys[role.name] ? t(namedRoleKeys[role.name]) : titleCase(role.name))
+
+function openEditUser(user) {
+  editForm.value = {
+    name: user.name ?? '',
+    email: user.email ?? '',
+    phone: user.phone ?? '',
+  }
+  showEdit.value = true
+}
+
+async function saveEditUser() {
+  if (!selected.value || !editForm.value.name.trim() || !editForm.value.email.includes('@')) {
+    notify(t('users.enterValid'), 'error')
+    return
+  }
+  const ok = await runAction(() => store.updateUser(selected.value.id, {
+    name: editForm.value.name.trim(),
+    email: editForm.value.email.trim(),
+    phone: editForm.value.phone.trim() || null,
+  }), 'users.userUpdated')
+  if (ok) showEdit.value = false
+}
+
+async function removeUser(user) {
+  if (!window.confirm(t('users.removeConfirm'))) return
+  await runAction(() => store.deleteUser(user.id), 'users.userRemoved', 'info')
+}
 
 function openRole(user) {
   const current = store.roles.find((role) => role.name === user.role)
@@ -227,9 +256,23 @@ function setPage(page) {
       </template>
       <template #footer>
         <button class="btn" @click="selected = null">{{ t('common.close') }}</button>
+        <button class="btn" type="button" @click="openEditUser(selected)"><Pencil :size="14" /> {{ t('users.editUser') }}</button>
+        <button class="btn btn-danger" type="button" @click="removeUser(selected)"><Trash2 :size="14" /> {{ t('users.deleteUser') }}</button>
         <button class="btn btn-primary" type="button" @click="openRole(selected)"><ShieldCheck :size="15" /> {{ t('users.changeRole') }}</button>
       </template>
     </DetailDrawer>
+
+    <BaseModal :open="showEdit" :title="t('users.editUser')" :subtitle="selected?.name" @close="showEdit = false">
+      <div class="form-grid">
+        <div class="field"><label class="field-label">{{ t('users.fieldFullName') }}</label><input v-model="editForm.name" class="input" /></div>
+        <div class="field"><label class="field-label">{{ t('users.fieldEmailAddress') }}</label><input v-model="editForm.email" class="input" type="email" /></div>
+        <div class="field"><label class="field-label">{{ t('users.fieldPhone') }}</label><input v-model="editForm.phone" class="input" /></div>
+      </div>
+      <template #footer>
+        <button class="btn" type="button" @click="showEdit = false">{{ t('common.cancel') }}</button>
+        <button class="btn btn-primary" type="button" @click="saveEditUser">{{ t('common.save') }}</button>
+      </template>
+    </BaseModal>
 
     <BaseModal :open="showRole" :title="t('users.changeRole')" :subtitle="selected?.name" @close="showRole = false">
       <div class="field">

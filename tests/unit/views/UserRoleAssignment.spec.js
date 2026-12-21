@@ -38,7 +38,10 @@ function render() {
         PaginationBar: { template: '<div />' },
         StatusBadge: { template: '<div />' },
         DetailDrawer: { template: '<div class="drawer"><slot /><slot name="footer" /></div>' },
-        BaseModal: { template: '<div class="modal"><slot /><slot name="footer" /></div>' },
+        BaseModal: {
+          props: ['open'],
+          template: '<div class="modal" v-if="open"><slot /><slot name="footer" /></div>',
+        },
       },
     },
   })
