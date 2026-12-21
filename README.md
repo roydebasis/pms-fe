@@ -21,7 +21,7 @@ A modern, responsive single-page application for property management, built with
 - **Vacant units, identity documents and avatars** — vacancy tracking, private occupant identity files, and user/org images with initials fallback.
 - **Maintenance** — kanban board and list views, status transitions, comments and a new-request form.
 - **Users** — team members and residents with an invite form using the pinned registration fields, plus edit, delete and role-change actions backed by the pinned `/users/{targetUser}` endpoints.
-- **Roles & permissions** — role cards with a live permission matrix and membership lists.
+- **Roles & permissions** — role cards with a live permission matrix, membership lists and deletion of custom roles via the pinned endpoint.
 - **Renter portal** - invite-token onboarding, signed email verification, F-37 re-login, leases/ledger, payments with SSLCommerz checkout and proof upload, payment-method catalogue, tenant and lease documents, maintenance with comments, notifications, invitation accept/decline with consent, avatar upload and an audit trail.
 - **Platform admin** - separate identity and login, `/me` re-hydration after reload, organization list and detail, plan create/edit/delete, support-grant create/revoke, every screen gated by `platform.*` abilities.
 - **Settings** — workspace details and light/dark appearance.

@@ -1024,6 +1024,11 @@ export const useAppStore = defineStore('app', {
       await this.loadUsers()
     },
 
+    async deleteRole(roleId) {
+      await staffResources.roles.remove(roleId)
+      await Promise.all([this.loadRoles(), this.loadUsers()])
+    },
+
     async toggleRolePermission(roleId, permissionId) {
       const current = new Set(this.role_has_permission
         .filter((row) => row.role_id === roleId)

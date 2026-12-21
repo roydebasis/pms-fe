@@ -38,5 +38,8 @@ export default {
     granted: 'মঞ্জুর করা হয়েছে',
     revoked: 'প্রত্যাহার করা হয়েছে',
     notifyPermission: '{role} এর জন্য {permission} {action}',
+    deleteRole: 'ভূমিকা মুছুন',
+    removeConfirm: 'এই ভূমিকাটি মুছবেন?',
+    roleRemoved: 'ভূমিকা মুছে ফেলা হয়েছে',
   },
 }

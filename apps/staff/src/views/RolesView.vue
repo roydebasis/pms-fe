@@ -2,7 +2,7 @@
 import { computed, ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ShieldCheck, Users, Lock, Check, Info } from 'lucide-vue-next'
+import { ShieldCheck, Users, Lock, Check, Info, Trash2 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import PageState from '@zoniq/shared/components/PageState.vue'
 import PaginationBar from '@zoniq/shared/components/PaginationBar.vue'
@@ -83,6 +83,12 @@ const drawerFields = computed(() => {
     { label: t('roles.fieldPermissions'), value: role.permissionIds.length, tone: 'primary-text' },
   ]
 })
+async function removeRole(role) {
+  if (!role || !window.confirm(t('roles.removeConfirm'))) return
+  await runAction(() => store.deleteRole(role.id), 'roles.roleRemoved', 'info')
+  selected.value = null
+}
+
 usePageLoad({
   roles: () => store.loadRoles({ page: Number(route.query.page) || 1, q: route.query.q }),
   users: () => store.loadUsers({ page: Number(route.query.page) || 1, q: route.query.q }),
@@ -174,7 +180,10 @@ function setPage(page) {
           <p v-if="!members.length" class="muted" style="font-size: 12px">{{ t('roles.noMembers') }}</p>
         </div>
       </template>
-      <template #footer><button class="btn" @click="selected = null">{{ t('roles.done') }}</button></template>
+      <template #footer>
+        <button class="btn" @click="selected = null">{{ t('roles.done') }}</button>
+        <button v-if="selected && !selected.is_system" class="btn btn-danger" type="button" @click="removeRole(selected)"><Trash2 :size="14" /> {{ t('roles.deleteRole') }}</button>
+      </template>
     </DetailDrawer>
     <PaginationBar :meta="store.apiMeta('roles')" :model-value="Number(route.query.page) || 1" @update:model-value="setPage" />
   </div>

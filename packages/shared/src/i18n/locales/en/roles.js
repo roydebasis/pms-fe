@@ -38,5 +38,8 @@ export default {
     granted: 'granted',
     revoked: 'revoked',
     notifyPermission: '{permission} {action} for {role}',
+    deleteRole: 'Delete role',
+    removeConfirm: 'Delete this role?',
+    roleRemoved: 'Role deleted',
   },
 }
