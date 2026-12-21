@@ -41,5 +41,9 @@ export default {
     deleteRole: 'Delete role',
     removeConfirm: 'Delete this role?',
     roleRemoved: 'Role deleted',
+    createRole: 'Create role',
+    newRoleTitle: 'New role',
+    roleCreated: 'Role created',
+    roleFormRequired: 'Enter a name and select at least one permission.',
   },
 }

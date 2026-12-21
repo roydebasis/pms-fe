@@ -18,6 +18,7 @@ const store = {
   loadUsers: vi.fn().mockResolvedValue([]),
   toggleRolePermission: vi.fn().mockResolvedValue({}),
   deleteRole: vi.fn().mockResolvedValue({}),
+  createRole: vi.fn().mockResolvedValue({}),
 }
 
 vi.mock('@/stores/app', () => ({ useAppStore: () => store }))
@@ -39,6 +40,10 @@ function render() {
         PageState: { template: '<div />' },
         PaginationBar: { template: '<div />' },
         DetailDrawer: { template: '<div class="drawer"><slot /><slot name="footer" /></div>' },
+        BaseModal: {
+          props: ['open'],
+          template: '<div class="modal" v-if="open"><slot /><slot name="footer" /></div>',
+        },
       },
     },
   })
@@ -49,7 +54,25 @@ beforeEach(() => {
   window.confirm = vi.fn(() => true)
 })
 
-describe('RolesView deletion', () => {
+describe('RolesView creation and deletion', () => {
+  it('creates a role with selected permission names', async () => {
+    const wrapper = render()
+    await flushPromises()
+    await wrapper.findAll('button').find((b) => b.text() === 'roles.createRole').trigger('click')
+    await flushPromises()
+
+    const modal = wrapper.find('.modal')
+    await modal.find('input:not([type="checkbox"])').setValue('Manager')
+    const checks = modal.findAll('input[type="checkbox"]')
+    await checks[0].setValue(true)
+    await modal.findAll('button').find((b) => b.text() === 'roles.createRole').trigger('click')
+    await flushPromises()
+
+    expect(store.createRole).toHaveBeenCalledWith({
+      name: 'Manager', permissions: ['properties.view'],
+    })
+  })
+
   it('deletes a custom role after confirmation', async () => {
     const wrapper = render()
     await flushPromises()

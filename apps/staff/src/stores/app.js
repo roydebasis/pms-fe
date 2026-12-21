@@ -1024,6 +1024,11 @@ export const useAppStore = defineStore('app', {
       await this.loadUsers()
     },
 
+    async createRole(payload) {
+      await staffResources.roles.create(payload)
+      await this.loadRoles()
+    },
+
     async deleteRole(roleId) {
       await staffResources.roles.remove(roleId)
       await Promise.all([this.loadRoles(), this.loadUsers()])

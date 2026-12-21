@@ -2,12 +2,13 @@
 import { computed, ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ShieldCheck, Users, Lock, Check, Info, Trash2 } from 'lucide-vue-next'
+import { ShieldCheck, Users, Lock, Check, Info, Trash2, Plus } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import PageState from '@zoniq/shared/components/PageState.vue'
 import PaginationBar from '@zoniq/shared/components/PaginationBar.vue'
 import { runAction } from '@zoniq/shared/composables/useAction'
 import DetailDrawer from '@zoniq/shared/components/DetailDrawer.vue'
+import BaseModal from '@zoniq/shared/components/BaseModal.vue'
 import { initials, titleCase } from '@zoniq/shared/utils/format'
 import { notify } from '@zoniq/shared/composables/useUi'
 
@@ -18,6 +19,8 @@ const route = useRoute()
 const router = useRouter()
 const store = useAppStore()
 const selected = ref(null)
+const showCreate = ref(false)
+const roleForm = ref({ name: '', permissions: [] })
 
 const roleKeys = {
   Admin: 'roles.roleAdmin',
@@ -83,6 +86,23 @@ const drawerFields = computed(() => {
     { label: t('roles.fieldPermissions'), value: role.permissionIds.length, tone: 'primary-text' },
   ]
 })
+function openCreate() {
+  roleForm.value = { name: '', permissions: [] }
+  showCreate.value = true
+}
+
+async function saveRole() {
+  if (!roleForm.value.name.trim() || !roleForm.value.permissions.length) {
+    notify(t('roles.roleFormRequired'), 'error')
+    return
+  }
+  const ok = await runAction(() => store.createRole({
+    name: roleForm.value.name.trim(),
+    permissions: [...roleForm.value.permissions],
+  }), 'roles.roleCreated')
+  if (ok) showCreate.value = false
+}
+
 async function removeRole(role) {
   if (!role || !window.confirm(t('roles.removeConfirm'))) return
   await runAction(() => store.deleteRole(role.id), 'roles.roleRemoved', 'info')
@@ -106,7 +126,10 @@ function setPage(page) {
         <h1 class="page-title">{{ t('roles.title') }}</h1>
         <p class="page-subtitle">{{ t('roles.subtitle') }}</p>
       </div>
-      <span class="badge badge-primary" style="height: 34px; padding: 0 12px"><Lock :size="13" /> {{ t('roles.permissionsAvailable', { count: store.permissions.length }) }}</span>
+      <div class="row gap-8">
+        <span class="badge badge-primary" style="height: 34px; padding: 0 12px"><Lock :size="13" /> {{ t('roles.permissionsAvailable', { count: store.permissions.length }) }}</span>
+        <button class="btn btn-primary" type="button" @click="openCreate"><Plus :size="15" /> {{ t('roles.createRole') }}</button>
+      </div>
     </div>
 
     <div class="info-card">
@@ -185,11 +208,32 @@ function setPage(page) {
         <button v-if="selected && !selected.is_system" class="btn btn-danger" type="button" @click="removeRole(selected)"><Trash2 :size="14" /> {{ t('roles.deleteRole') }}</button>
       </template>
     </DetailDrawer>
+
+    <BaseModal :open="showCreate" :title="t('roles.newRoleTitle')" @close="showCreate = false">
+      <div class="field">
+        <label class="field-label">{{ t('roles.fieldRoleName') }}</label>
+        <input v-model="roleForm.name" class="input" />
+      </div>
+      <div v-for="(items, module) in groups" :key="module" class="permission-group">
+        <h4 class="section-title" style="margin: 12px 0 8px">{{ groupLabel(module) }}</h4>
+        <label v-for="permission in items" :key="permission.id" class="permission-option">
+          <input v-model="roleForm.permissions" type="checkbox" :value="permission.name" />
+          <span>{{ permission.name }}</span>
+        </label>
+      </div>
+      <template #footer>
+        <button class="btn" type="button" @click="showCreate = false">{{ t('common.cancel') }}</button>
+        <button class="btn btn-primary" type="button" @click="saveRole"><Plus :size="15" /> {{ t('roles.createRole') }}</button>
+      </template>
+    </BaseModal>
+
     <PaginationBar :meta="store.apiMeta('roles')" :model-value="Number(route.query.page) || 1" @update:model-value="setPage" />
   </div>
 </template>
 
 <style scoped>
+.permission-group { margin-top: 10px; }
+.permission-option { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 12.5px; cursor: pointer; }
 .info-card { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; margin-bottom: 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--primary-soft); color: var(--primary-text); }
 .info-card > div { display: flex; flex-direction: column; gap: 2px; }
 .info-card strong { font-size: 13px; }

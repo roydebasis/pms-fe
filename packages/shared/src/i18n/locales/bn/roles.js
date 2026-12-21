@@ -41,5 +41,9 @@ export default {
     deleteRole: 'ভূমিকা মুছুন',
     removeConfirm: 'এই ভূমিকাটি মুছবেন?',
     roleRemoved: 'ভূমিকা মুছে ফেলা হয়েছে',
+    createRole: 'ভূমিকা তৈরি করুন',
+    newRoleTitle: 'নতুন ভূমিকা',
+    roleCreated: 'ভূমিকা তৈরি হয়েছে',
+    roleFormRequired: 'একটি নাম লিখুন এবং কমপক্ষে একটি অনুমতি বেছে নিন।',
   },
 }
