@@ -22,6 +22,7 @@ const search = ref(route.query.q || '')
 const showForm = ref(false)
 const editing = ref(null)
 const selected = ref(null)
+const occupantDoc = ref(null)
 const form = ref(emptyForm())
 
 function emptyForm() {
@@ -166,6 +167,14 @@ watch(() => store.orgLeases, (leases) => {
 }, { immediate: true })
 watch(leaseId, () => { void loadPeople() }, { immediate: true })
 watch(() => route.query.q, (value) => { search.value = value || '' })
+watch([selected, tab], async ([person, activeTab]) => {
+  occupantDoc.value = null
+  if (!person || activeTab !== 'occupants') return
+  // A missing document is a valid state, not an error toast.
+  await runAction(async () => {
+    occupantDoc.value = await store.loadOccupantDocument(leaseId.value, person.id).catch(() => null)
+  })
+})
 </script>
 
 <template>
@@ -255,6 +264,20 @@ watch(() => route.query.q, (value) => { search.value = value || '' })
           <span class="detail-val">{{ field.value }}</span>
         </div>
       </div>
+      <div v-if="selected && isOccupant" class="drawer-section">
+        <h4 class="section-title" style="margin-bottom: 10px">{{ t('leasePeople.documentTitle') }}</h4>
+        <p v-if="!occupantDoc" class="muted" style="font-size: 12px">{{ t('leasePeople.documentNone') }}</p>
+        <div v-else class="detail-list">
+          <div class="detail-row">
+            <span class="detail-key">{{ t('leasePeople.documentType') }}</span>
+            <span class="detail-val">{{ identityLabel(occupantDoc.document_type) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-key">{{ t('leasePeople.documentNumber') }}</span>
+            <span class="detail-val">{{ occupantDoc.document_number || '—' }}</span>
+          </div>
+        </div>
+      </div>
       <template #footer><button class="btn" type="button" @click="selected = null">{{ t('common.close') }}</button></template>
     </DetailDrawer>
 
@@ -304,5 +327,6 @@ watch(() => route.query.q, (value) => { search.value = value || '' })
 .tab-strip { display: flex; gap: 6px; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .field-check { display: flex; align-items: center; gap: 10px; }
+.drawer-section { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
 @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } .page-header { flex-direction: column; align-items: flex-start; } }
 </style>

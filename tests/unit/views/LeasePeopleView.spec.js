@@ -12,6 +12,7 @@ const store = reactive({
   loadLeases: vi.fn().mockResolvedValue([]),
   loadOccupants: vi.fn().mockResolvedValue([]),
   loadGuarantors: vi.fn().mockResolvedValue([]),
+  loadOccupantDocument: vi.fn().mockResolvedValue({ occupant_id: '1', document_type: 'nid', document_number: '12345' }),
   createOccupant: vi.fn().mockResolvedValue({}),
   updateOccupant: vi.fn().mockResolvedValue({}),
   removeOccupant: vi.fn().mockResolvedValue({}),
@@ -61,6 +62,17 @@ describe('LeasePeopleView', () => {
     expect(store.loadOccupants).toHaveBeenCalledWith(7)
     expect(store.loadGuarantors).toHaveBeenCalledWith(7)
     expect(wrapper.text()).toContain('Nadia')
+  })
+
+  it('loads occupant document metadata when the detail drawer opens', async () => {
+    const wrapper = render()
+    await flushPromises()
+    await wrapper.find('tbody tr').trigger('click')
+    await flushPromises()
+
+    expect(store.loadOccupantDocument).toHaveBeenCalledWith(7, 1)
+    expect(wrapper.text()).toContain('leasePeople.documentTitle')
+    expect(wrapper.text()).toContain('12345')
   })
 
   it('switches to guarantors and shows portal access', async () => {
