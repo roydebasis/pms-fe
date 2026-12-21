@@ -961,6 +961,26 @@ export const useAppStore = defineStore('app', {
       await this.loadProperties()
     },
 
+    async updateProperty(id, payload) {
+      await staffResources.properties.update(id, payload)
+      await this.loadProperties()
+    },
+
+    async deleteProperty(id) {
+      await staffResources.properties.remove(id)
+      await this.loadProperties()
+    },
+
+    async updateUnit(id, payload) {
+      await staffResources.units.update(id, payload)
+      await this.loadProperties()
+    },
+
+    async deleteUnit(id) {
+      await staffResources.units.remove(id)
+      await this.loadProperties()
+    },
+
     async createUnit({ property_id, unit_number, base_rent, bedrooms, bathrooms, sqft }) {
       await staffResources.properties.createUnit(property_id, {
         unit_number,

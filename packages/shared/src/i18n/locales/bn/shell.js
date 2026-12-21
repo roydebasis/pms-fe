@@ -110,6 +110,7 @@ export default {
     occupied: 'অধিকৃত',
     vacant: 'খালি',
     maintenance: 'রক্ষণাবেক্ষণে',
+    listed: 'তালিকাভুক্ত',
     paid: 'পরিশোধিত',
     pending: 'অপেক্ষমাণ',
     overdue: 'মেয়াদোত্তীর্ণ',

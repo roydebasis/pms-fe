@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Search, Plus, MapPin, LayoutGrid, List, Building2, ArrowUpRight, SlidersHorizontal, X } from 'lucide-vue-next'
+import { Search, Plus, MapPin, LayoutGrid, List, Building2, ArrowUpRight, SlidersHorizontal, X, Pencil, Trash2 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import PageState from '@zoniq/shared/components/PageState.vue'
 import PaginationBar from '@zoniq/shared/components/PaginationBar.vue'
@@ -28,6 +28,7 @@ const typeFilter = ref('all')
 const viewMode = ref('grid')
 const selected = ref(null)
 const showCreate = ref(false)
+const editing = ref(null)
 const form = ref({ name: '', city: '', address: '', type: 'residential', country: 'BD' })
 
 const advancedOpen = ref(false)
@@ -112,15 +113,48 @@ const drawerFields = computed(() => {
   ]
 })
 
-async function createProperty() {
+function openCreate() {
+  editing.value = null
+  form.value = { name: '', city: '', address: '', type: 'residential', country: 'BD' }
+  showCreate.value = true
+}
+
+function openEdit(property) {
+  editing.value = property.id
+  form.value = {
+    name: property.name ?? '',
+    city: property.city ?? '',
+    address: property.address ?? '',
+    type: property.type ?? 'residential',
+    country: property.country ?? 'BD',
+  }
+  showCreate.value = true
+}
+
+function propertyPayload() {
+  return {
+    name: form.value.name.trim(),
+    type: form.value.type,
+    address_line_1: form.value.address.trim(),
+    city: form.value.city.trim(),
+    country: form.value.country.trim().slice(0, 2),
+  }
+}
+
+async function saveProperty() {
   if (!form.value.name.trim() || !form.value.city.trim()) {
     notify(t('properties.nameCityRequired'), 'error')
     return
   }
-  if (await runAction(() => store.createProperty(form.value), 'properties.propertyCreated')) {
-    showCreate.value = false
-    form.value = { name: '', city: '', address: '', type: 'residential', country: 'BD' }
-  }
+  const ok = editing.value
+    ? await runAction(() => store.updateProperty(editing.value, propertyPayload()), 'properties.propertyUpdated')
+    : await runAction(() => store.createProperty(form.value), 'properties.propertyCreated')
+  if (ok) showCreate.value = false
+}
+
+async function removeProperty(property) {
+  if (!window.confirm(t('properties.removeConfirm'))) return
+  await runAction(() => store.deleteProperty(property.id), 'properties.propertyRemoved', 'info')
 }
 usePageLoad({
   properties: () => store.loadProperties({ page: Number(route.query.page) || 1, q: route.query.q }),
@@ -138,7 +172,7 @@ function setPage(page) {
         <h1 class="page-title">{{ t('properties.title') }}</h1>
         <p class="page-subtitle">{{ t('properties.subtitle', { count: store.propertiesWithStats.length, name: store.currentOrganization?.name }) }}</p>
       </div>
-      <button class="btn btn-primary" @click="showCreate = true"><Plus :size="16" /> {{ t('properties.addProperty') }}</button>
+      <button class="btn btn-primary" @click="openCreate"><Plus :size="16" /> {{ t('properties.addProperty') }}</button>
     </div>
 
     <div class="card">
@@ -317,6 +351,8 @@ function setPage(page) {
       </template>
       <template #footer>
         <button class="btn" @click="selected = null">{{ t('common.close') }}</button>
+        <button class="btn" type="button" @click="openEdit(selected)"><Pencil :size="14" /> {{ t('properties.editProperty') }}</button>
+        <button class="btn btn-danger" type="button" @click="removeProperty(selected)"><Trash2 :size="14" /> {{ t('properties.deleteProperty') }}</button>
         <button class="btn btn-primary" @click="router.push({ path: '/units', query: { q: selected?.name } }); selected = null">
           {{ t('properties.viewUnits') }} <ArrowUpRight :size="14" />
         </button>
@@ -325,8 +361,8 @@ function setPage(page) {
 
     <BaseModal
       :open="showCreate"
-      :title="t('properties.addTitle')"
-      :subtitle="t('properties.addSubtitle')"
+      :title="editing ? t('properties.editProperty') : t('properties.addTitle')"
+      :subtitle="editing ? selected?.name : t('properties.addSubtitle')"
       @close="showCreate = false"
     >
       <div class="form-grid">
@@ -345,7 +381,7 @@ function setPage(page) {
       </div>
       <template #footer>
         <button class="btn" @click="showCreate = false">{{ t('common.cancel') }}</button>
-        <button class="btn btn-primary" @click="createProperty"><Plus :size="15" /> {{ t('properties.createProperty') }}</button>
+        <button class="btn btn-primary" type="button" @click="saveProperty"><Plus :size="15" /> {{ editing ? t('common.save') : t('properties.createProperty') }}</button>
       </template>
     </BaseModal>
     <PaginationBar :meta="store.apiMeta('properties')" :model-value="Number(route.query.page) || 1" @update:model-value="setPage" />

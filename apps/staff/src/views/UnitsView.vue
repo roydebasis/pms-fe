@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Search, Plus, Home, Wrench, ArrowUpRight, SlidersHorizontal, X } from 'lucide-vue-next'
+import { Search, Plus, Home, Wrench, ArrowUpRight, SlidersHorizontal, X, Pencil, Trash2 } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import PageState from '@zoniq/shared/components/PageState.vue'
 import PaginationBar from '@zoniq/shared/components/PaginationBar.vue'
@@ -27,7 +27,16 @@ const propertyFilter = ref('all')
 const sortBy = ref('unit')
 const selected = ref(null)
 const showCreate = ref(false)
-const form = ref({ property_id: store.orgProperties[0]?.id, unit_number: '', base_rent: '', bedrooms: 1, bathrooms: 1, sqft: '' })
+const editing = ref(null)
+const form = ref(emptyUnitForm())
+
+function emptyUnitForm() {
+  return {
+    property_id: store.orgProperties[0]?.id ?? null,
+    unit_number: '', base_rent: '', bedrooms: 1, bathrooms: 1, sqft: '',
+    type: 'flat', floor: '', status: 'vacant',
+  }
+}
 
 const advancedOpen = ref(false)
 const baseRentMin = ref('')
@@ -115,15 +124,56 @@ const unitRequests = computed(() =>
     : [],
 )
 
-async function createUnit() {
+function openCreate() {
+  editing.value = null
+  form.value = emptyUnitForm()
+  showCreate.value = true
+}
+
+function openEdit(unit) {
+  editing.value = unit.id
+  form.value = {
+    property_id: unit.property_id ?? null,
+    unit_number: unit.unit_number ?? '',
+    base_rent: unit.base_rent ?? '',
+    bedrooms: unit.bedrooms ?? 1,
+    bathrooms: unit.bathrooms ?? 1,
+    sqft: unit.sqft ?? '',
+    type: unit.type ?? 'flat',
+    floor: unit.floor ?? '',
+    status: unit.status ?? 'vacant',
+  }
+  showCreate.value = true
+}
+
+function unitPayload() {
+  return {
+    property_id: form.value.property_id,
+    unit_number: form.value.unit_number.trim(),
+    type: form.value.type,
+    floor: form.value.floor.trim() || null,
+    bedrooms: Number(form.value.bedrooms) || 0,
+    bathrooms: Number(form.value.bathrooms) || 0,
+    square_feet: form.value.sqft === '' ? null : Number(form.value.sqft),
+    base_rent: Number(form.value.base_rent) || 0,
+    status: form.value.status,
+  }
+}
+
+async function saveUnit() {
   if (!form.value.unit_number || !form.value.base_rent) {
     notify(t('units.numberRentRequired'), 'error')
     return
   }
-  if (await runAction(() => store.createUnit(form.value), 'units.unitAdded')) {
-    showCreate.value = false
-    form.value = { property_id: store.orgProperties[0]?.id, unit_number: '', base_rent: '', bedrooms: 1, bathrooms: 1, sqft: '' }
-  }
+  const ok = editing.value
+    ? await runAction(() => store.updateUnit(editing.value, unitPayload()), 'units.unitUpdated')
+    : await runAction(() => store.createUnit(form.value), 'units.unitAdded')
+  if (ok) showCreate.value = false
+}
+
+async function removeUnit(unit) {
+  if (!window.confirm(t('units.removeConfirm'))) return
+  await runAction(() => store.deleteUnit(unit.id), 'units.unitRemoved', 'info')
 }
 usePageLoad({
   properties: () => store.loadProperties({ page: Number(route.query.page) || 1, q: route.query.q }),
@@ -141,7 +191,7 @@ function setPage(page) {
         <h1 class="page-title">{{ t('units.title') }}</h1>
         <p class="page-subtitle">{{ t('units.subtitle', { units: store.orgUnits.length, properties: store.orgProperties.length }) }}</p>
       </div>
-      <button class="btn btn-primary" @click="showCreate = true"><Plus :size="16" /> {{ t('units.addUnit') }}</button>
+      <button class="btn btn-primary" @click="openCreate"><Plus :size="16" /> {{ t('units.addUnit') }}</button>
     </div>
 
     <div class="card">
@@ -291,13 +341,15 @@ function setPage(page) {
       </template>
       <template #footer>
         <button class="btn" @click="selected = null">{{ t('common.close') }}</button>
+        <button class="btn" type="button" @click="openEdit(selected)"><Pencil :size="14" /> {{ t('units.editUnit') }}</button>
+        <button class="btn btn-danger" type="button" @click="removeUnit(selected)"><Trash2 :size="14" /> {{ t('units.deleteUnit') }}</button>
         <button class="btn btn-primary" @click="router.push({ path: '/leases', query: { q: selected?.unit_number } }); selected = null">
           {{ t('units.viewLease') }} <ArrowUpRight :size="14" />
         </button>
       </template>
     </DetailDrawer>
 
-    <BaseModal :open="showCreate" :title="t('units.addTitle')" :subtitle="t('units.addSubtitle')" @close="showCreate = false">
+    <BaseModal :open="showCreate" :title="editing ? t('units.editUnit') : t('units.addTitle')" :subtitle="editing ? t('units.unitLabel', { number: form.unit_number }) : t('units.addSubtitle')" @close="showCreate = false">
       <div class="form-grid">
         <div class="field">
           <label class="field-label">{{ t('units.property') }}</label>
@@ -310,10 +362,29 @@ function setPage(page) {
         <div class="field"><label class="field-label">{{ t('units.fieldSquareFeet') }}</label><input v-model.number="form.sqft" class="input" type="number" placeholder="850" /></div>
         <div class="field"><label class="field-label">{{ t('units.fieldBedrooms') }}</label><input v-model.number="form.bedrooms" class="input" type="number" min="0" /></div>
         <div class="field"><label class="field-label">{{ t('units.fieldBathrooms') }}</label><input v-model.number="form.bathrooms" class="input" type="number" min="0" /></div>
+        <div class="field">
+          <label class="field-label">{{ t('units.fieldType') }}</label>
+          <select v-model="form.type" class="select">
+            <option value="flat">{{ t('units.typeFlat') }}</option>
+            <option value="shop">{{ t('units.typeShop') }}</option>
+            <option value="office">{{ t('units.typeOffice') }}</option>
+            <option value="other">{{ t('units.typeOther') }}</option>
+          </select>
+        </div>
+        <div class="field"><label class="field-label">{{ t('units.fieldFloor') }}</label><input v-model="form.floor" class="input" /></div>
+        <div class="field">
+          <label class="field-label">{{ t('units.fieldStatus') }}</label>
+          <select v-model="form.status" class="select">
+            <option value="vacant">{{ t('status.vacant') }}</option>
+            <option value="occupied">{{ t('status.occupied') }}</option>
+            <option value="under_maintenance">{{ t('status.maintenance') }}</option>
+            <option value="listed">{{ t('status.listed') }}</option>
+          </select>
+        </div>
       </div>
       <template #footer>
         <button class="btn" @click="showCreate = false">{{ t('common.cancel') }}</button>
-        <button class="btn btn-primary" @click="createUnit"><Plus :size="15" /> {{ t('units.addUnit') }}</button>
+        <button class="btn btn-primary" type="button" @click="saveUnit"><Plus :size="15" /> {{ editing ? t('common.save') : t('units.addUnit') }}</button>
       </template>
     </BaseModal>
     <PaginationBar :meta="store.apiMeta('properties')" :model-value="Number(route.query.page) || 1" @update:model-value="setPage" />

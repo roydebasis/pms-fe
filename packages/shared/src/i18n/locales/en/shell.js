@@ -110,6 +110,7 @@ export default {
     occupied: 'Occupied',
     vacant: 'Vacant',
     maintenance: 'Maintenance',
+    listed: 'Listed',
     paid: 'Paid',
     pending: 'Pending',
     overdue: 'Overdue',
