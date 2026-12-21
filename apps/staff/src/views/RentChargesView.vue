@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Search, Receipt, Wallet, AlertTriangle, CheckCircle2, Plus, CreditCard, SlidersHorizontal, X, Send } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
@@ -11,11 +11,15 @@ import DetailDrawer from '@zoniq/shared/components/DetailDrawer.vue'
 import BaseModal from '@zoniq/shared/components/BaseModal.vue'
 import { currency, formatDate, initials } from '@zoniq/shared/utils/format'
 import { notify } from '@zoniq/shared/composables/useUi'
+import { usePageLoad } from '@zoniq/shared/composables/usePageLoad'
+import PageState from '@zoniq/shared/components/PageState.vue'
+import PaginationBar from '@zoniq/shared/components/PaginationBar.vue'
 
 const { t } = useI18n()
 
 const store = useAppStore()
 const route = useRoute()
+const router = useRouter()
 
 const search = ref(route.query.q || '')
 watch(() => route.query.q, (value) => { search.value = value || '' })
@@ -32,32 +36,19 @@ const dueFrom = ref('')
 const dueTo = ref('')
 const amountMin = ref('')
 const amountMax = ref('')
+const activePreset = ref('all_time')
 
-const filtered = computed(() => {
-  const q = search.value.trim().toLowerCase()
-  const resident = residentQuery.value.trim().toLowerCase()
-  const min = amountMin.value === '' ? null : Number(amountMin.value)
-  const max = amountMax.value === '' ? null : Number(amountMax.value)
-  return store.chargesDetailed.filter((charge) => {
-    const text = `${charge.tenant?.name || ''} ${charge.property?.name || ''} ${charge.unit?.unit_number || ''} ${charge.id}`.toLowerCase()
-    const residentText = `${charge.tenant?.name || ''} ${charge.tenant?.email || ''} ${charge.tenant?.phone || ''}`.toLowerCase()
-    return (!q || text.includes(q))
-      && (statusFilter.value === 'all' || charge.status === statusFilter.value)
-      && (!resident || residentText.includes(resident))
-      && (propertyFilter.value === 'all' || String(charge.property?.id) === propertyFilter.value)
-      && (!dueFrom.value || charge.due_date >= dueFrom.value)
-      && (!dueTo.value || charge.due_date <= dueTo.value)
-      && (min === null || charge.amount_due >= min)
-      && (max === null || charge.amount_due <= max)
-  })
-})
+// The server applies every kept filter via GET /rent-charges; the view only
+// renders the current page of API-scoped rows.
+const filtered = computed(() => store.chargesDetailed)
 
 const properties = computed(() => store.orgProperties)
+// Keys are the pinned `preset` enum values.
 const presets = computed(() => [
-  { key: 'all', label: t('rentCharges.presetAll') },
-  { key: 'thisMonth', label: t('rentCharges.presetThisMonth') },
-  { key: 'lastMonth', label: t('rentCharges.presetLastMonth') },
-  { key: 'thisYear', label: t('rentCharges.presetThisYear') },
+  { key: 'all_time', label: t('rentCharges.presetAll') },
+  { key: 'this_month', label: t('rentCharges.presetThisMonth') },
+  { key: 'last_month', label: t('rentCharges.presetLastMonth') },
+  { key: 'this_year', label: t('rentCharges.presetThisYear') },
 ])
 
 const activeFilterCount = computed(() =>
@@ -75,27 +66,39 @@ function clearFilters() {
   dueTo.value = ''
   amountMin.value = ''
   amountMax.value = ''
+  activePreset.value = 'all_time'
 }
 
 function applyPreset(preset) {
-  // Quick ranges set the due-date range directly — no separate year/month filters.
+  // Presets are a pinned query param; an explicit date range clears them.
+  activePreset.value = preset
   dueFrom.value = ''
   dueTo.value = ''
-  const now = new Date()
-  const year = now.getFullYear()
-  const month = now.getMonth()
-  const iso = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
-  if (preset === 'thisMonth') {
-    dueFrom.value = iso(new Date(year, month, 1))
-    dueTo.value = iso(new Date(year, month + 1, 0))
-  } else if (preset === 'lastMonth') {
-    dueFrom.value = iso(new Date(year, month - 1, 1))
-    dueTo.value = iso(new Date(year, month, 0))
-  } else if (preset === 'thisYear') {
-    dueFrom.value = iso(new Date(year, 0, 1))
-    dueTo.value = iso(new Date(year, 11, 31))
+}
+
+function listQuery() {
+  return {
+    page: Number(route.query.page) || 1,
+    q: search.value.trim() || undefined,
+    status: statusFilter.value === 'all' ? undefined : statusFilter.value,
+    resident: residentQuery.value.trim() || undefined,
+    property_id: propertyFilter.value === 'all' ? undefined : Number(propertyFilter.value),
+    due_from: dueFrom.value ? `${dueFrom.value}T00:00:00Z` : undefined,
+    due_to: dueTo.value ? `${dueTo.value}T23:59:59Z` : undefined,
+    amount_min: amountMin.value === '' ? undefined : Number(amountMin.value),
+    amount_max: amountMax.value === '' ? undefined : Number(amountMax.value),
+    preset: activePreset.value === 'all_time' ? undefined : activePreset.value,
   }
 }
+
+function loadCharges() {
+  return store.loadRentCharges(listQuery())
+}
+
+watch(
+  [statusFilter, residentQuery, propertyFilter, dueFrom, dueTo, amountMin, amountMax, activePreset],
+  () => { void loadCharges() },
+)
 
 const summary = computed(() => {
   const charges = store.chargesDetailed
@@ -142,10 +145,24 @@ async function submitPayment() {
     paymentCharge.value = null
   }
 }
+
+function setPage(page) {
+  router.push({ query: { ...route.query, page: String(page) } })
+}
+
+usePageLoad({
+  properties: () => store.loadProperties({ page: 1 }),
+  rentCharges: () => loadCharges(),
+})
 </script>
 
 <template>
   <div class="page">
+    <PageState
+      :loading="store.isLoading('rentCharges')"
+      :error="store.apiError('rentCharges')"
+      :empty="store.isLoaded('rentCharges') && filtered.length === 0"
+    />
     <div class="page-header">
       <div>
         <h1 class="page-title">{{ t('rentCharges.title') }}</h1>
@@ -195,11 +212,11 @@ async function submitPayment() {
           </div>
           <div class="field">
             <label class="field-label">{{ t('common.from') }} · {{ t('rentCharges.filterDueDate') }}</label>
-            <input v-model="dueFrom" class="input" type="date" />
+            <input v-model="dueFrom" class="input" type="date" @change="activePreset = 'all_time'" />
           </div>
           <div class="field">
             <label class="field-label">{{ t('common.to') }} · {{ t('rentCharges.filterDueDate') }}</label>
-            <input v-model="dueTo" class="input" type="date" />
+            <input v-model="dueTo" class="input" type="date" @change="activePreset = 'all_time'" />
           </div>
           <div class="field">
             <label class="field-label">{{ t('rentCharges.filterAmount') }}</label>
@@ -211,7 +228,7 @@ async function submitPayment() {
         </div>
         <div class="row gap-8 wrap preset-row">
           <span class="subtle" style="font-size: 11.5px">{{ t('common.quickRanges') }}</span>
-          <button v-for="preset in presets" :key="preset.key" class="btn btn-sm" @click="applyPreset(preset.key)">{{ preset.label }}</button>
+          <button v-for="preset in presets" :key="preset.key" class="btn btn-sm" :class="{ 'btn-primary': activePreset === preset.key }" @click="applyPreset(preset.key)">{{ preset.label }}</button>
         </div>
       </div>
 
@@ -313,6 +330,7 @@ async function submitPayment() {
         <button class="btn btn-primary" @click="submitPayment"><CheckCircle2 :size="15" /> {{ t('rentCharges.confirmPayment') }}</button>
       </template>
     </BaseModal>
+    <PaginationBar :meta="store.apiMeta('rentCharges')" :model-value="Number(route.query.page) || 1" @update:model-value="setPage" />
   </div>
 </template>
 

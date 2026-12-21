@@ -133,6 +133,30 @@ export function mapCharge(dto) {
   }
 }
 
+// The pinned RentChargeResource now includes lease/unit/property/tenant/payment.
+// Keep them on the mapped charge so views need no client-side joins.
+export function mapRentCharge(dto) {
+  return {
+    ...mapCharge(dto),
+    lease: dto.lease ? { id: dto.lease.id, status: dto.lease.status } : null,
+    unit: dto.unit ? mapUnit(dto.unit) : null,
+    property: dto.property ? { id: dto.property.id, name: dto.property.name } : null,
+    tenant: dto.tenant ? {
+      id: dto.tenant.id ?? null,
+      name: dto.tenant.name ?? null,
+      email: dto.tenant.email ?? null,
+      phone: dto.tenant.phone ?? null,
+    } : null,
+    payment: dto.payment ? {
+      id: dto.payment.id,
+      amount: num(dto.payment.amount),
+      currency: dto.payment.currency ?? 'BDT',
+      status: dto.payment.status ?? '',
+      paid_at: dateOnly(dto.payment.paid_at),
+    } : null,
+  }
+}
+
 export function mapPayment(dto) {
   return {
     id: dto.id,

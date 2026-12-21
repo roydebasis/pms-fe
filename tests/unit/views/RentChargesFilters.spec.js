@@ -15,6 +15,7 @@ const store = {
   loadProperties: vi.fn().mockResolvedValue([]),
   loadLeases: vi.fn().mockResolvedValue([]),
   loadProposals: vi.fn().mockResolvedValue([]),
+  loadRentCharges: vi.fn().mockResolvedValue([]),
   recordPayment: vi.fn().mockResolvedValue({}),
   resendInvoice: vi.fn().mockResolvedValue([]),
 }
@@ -57,17 +58,19 @@ describe('RentChargesView filters', () => {
     expect(wrapper.text()).not.toContain('rentCharges.allPeriods')
   })
 
-  it('applies quick ranges to the due-date range instead of separate year/month filters', async () => {
+  it('sends the pinned preset enum and keeps every filter server-side', async () => {
     const wrapper = render()
     await flushPromises()
     await wrapper.findAll('button').find((b) => b.text() === 'common.filters').trigger('click')
     await wrapper.findAll('button').find((b) => b.text() === 'rentCharges.presetThisMonth').trigger('click')
     await flushPromises()
 
-    const now = new Date()
-    const expectedFrom = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`
-    expect(wrapper.vm.dueFrom).toBe(expectedFrom)
-    expect(wrapper.vm.dueTo).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect(wrapper.vm.activePreset).toBe('this_month')
+    expect(store.loadRentCharges).toHaveBeenCalledWith(expect.objectContaining({
+      preset: 'this_month',
+      due_from: undefined,
+      due_to: undefined,
+    }))
     expect(wrapper.text()).not.toContain('rentCharges.filterYear')
     expect(wrapper.text()).not.toContain('rentCharges.filterMonth')
   })

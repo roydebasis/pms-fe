@@ -8,6 +8,7 @@ const api = {
   properties: { create: vi.fn(), createUnit: vi.fn(), list: vi.fn() },
   users: { create: vi.fn(), list: vi.fn() },
   roles: { update: vi.fn(), list: vi.fn(), availablePermissions: vi.fn() },
+  rentCharges: { list: vi.fn() },
   dashboard: { summary: vi.fn() },
 }
 

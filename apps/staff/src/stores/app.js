@@ -14,6 +14,7 @@ import {
   permissionList,
   mapProposal,
   mapProperty,
+  mapRentCharge,
   mapRole,
   mapTenant,
   mapUnit,
@@ -225,20 +226,15 @@ export const useAppStore = defineStore('app', {
     },
 
     chargesDetailed() {
-      return this.orgCharges
+      // The API scopes charges to the token's organization; nested relations
+      // come from the pinned RentChargeResource, with store joins as fallback.
+      return this.rent_charges
         .map((charge) => {
-          const lease = this.leaseById(charge.lease_id)
-          const unit = lease ? this.unitById(lease.unit_id) : null
-          const tenant = lease ? this.primaryTenant(lease.id)?.user : null
-          const payment = this.payments.find((p) => p.rent_charge_id === charge.id)
-          return {
-            ...charge,
-            lease,
-            unit,
-            property: unit ? this.propertyById(unit.property_id) : null,
-            tenant,
-            payment,
-          }
+          const lease = charge.lease ?? this.leaseById(charge.lease_id) ?? null
+          const unit = charge.unit ?? this.unitById(lease?.unit_id) ?? null
+          const property = charge.property ?? this.propertyById(unit?.property_id) ?? null
+          const tenant = charge.tenant ?? (lease ? this.primaryTenant(lease.id)?.user : null)
+          return { ...charge, lease, unit, property, tenant }
         })
         .sort((a, b) => b.due_date.localeCompare(a.due_date))
     },
@@ -527,6 +523,16 @@ export const useAppStore = defineStore('app', {
         ...incoming,
       ]
       return incoming
+    },
+
+    async loadRentCharges(query = {}) {
+      // Single page: the view paginates via ?page= and the API meta/links.
+      const result = await this._loadResource('rentCharges', () =>
+        staffResources.rentCharges.list(query),
+      )
+      const items = Array.isArray(result) ? result : (result?.data ?? [])
+      this.rent_charges = items.map(mapRentCharge)
+      return this.rent_charges
     },
 
     async loadPayments(query = {}) {
@@ -913,7 +919,7 @@ export const useAppStore = defineStore('app', {
         amount: Number(amount) || 0,
         method: methods[method] ?? method,
       })
-      await Promise.all([this.loadPayments(), this.loadDashboard()])
+      await Promise.all([this.loadPayments(), this.loadRentCharges(), this.loadDashboard()])
     },
 
     async resendInvoice(chargeId) {
