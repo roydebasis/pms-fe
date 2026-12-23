@@ -96,6 +96,10 @@ const modeLabel = (mode) => ({
   fixed_percent: t('leases.modeFixed'), cpi: t('leases.modeCpi'), none: t('leases.modeNone'),
 }[mode] || titleCase(mode))
 
+watch(selected, (lease) => {
+  if (lease) void runAction(() => store.loadRentRevisions(lease.id))
+})
+
 const revisions = computed(() =>
   selected.value
     ? store.lease_rent_revisions.filter((r) => r.lease_id === selected.value.id).slice().sort((a, b) => b.effective_from.localeCompare(a.effective_from))

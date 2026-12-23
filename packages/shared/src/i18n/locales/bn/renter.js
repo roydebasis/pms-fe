@@ -63,6 +63,8 @@ export default {
     comment: 'মন্তব্য',
     addComment: 'মন্তব্য যোগ করুন',
     commentAdded: 'মন্তব্য যোগ হয়েছে',
+    history: 'ইতিহাস',
+    noComments: 'এখনো কোনো মন্তব্য নেই',
     leaseDocuments: 'চুক্তির নথি',
     noLeaseDocuments: 'এই চুক্তির কোনো নথি নেই।',
     audit: 'কার্যক্রম',

@@ -277,7 +277,10 @@ export const useAppStore = defineStore('app', {
             assignee: this.userById(request.assigned_to),
             comments: this.maintenance_request_comments
               .filter((c) => c.maintenance_request_id === request.id)
-              .map((c) => ({ ...c, author: this.userById(c.author_id) })),
+              .map((c) => ({
+                ...c,
+                author: c.author ?? this.userById(c.author_id) ?? { name: c.author_name ?? '' },
+              })),
           }
         })
         .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))
@@ -948,10 +951,30 @@ export const useAppStore = defineStore('app', {
       await this.loadMaintenance()
     },
 
+    async loadRentRevisions(leaseId) {
+      const result = await this._loadResource('rentRevisions', () =>
+        staffResources.leases.rentRevisions(leaseId),
+      )
+      this.lease_rent_revisions = Array.isArray(result) ? result : (result?.data ?? [])
+      return this.lease_rent_revisions
+    },
+
+    async loadMaintenanceComments(requestId) {
+      const result = await this._loadResource('maintenanceComments', () =>
+        staffResources.maintenance.comments(requestId),
+      )
+      const items = Array.isArray(result) ? result : (result?.data ?? [])
+      this.maintenance_request_comments = [
+        ...this.maintenance_request_comments.filter((c) => c.maintenance_request_id !== requestId),
+        ...items.map((c) => ({ ...c, maintenance_request_id: requestId })),
+      ]
+      return this.maintenance_request_comments.filter((c) => c.maintenance_request_id === requestId)
+    },
+
     async addComment(requestId, body) {
       if (!body?.trim()) return
       await staffResources.maintenance.comment(requestId, { body: body.trim() })
-      await this.loadMaintenance()
+      await this.loadMaintenanceComments(requestId)
     },
 
     async createProperty({ name, city, address, type, country }) {

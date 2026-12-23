@@ -63,6 +63,8 @@ export default {
     comment: 'Comment',
     addComment: 'Add comment',
     commentAdded: 'Comment added',
+    history: 'History',
+    noComments: 'No comments yet',
     leaseDocuments: 'Lease documents',
     noLeaseDocuments: 'No documents for this lease.',
     audit: 'Activity',

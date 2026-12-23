@@ -4,6 +4,7 @@ export function createLeasesResource(api) {
     list: (query) => api.get('/leases', { query, withMeta: true }),
     create: (body) => api.post('/leases', body),
     get: (id) => api.get(`/leases/${id}`),
+    rentRevisions: (leaseId) => api.get(`/leases/${leaseId}/rent-revisions`),
     update: (id, body) => api.put(`/leases/${id}`, body),
     remove: (id) => api.delete(`/leases/${id}`),
     terminate: (id, body) => api.post(`/leases/${id}/terminate`, body),

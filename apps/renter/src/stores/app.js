@@ -4,7 +4,7 @@ import { renterResources } from '@zoniq/shared/api'
 const empty = () => ({
   loaded: {}, loading: {}, error: {}, meta: {},
   dashboard: null, leases: [], ledger: [], payments: [], paymentMethods: [],
-  notifications: [], maintenance: [], documents: [], invitations: [], auditEvents: [],
+  notifications: [], maintenance: [], maintenanceComments: {}, documents: [], invitations: [], auditEvents: [],
   leaseDocuments: [],
 })
 
@@ -75,8 +75,19 @@ export const useRenterStore = defineStore('renter', {
       await renterResources.maintenance.create(payload)
       await this.loadMaintenance()
     },
+    async loadMaintenanceComments(id) {
+      const data = await this.load('maintenanceComments', () =>
+        renterResources.maintenance.comments(id),
+      )
+      this.maintenanceComments = {
+        ...this.maintenanceComments,
+        [id]: Array.isArray(data) ? data : (data?.data ?? []),
+      }
+      return this.maintenanceComments[id]
+    },
     async addMaintenanceComment(id, body) {
       await renterResources.maintenance.comment(id, { body })
+      await this.loadMaintenanceComments(id)
     },
     async startCheckout(payload) {
       return renterResources.payments.sslcommerzSession(payload)

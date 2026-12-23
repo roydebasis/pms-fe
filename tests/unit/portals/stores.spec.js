@@ -12,7 +12,7 @@ const renterResources = {
   },
   paymentMethods: { list: vi.fn() },
   notifications: { list: vi.fn(), readAll: vi.fn() },
-  maintenance: { list: vi.fn(), create: vi.fn(), comment: vi.fn() },
+  maintenance: { list: vi.fn(), create: vi.fn(), comment: vi.fn(), comments: vi.fn() },
   documents: { tenantDocuments: vi.fn(), download: vi.fn(), scopedDownload: vi.fn() },
   invitations: { list: vi.fn(), accept: vi.fn(), decline: vi.fn() },
   avatars: { avatar: vi.fn(), uploadAvatar: vi.fn() },
@@ -63,6 +63,7 @@ describe('renter store portal actions', () => {
   it('posts maintenance comments and downloads scoped documents', async () => {
     const store = useRenterStore()
     renterResources.maintenance.comment.mockResolvedValue({})
+    renterResources.maintenance.comments.mockResolvedValue([])
     renterResources.documents.scopedDownload.mockResolvedValue({ url: 'https://doc' })
     renterResources.documents.download.mockResolvedValue({ url: 'https://lease-doc' })
 

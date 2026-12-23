@@ -69,6 +69,10 @@ const drawerFields = computed(() => {
   ]
 })
 
+watch(selected, (request) => {
+  if (request) void runAction(() => store.loadMaintenanceComments(request.id))
+})
+
 async function setStatus(status) {
   if (!selected.value) return
   if (await runAction(() => store.updateMaintenanceStatus(selected.value.id, status), 'maintenance.moved', 'info')) {

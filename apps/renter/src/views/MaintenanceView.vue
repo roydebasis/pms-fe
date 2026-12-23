@@ -6,12 +6,14 @@ import PageState from '@zoniq/shared/components/PageState.vue'
 import { runAction } from '@zoniq/shared/composables/useAction'
 import { notify } from '@zoniq/shared/composables/useUi'
 import { usePageLoad } from '@zoniq/shared/composables/usePageLoad'
+import { formatDate } from '@zoniq/shared/utils/format'
 
 const { t } = useI18n()
 const store = useRenterStore()
 const leases = computed(() => store.leases ?? [])
 const form = ref({ unit_id: '', title: '', description: '', category: 'other', priority: 'medium' })
 const comments = ref({})
+const expanded = ref(null)
 
 const categories = ['plumbing', 'electrical', 'hvac', 'appliance', 'structural', 'pest', 'other']
 const priorities = ['low', 'medium', 'high', 'emergency']
@@ -42,7 +44,19 @@ async function addComment(item) {
   const body = (comments.value[item.id] ?? '').trim()
   if (!body) return
   const saved = await runAction(() => store.addMaintenanceComment(item.id, body), 'renter.commentAdded')
-  if (saved) comments.value[item.id] = ''
+  if (saved) {
+    comments.value[item.id] = ''
+    if (expanded.value === item.id) await runAction(() => store.loadMaintenanceComments(item.id))
+  }
+}
+
+async function toggleHistory(item) {
+  if (expanded.value === item.id) {
+    expanded.value = null
+    return
+  }
+  expanded.value = item.id
+  await runAction(() => store.loadMaintenanceComments(item.id))
 }
 </script>
 
@@ -82,15 +96,28 @@ async function addComment(item) {
       <table class="table">
         <thead><tr><th>{{ t('maintenance.fieldTitle') }}</th><th>{{ t('common.status') }}</th><th>{{ t('maintenance.fieldPriority') }}</th><th>{{ t('renter.comment') }}</th></tr></thead>
         <tbody>
-          <tr v-for="item in store.maintenance" :key="item.id">
-            <td>{{ item.title }}</td>
-            <td>{{ item.status }}</td>
-            <td>{{ priorityLabel(item.priority) }}</td>
-            <td class="comment-cell">
-              <input v-model="comments[item.id]" class="input" :placeholder="t('maintenance.writeComment')" />
-              <button class="btn btn-sm" type="button" :disabled="!(comments[item.id] ?? '').trim()" @click="addComment(item)">{{ t('renter.addComment') }}</button>
-            </td>
-          </tr>
+          <template v-for="item in store.maintenance" :key="item.id">
+            <tr>
+              <td>{{ item.title }}</td>
+              <td>{{ item.status }}</td>
+              <td>{{ priorityLabel(item.priority) }}</td>
+              <td class="comment-cell">
+                <input v-model="comments[item.id]" class="input" :placeholder="t('maintenance.writeComment')" />
+                <button class="btn btn-sm" type="button" :disabled="!(comments[item.id] ?? '').trim()" @click="addComment(item)">{{ t('renter.addComment') }}</button>
+                <button class="btn btn-sm" type="button" @click="toggleHistory(item)">{{ t('renter.history') }}</button>
+              </td>
+            </tr>
+            <tr v-if="expanded === item.id" class="history-row">
+              <td colspan="4">
+                <p v-if="!(store.maintenanceComments[item.id] ?? []).length" class="muted">{{ t('renter.noComments') }}</p>
+                <div v-for="entry in store.maintenanceComments[item.id] ?? []" :key="entry.id" class="history-entry">
+                  <strong>{{ entry.author_name }}</strong>
+                  <span>{{ entry.body }}</span>
+                  <small class="muted">{{ formatDate(entry.created_at) }}</small>
+                </div>
+              </td>
+            </tr>
+          </template>
         </tbody>
       </table>
     </div>
@@ -106,5 +133,8 @@ h1 { font-size: 22px; font-weight: 750; }
 .col { display: flex; flex-direction: column; gap: 6px; }
 .comment-cell { display: flex; gap: 6px; align-items: center; }
 .comment-cell .input { min-width: 180px; }
+.history-row td { background: var(--surface-2); }
+.history-entry { display: flex; flex-wrap: wrap; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+.history-entry:last-child { border-bottom: 0; }
 @media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
 </style>

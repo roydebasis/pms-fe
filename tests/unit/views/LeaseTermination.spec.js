@@ -22,6 +22,7 @@ const store = {
   loadLeases: vi.fn().mockResolvedValue([]),
   loadProposals: vi.fn().mockResolvedValue([]),
   terminateLease: vi.fn().mockResolvedValue({}),
+  loadRentRevisions: vi.fn().mockResolvedValue([]),
 }
 
 vi.mock('@/stores/app', () => ({ useAppStore: () => store }))
@@ -74,6 +75,15 @@ describe('LeasesView termination', () => {
     await flushPromises()
 
     expect(store.terminateLease).toHaveBeenCalledWith(7, { end_date: '2026-12-31T00:00:00Z' })
+  })
+
+  it('loads rent revisions when the lease drawer opens', async () => {
+    const wrapper = render()
+    await flushPromises()
+    await wrapper.find('tbody tr').trigger('click')
+    await flushPromises()
+
+    expect(store.loadRentRevisions).toHaveBeenCalledWith(7)
   })
 
   it('does not offer termination for a non-active lease', async () => {
