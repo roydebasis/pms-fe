@@ -21,7 +21,11 @@ watch(isAuthenticated, (value) => {
 })
 
 async function signOut() {
-  await logout()
+  try {
+    await logout()
+  } catch (error) {
+    notify(t(error?.i18nKey ?? 'errors.SERVER_ERROR'), 'error')
+  }
   router.push({ name: 'platform-login' })
 }
 </script>

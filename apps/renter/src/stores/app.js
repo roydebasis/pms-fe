@@ -87,14 +87,20 @@ export const useRenterStore = defineStore('renter', {
       await this.loadMaintenance()
     },
     async loadMaintenanceComments(id) {
-      const data = await this.load('maintenanceComments', () =>
-        renterResources.maintenance.comments(id),
-      )
-      this.maintenanceComments = {
-        ...this.maintenanceComments,
-        [id]: Array.isArray(data) ? data : (data?.data ?? []),
-      }
-      return this.maintenanceComments[id]
+      const items = []
+      let page = 1
+      let lastPage = 1
+      await this.load('maintenanceComments', async () => {
+        do {
+          const result = await renterResources.maintenance.comments(id, { page })
+          items.push(...(Array.isArray(result) ? result : (result?.data ?? [])))
+          lastPage = result?.meta?.last_page ?? 1
+          page += 1
+        } while (page <= lastPage)
+        return items
+      })
+      this.maintenanceComments = { ...this.maintenanceComments, [id]: items }
+      return items
     },
     async addMaintenanceComment(id, body) {
       await renterResources.maintenance.comment(id, { body })

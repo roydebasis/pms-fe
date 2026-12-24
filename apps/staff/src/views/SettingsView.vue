@@ -111,9 +111,9 @@ async function revokeToken(token) {
 async function copyIssuedToken() {
   try {
     await navigator.clipboard.writeText(issuedToken.value)
-    notify(t('settings.patCreated'), 'success')
+    notify(t('common.copied'), 'success')
   } catch {
-    notify(t('settings.patOneTime'), 'error')
+    notify(t('common.copyFailed'), 'error')
   }
 }
 

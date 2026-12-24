@@ -53,7 +53,7 @@ const stubs = {
   PageState: { template: '<div />' },
   PaginationBar: { template: '<div />' },
   StatCard: { template: '<div />' },
-  StatusBadge: { template: '<div />' },
+  StatusBadge: { template: '<span class="status-badge" />' },
   DetailDrawer: { template: '<div class="drawer"><slot /><slot name="footer" /></div>' },
   BaseModal: { template: '<div />' },
 }

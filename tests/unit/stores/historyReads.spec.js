@@ -35,7 +35,7 @@ describe('staff history reads', () => {
   it('loads rent revisions for a lease', async () => {
     const store = useAppStore()
     expect(await store.loadRentRevisions(7)).toEqual(revisions)
-    expect(staffApi.leases.rentRevisions).toHaveBeenCalledWith(7)
+    expect(staffApi.leases.rentRevisions).toHaveBeenCalledWith(7, { page: 1 })
     expect(store.isLoaded('rentRevisions')).toBe(true)
   })
 
@@ -44,7 +44,7 @@ describe('staff history reads', () => {
     expect(await store.loadMaintenanceComments(4)).toEqual([
       { ...comments[0], maintenance_request_id: 4 },
     ])
-    expect(staffApi.maintenance.comments).toHaveBeenCalledWith(4)
+    expect(staffApi.maintenance.comments).toHaveBeenCalledWith(4, { page: 1 })
 
     await store.addComment(4, 'Done')
     expect(staffApi.maintenance.comment).toHaveBeenCalledWith(4, { body: 'Done' })
@@ -59,5 +59,14 @@ describe('renter history reads', () => {
     await store.addMaintenanceComment(4, 'Thanks')
     expect(renterApi.maintenance.comment).toHaveBeenCalledWith(4, { body: 'Thanks' })
     expect(renterApi.maintenance.comments).toHaveBeenCalledTimes(2)
+  })
+
+  it('follows pagination across every page', async () => {
+    const store = useRenterStore()
+    renterApi.maintenance.comments
+      .mockResolvedValueOnce({ data: [comments[0]], meta: { last_page: 2 } })
+      .mockResolvedValueOnce({ data: [{ ...comments[0], id: 9 }], meta: { last_page: 2 } })
+    expect(await store.loadMaintenanceComments(4)).toHaveLength(2)
+    expect(renterApi.maintenance.comments).toHaveBeenNthCalledWith(2, 4, { page: 2 })
   })
 })

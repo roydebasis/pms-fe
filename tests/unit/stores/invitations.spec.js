@@ -43,7 +43,7 @@ describe('staff invitation actions', () => {
     const store = useAppStore()
     store.activeOrganizationId = 1
     const result = await store.loadInvitations({ status: 'pending' })
-    expect(invitationsApi.list).toHaveBeenCalledWith({ status: 'pending' })
+    expect(invitationsApi.list).toHaveBeenCalledWith({ status: 'pending', page: 1 })
     expect(result).toEqual([invite])
     expect(store.isLoaded('invitations')).toBe(true)
 

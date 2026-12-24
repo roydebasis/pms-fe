@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Search, FileText, ArrowUpRight, TrendingUp, Clock, AlertCircle, SlidersHorizontal, X } from 'lucide-vue-next'
+import { Search, FileText, ArrowUpRight, TrendingUp, Clock, AlertCircle, SlidersHorizontal, X, CalendarDays } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import PageState from '@zoniq/shared/components/PageState.vue'
 import PaginationBar from '@zoniq/shared/components/PaginationBar.vue'
@@ -102,7 +102,7 @@ watch(selected, (lease) => {
 
 const revisions = computed(() =>
   selected.value
-    ? store.lease_rent_revisions.filter((r) => r.lease_id === selected.value.id).slice().sort((a, b) => b.effective_from.localeCompare(a.effective_from))
+    ? store.lease_rent_revisions.filter((r) => r.lease_id === selected.value.id).slice().sort((a, b) => (b.effective_from ?? '').localeCompare(a.effective_from ?? ''))
     : [],
 )
 const proposal = computed(() =>

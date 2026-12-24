@@ -40,6 +40,33 @@ describe('locale parity', () => {
     }
   })
 
+  it('translates every pinned status enum value in both locales', () => {
+    const specs = ['staff', 'renter', 'platform']
+    const statuses = new Set()
+    const visit = (node, key = '') => {
+      if (!node || typeof node !== 'object') return
+      if (Array.isArray(node)) return node.forEach((item) => visit(item, key))
+      if (Array.isArray(node.enum) && /status/i.test(key) && node.enum.every((v) => typeof v === 'string')) {
+        node.enum.forEach((v) => statuses.add(v))
+      }
+      for (const [childKey, child] of Object.entries(node)) visit(child, childKey)
+    }
+    for (const name of specs) {
+      const spec = JSON.parse(fs.readFileSync(
+        path.resolve(process.cwd(), `docs/api/openapi/${name}.json`), 'utf8',
+      ))
+      visit(spec.components?.schemas)
+    }
+    // Invitation/resource status values visible in status.* badges and filters.
+    for (const status of ['not_invited', 'pending', 'accepted', 'declined', 'expired', 'cancelled']) {
+      statuses.add(status)
+    }
+    for (const status of statuses) {
+      expect(en.status[status], `status.${status} missing in en`).toBeTypeOf('string')
+      expect(bn.status[status], `status.${status} missing in bn`).toBeTypeOf('string')
+    }
+  })
+
   it('does not leave raw @ messages that break the vue-i18n compiler', () => {
     for (const messages of [en, bn]) {
       for (const key of flatten(messages)) {

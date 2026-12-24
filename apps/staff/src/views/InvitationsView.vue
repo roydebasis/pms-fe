@@ -88,9 +88,9 @@ async function cancel(item) {
 async function copyToken() {
   try {
     await navigator.clipboard.writeText(token.value)
-    notify(t('invitations.inviteToken'), 'success')
+    notify(t('common.copied'), 'success')
   } catch {
-    notify(t('invitations.inviteToken'), 'error')
+    notify(t('common.copyFailed'), 'error')
   }
 }
 

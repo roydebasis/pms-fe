@@ -30,7 +30,11 @@ watch(isAuthenticated, async (value) => {
 }, { immediate: true })
 
 async function signOut() {
-  await logout()
+  try {
+    await logout()
+  } catch (error) {
+    notify(t(error?.i18nKey ?? 'errors.SERVER_ERROR'), 'error')
+  }
   router.push({ name: 'renter-login' })
 }
 </script>

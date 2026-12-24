@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRenterStore } from '../stores/app'
 import PageState from '@zoniq/shared/components/PageState.vue'
+import StatusBadge from '@zoniq/shared/components/StatusBadge.vue'
 import { runAction } from '@zoniq/shared/composables/useAction'
 import { notify } from '@zoniq/shared/composables/useUi'
 import { usePageLoad } from '@zoniq/shared/composables/usePageLoad'
@@ -99,7 +100,7 @@ async function toggleHistory(item) {
           <template v-for="item in store.maintenance" :key="item.id">
             <tr>
               <td>{{ item.title }}</td>
-              <td>{{ item.status }}</td>
+              <td><StatusBadge :status="item.status" /></td>
               <td>{{ priorityLabel(item.priority) }}</td>
               <td class="comment-cell">
                 <input v-model="comments[item.id]" class="input" :placeholder="t('maintenance.writeComment')" />

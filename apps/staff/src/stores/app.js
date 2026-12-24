@@ -846,9 +846,9 @@ export const useAppStore = defineStore('app', {
 
     async loadInvitations(query = {}) {
       const result = await this._loadResource('invitations', () =>
-        staffResources.invitations.list(query),
+        fetchAllResources((page) => staffResources.invitations.list({ ...query, page })),
       )
-      this.invitations = Array.isArray(result) ? result : (result?.data ?? [])
+      this.invitations = result.items
       return this.orgInvitations
     },
 
@@ -945,9 +945,9 @@ export const useAppStore = defineStore('app', {
 
     async loadPersonalAccessTokens() {
       const result = await this._loadResource('personalAccessTokens', () =>
-        staffResources.personalAccessTokens.list(),
+        fetchAllResources((page) => staffResources.personalAccessTokens.list({ page })),
       )
-      this.personal_access_tokens = Array.isArray(result) ? result : (result?.data ?? [])
+      this.personal_access_tokens = result.items
       return this.personal_access_tokens
     },
 
@@ -978,6 +978,11 @@ export const useAppStore = defineStore('app', {
         users: () => this.loadUsers(),
         roles: () => this.loadRoles(),
         expenses: () => this.loadExpenses(),
+        invitations: () => this.loadInvitations(),
+        rentCharges: () => this.loadRentCharges(),
+        vacantUnits: () => this.loadVacantUnits(),
+        paymentMethods: () => this.loadPaymentMethods(),
+        documentCategories: () => this.loadDocumentCategories(),
         notifications: () => this.loadNotifications(),
         auditEvents: () => this.loadAuditEvents(),
       }
@@ -1041,17 +1046,17 @@ export const useAppStore = defineStore('app', {
 
     async loadRentRevisions(leaseId) {
       const result = await this._loadResource('rentRevisions', () =>
-        staffResources.leases.rentRevisions(leaseId),
+        fetchAllResources((page) => staffResources.leases.rentRevisions(leaseId, { page })),
       )
-      this.lease_rent_revisions = Array.isArray(result) ? result : (result?.data ?? [])
+      this.lease_rent_revisions = result.items
       return this.lease_rent_revisions
     },
 
     async loadMaintenanceComments(requestId) {
       const result = await this._loadResource('maintenanceComments', () =>
-        staffResources.maintenance.comments(requestId),
+        fetchAllResources((page) => staffResources.maintenance.comments(requestId, { page })),
       )
-      const items = Array.isArray(result) ? result : (result?.data ?? [])
+      const items = result.items
       this.maintenance_request_comments = [
         ...this.maintenance_request_comments.filter((c) => c.maintenance_request_id !== requestId),
         ...items.map((c) => ({ ...c, maintenance_request_id: requestId })),

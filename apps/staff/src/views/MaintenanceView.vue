@@ -75,8 +75,8 @@ watch(selected, (request) => {
 
 async function setStatus(status) {
   if (!selected.value) return
-  if (await runAction(() => store.updateMaintenanceStatus(selected.value.id, status), 'maintenance.moved', 'info')) {
-    notify(t('maintenance.moved', { status: t(`status.${status}`) }))
+  if (await runAction(() => store.updateMaintenanceStatus(selected.value.id, status))) {
+    notify(t('maintenance.moved', { status: t(`status.${status}`) }), 'info')
   }
 }
 async function addComment() {

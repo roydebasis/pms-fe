@@ -14,6 +14,9 @@ const list = {
   notifications: vi.fn(),
   auditEvents: vi.fn(),
   paymentMethods: vi.fn(),
+  invitations: vi.fn(),
+  rentCharges: vi.fn(),
+  vacantUnits: vi.fn(),
 }
 const availablePermissions = vi.fn()
 const categories = vi.fn()
@@ -34,6 +37,9 @@ vi.mock('@zoniq/shared/api', () => ({
     notifications: { list: list.notifications },
     auditEvents: { list: list.auditEvents },
     paymentMethods: { list: list.paymentMethods },
+    invitations: { list: list.invitations },
+    rentCharges: { list: list.rentCharges },
+    vacantUnits: { list: list.vacantUnits },
     documents: { categories },
     dashboard: { summary },
     organizations: { activate },
@@ -126,5 +132,18 @@ describe('API-backed load actions', () => {
     await store.setOrganization(5)
     expect(activate).toHaveBeenCalledWith(5)
     expect(store.activeOrganizationId).toBe(5)
+  })
+
+  it('reloads invitations and rent charges when switching organization', async () => {
+    const store = useAppStore()
+    store.activeOrganizationId = 1
+    await store.loadInvitations()
+    await store.loadRentCharges()
+    expect(list.invitations).toHaveBeenCalledTimes(1)
+    expect(list.rentCharges).toHaveBeenCalledTimes(1)
+
+    await store.setOrganization(5)
+    expect(list.invitations).toHaveBeenCalledTimes(2)
+    expect(list.rentCharges).toHaveBeenCalledTimes(2)
   })
 })
