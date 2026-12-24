@@ -29,6 +29,10 @@ const showRole = ref(false)
 const roleForm = ref({ role_id: null })
 const showEdit = ref(false)
 const editForm = ref({ name: '', email: '', phone: '' })
+const statusForm = ref('active')
+
+const statusOptions = ['active', 'inactive', 'suspended']
+watch(selected, (user) => { if (user) statusForm.value = user.status ?? 'active' })
 const form = ref({ name: '', email: '', password: '', password_confirmation: '', role: 'property_manager' })
 
 const teamRoles = ['admin', 'property_manager', 'maintenance', 'accountant', 'viewer']
@@ -99,6 +103,15 @@ function openEditUser(user) {
     phone: user.phone ?? '',
   }
   showEdit.value = true
+}
+
+async function saveStatus() {
+  if (!selected.value || statusForm.value === selected.value.status) return
+  const ok = await runAction(
+    () => store.updateUserStatus(selected.value.id, statusForm.value),
+    'users.statusUpdated',
+  )
+  if (ok) selected.value = { ...selected.value, status: statusForm.value }
 }
 
 async function saveEditUser() {
@@ -255,6 +268,10 @@ function setPage(page) {
         </div>
       </template>
       <template #footer>
+        <select v-model="statusForm" class="select" :aria-label="t('users.changeStatus')">
+          <option v-for="status in statusOptions" :key="status" :value="status">{{ t(`status.${status}`) }}</option>
+        </select>
+        <button class="btn" type="button" :disabled="!selected || statusForm === selected.status" @click="saveStatus">{{ t('common.save') }}</button>
         <button class="btn" @click="selected = null">{{ t('common.close') }}</button>
         <button class="btn" type="button" @click="openEditUser(selected)"><Pencil :size="14" /> {{ t('users.editUser') }}</button>
         <button class="btn btn-danger" type="button" @click="removeUser(selected)"><Trash2 :size="14" /> {{ t('users.deleteUser') }}</button>

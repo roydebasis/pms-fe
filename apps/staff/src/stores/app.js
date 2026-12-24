@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { hydrateSessionFromApi } from '@/composables/useAuth'
 import { i18n } from '@zoniq/shared/i18n'
 import { staffResources } from '@zoniq/shared/api'
 import { setDisplayCurrency } from '@zoniq/shared/utils/format'
@@ -909,6 +910,37 @@ export const useAppStore = defineStore('app', {
       }
     },
 
+    async createOrganization(payload) {
+      const created = await staffResources.organizations.create(payload)
+      await hydrateSessionFromApi()
+      return created
+    },
+
+    async updateOrganization(id, payload) {
+      const updated = await staffResources.organizations.update(id, payload)
+      await hydrateSessionFromApi()
+      return updated
+    },
+
+    async loadPersonalAccessTokens() {
+      const result = await this._loadResource('personalAccessTokens', () =>
+        staffResources.personalAccessTokens.list(),
+      )
+      this.personal_access_tokens = Array.isArray(result) ? result : (result?.data ?? [])
+      return this.personal_access_tokens
+    },
+
+    async createPersonalAccessToken(payload) {
+      const created = await staffResources.personalAccessTokens.create(payload)
+      await this.loadPersonalAccessTokens()
+      return created
+    },
+
+    async revokePersonalAccessToken(id) {
+      await staffResources.personalAccessTokens.remove(id)
+      await this.loadPersonalAccessTokens()
+    },
+
     async setOrganization(id) {
       await staffResources.organizations.activate(id)
       this.activeOrganizationId = id
@@ -1078,6 +1110,11 @@ export const useAppStore = defineStore('app', {
 
     async assignUserRole(userId, roleId) {
       await staffResources.users.setRole(userId, { role_id: roleId })
+      await this.loadUsers()
+    },
+
+    async updateUserStatus(userId, status) {
+      await staffResources.users.setStatus(userId, status)
       await this.loadUsers()
     },
 

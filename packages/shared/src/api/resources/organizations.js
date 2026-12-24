@@ -1,6 +1,8 @@
-// Staff path: activate the organization carried by the current token.
+// Staff paths: create/update organizations and activate the org on the token.
 export function createStaffOrganizationsResource(api) {
   return {
+    create: (body) => api.post('/organizations', body),
+    update: (id, body) => api.put(`/organizations/${id}`, body),
     activate: (id) => api.post(`/organizations/${id}/activate`),
   }
 }

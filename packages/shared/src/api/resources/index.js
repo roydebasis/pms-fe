@@ -25,6 +25,7 @@ import {
   createStaffOrganizationsResource,
 } from './organizations'
 import { createPaymentMethodsResource } from './paymentMethods'
+import { createPersonalAccessTokensResource } from './personalAccessTokens'
 import { createRenterPaymentsResource, createStaffPaymentsResource } from './payments'
 import { createRenterLeasesResource } from './renterLeases'
 import { createPlatformResource } from './platform'
@@ -63,6 +64,7 @@ export function createStaffResources(api) {
     auditEvents: createAuditEventsResource(api),
     paymentMethods: createPaymentMethodsResource(api),
     invitations: createStaffInvitationsResource(api),
+    personalAccessTokens: createPersonalAccessTokensResource(api),
   }
 }
 

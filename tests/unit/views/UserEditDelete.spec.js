@@ -16,6 +16,7 @@ const store = {
   updateUser: vi.fn().mockResolvedValue({}),
   deleteUser: vi.fn().mockResolvedValue({}),
   assignUserRole: vi.fn().mockResolvedValue({}),
+  updateUserStatus: vi.fn().mockResolvedValue({}),
   createUser: vi.fn().mockResolvedValue({}),
 }
 
@@ -85,5 +86,17 @@ describe('UsersView edit and delete', () => {
 
     expect(window.confirm).toHaveBeenCalledWith('users.removeConfirm')
     expect(store.deleteUser).toHaveBeenCalledWith(3)
+  })
+
+  it('changes user status from the pinned enum', async () => {
+    const wrapper = render()
+    await flushPromises()
+    await wrapper.find('tbody tr').trigger('click')
+    await flushPromises()
+    await wrapper.find('.drawer select').setValue('suspended')
+    await wrapper.findAll('.drawer button').find((b) => b.text() === 'common.save').trigger('click')
+    await flushPromises()
+
+    expect(store.updateUserStatus).toHaveBeenCalledWith(3, 'suspended')
   })
 })

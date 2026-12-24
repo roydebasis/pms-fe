@@ -210,7 +210,7 @@ export function mapUser(dto, organizationId) {
     phone: dto.phone ?? '',
     is_platform_admin: false,
     role: roles[0] ?? null,
-    status: 'active',
+    status: dto.status ?? 'active',
     avatar_color: null,
     avatar_path: dto.avatar_path ?? null,
   }

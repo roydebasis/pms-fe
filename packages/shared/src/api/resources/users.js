@@ -1,4 +1,4 @@
-// Paths: staff /users and /users/{targetUser}/role.
+// Paths: staff /users, /users/{targetUser}/role and /users/{targetUser}/status.
 export function createUsersResource(api) {
   return {
     list: (query) => api.get('/users', { query, withMeta: true }),
@@ -8,5 +8,6 @@ export function createUsersResource(api) {
     patch: (id, body) => api.patch(`/users/${id}`, body),
     remove: (id) => api.delete(`/users/${id}`),
     setRole: (id, body) => api.post(`/users/${id}/role`, body),
+    setStatus: (id, status) => api.patch(`/users/${id}/status`, { status }),
   }
 }

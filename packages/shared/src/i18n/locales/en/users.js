@@ -50,6 +50,8 @@ export default {
     enterValid: 'Enter a valid name and email address',
     userInvited: 'User invited to the workspace',
     changeRole: 'Change role',
+    changeStatus: 'Change status',
+    statusUpdated: 'User status updated',
     selectRole: 'Select a role',
     roleRequired: 'Choose a role first.',
     roleAssigned: 'Role assigned',
