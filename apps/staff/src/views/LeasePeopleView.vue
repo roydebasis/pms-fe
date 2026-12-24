@@ -2,8 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Plus, Pencil, Trash2, Search } from 'lucide-vue-next'
+import { Plus, Pencil, Trash2, Search, Upload, Download } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import { openSignedUrl } from '@zoniq/shared/api/signedUrl'
 import PageState from '@zoniq/shared/components/PageState.vue'
 import BaseModal from '@zoniq/shared/components/BaseModal.vue'
 import DetailDrawer from '@zoniq/shared/components/DetailDrawer.vue'
@@ -175,6 +176,22 @@ watch([selected, tab], async ([person, activeTab]) => {
     occupantDoc.value = await store.loadOccupantDocument(leaseId.value, person.id).catch(() => null)
   })
 })
+
+async function uploadDocument(event) {
+  const file = event.target.files?.[0]
+  if (!file || !selected.value) return
+  const formData = new FormData()
+  formData.append('file', file)
+  await runAction(async () => {
+    occupantDoc.value = await store.uploadOccupantDocument(leaseId.value, selected.value.id, formData)
+  }, 'leasePeople.documentUploaded')
+  event.target.value = ''
+}
+
+function downloadDocument() {
+  const url = occupantDoc.value?.document_url || occupantDoc.value?.url
+  if (!openSignedUrl(url)) notify(t('leasePeople.documentNone'), 'error')
+}
 </script>
 
 <template>
@@ -276,7 +293,23 @@ watch([selected, tab], async ([person, activeTab]) => {
             <span class="detail-key">{{ t('leasePeople.documentNumber') }}</span>
             <span class="detail-val">{{ occupantDoc.document_number || '—' }}</span>
           </div>
+          <div v-if="occupantDoc.document?.original_name" class="detail-row">
+            <span class="detail-key">{{ t('leasePeople.documentFileName') }}</span>
+            <span class="detail-val">{{ occupantDoc.document.original_name }}</span>
+          </div>
         </div>
+      </div>
+      <div v-if="selected && isOccupant" class="row gap-8" style="margin-top: 12px">
+        <label class="btn btn-sm">
+          <Upload :size="13" /> {{ t('leasePeople.documentUpload') }}
+          <input class="visually-hidden" type="file" accept=".pdf,.jpg,.jpeg,.png" @change="uploadDocument" />
+        </label>
+        <button
+          v-if="occupantDoc?.document_url || occupantDoc?.url"
+          class="btn btn-sm"
+          type="button"
+          @click="downloadDocument"
+        ><Download :size="13" /> {{ t('leasePeople.documentDownload') }}</button>
       </div>
       <template #footer><button class="btn" type="button" @click="selected = null">{{ t('common.close') }}</button></template>
     </DetailDrawer>
@@ -328,5 +361,6 @@ watch([selected, tab], async ([person, activeTab]) => {
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .field-check { display: flex; align-items: center; gap: 10px; }
 .drawer-section { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } .page-header { flex-direction: column; align-items: flex-start; } }
 </style>

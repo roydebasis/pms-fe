@@ -26,6 +26,7 @@ import {
 } from './organizations'
 import { createPaymentMethodsResource } from './paymentMethods'
 import { createPersonalAccessTokensResource } from './personalAccessTokens'
+import { createRenterPreferencesResource, createStaffPreferencesResource } from './preferences'
 import { createRenterPaymentsResource, createStaffPaymentsResource } from './payments'
 import { createRenterLeasesResource } from './renterLeases'
 import { createPlatformResource } from './platform'
@@ -65,6 +66,7 @@ export function createStaffResources(api) {
     paymentMethods: createPaymentMethodsResource(api),
     invitations: createStaffInvitationsResource(api),
     personalAccessTokens: createPersonalAccessTokensResource(api),
+    preferences: createStaffPreferencesResource(api),
   }
 }
 
@@ -81,6 +83,7 @@ export function createRenterResources(api) {
     avatars: createRenterAvatarsResource(api),
     auditEvents: createAuditEventsResource(api),
     paymentMethods: createPaymentMethodsResource(api),
+    preferences: createRenterPreferencesResource(api),
   }
 }
 

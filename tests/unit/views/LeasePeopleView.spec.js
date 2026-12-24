@@ -12,7 +12,8 @@ const store = reactive({
   loadLeases: vi.fn().mockResolvedValue([]),
   loadOccupants: vi.fn().mockResolvedValue([]),
   loadGuarantors: vi.fn().mockResolvedValue([]),
-  loadOccupantDocument: vi.fn().mockResolvedValue({ occupant_id: '1', document_type: 'nid', document_number: '12345' }),
+  loadOccupantDocument: vi.fn().mockResolvedValue({ occupant_id: '1', document_type: 'nid', document_number: '12345', document_url: 'https://signed.test/doc' }),
+  uploadOccupantDocument: vi.fn().mockResolvedValue({ occupant_id: '1', document_url: 'https://signed.test/doc' }),
   createOccupant: vi.fn().mockResolvedValue({}),
   updateOccupant: vi.fn().mockResolvedValue({}),
   removeOccupant: vi.fn().mockResolvedValue({}),
@@ -99,5 +100,26 @@ describe('LeasePeopleView', () => {
       name: 'New Person', phone: '01700000009',
     }))
     expect(store.createOccupant).toHaveBeenCalledWith(7, expect.not.objectContaining({ organization_id: expect.anything() }))
+  })
+
+  it('uploads and opens an occupant document from the drawer', async () => {
+    const open = vi.fn()
+    vi.stubGlobal('window', { ...globalThis.window, open })
+    const wrapper = render()
+    await flushPromises()
+    await wrapper.find('tbody tr').trigger('click')
+    await flushPromises()
+
+    const file = new File(['pdf'], 'doc.pdf', { type: 'application/pdf' })
+    const input = wrapper.find('input[type="file"]')
+    Object.defineProperty(input.element, 'files', { value: [file] })
+    await input.trigger('change')
+    await flushPromises()
+
+    expect(store.uploadOccupantDocument).toHaveBeenCalledWith(7, 1, expect.any(FormData))
+    expect(wrapper.text()).toContain('leasePeople.documentDownload')
+    await wrapper.findAll('button').find((b) => b.text().includes('leasePeople.documentDownload')).trigger('click')
+    expect(open).toHaveBeenCalledWith('https://signed.test/doc', '_blank', 'noopener')
+    vi.unstubAllGlobals()
   })
 })

@@ -57,6 +57,7 @@ function createInitialState() {
     expenses: [],
     notifications: [],
     invitations: [],
+    notification_preferences: null,
     audit_events: [],
     report: null,
     activeOrganizationId: null,
@@ -731,6 +732,12 @@ export const useAppStore = defineStore('app', {
       await this.loadLeases()
     },
 
+    async uploadOccupantDocument(leaseId, occupantId, formData) {
+      const created = await staffResources.leases.uploadOccupantDocument(leaseId, occupantId, formData)
+      const refreshed = await this.loadOccupantDocument(leaseId, occupantId).catch(() => null)
+      return { ...created, ...refreshed }
+    },
+
     async userAvatar(userId) {
       return staffResources.avatars.userAvatar(userId)
     },
@@ -862,6 +869,20 @@ export const useAppStore = defineStore('app', {
       await this.loadInvitations()
     },
 
+    async loadNotificationPreferences(userId) {
+      const result = await this._loadResource('notificationPreferences', () =>
+        staffResources.preferences.get(userId),
+      )
+      this.notification_preferences = result ?? null
+      return this.notification_preferences
+    },
+
+    async updateNotificationPreferences(userId, payload) {
+      const updated = await staffResources.preferences.update(userId, payload)
+      this.notification_preferences = updated ?? payload
+      return this.notification_preferences
+    },
+
     async loadNotifications(query = {}) {
       const result = await this._loadResource('notifications', () =>
         fetchAllResources((page) => staffResources.notifications.list({ ...query, page })),
@@ -973,6 +994,12 @@ export const useAppStore = defineStore('app', {
     async rejectProposal(id) {
       await staffResources.proposals.reject(id)
       await Promise.all([this.loadProposals(), this.loadDashboard()])
+    },
+
+    async createProposal(payload) {
+      const created = await staffResources.proposals.create(payload)
+      await Promise.all([this.loadProposals(), this.loadDashboard()])
+      return created
     },
 
     async recordPayment(chargeId, amount, method = 'bank_transfer') {

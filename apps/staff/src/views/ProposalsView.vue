@@ -2,7 +2,7 @@
 import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Check, X, TrendingUp, Clock, CalendarClock, ArrowUpRight, Search, FileCheck2, SlidersHorizontal } from 'lucide-vue-next'
+import { Check, X, TrendingUp, Clock, CalendarClock, ArrowUpRight, Search, FileCheck2, SlidersHorizontal, Plus } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
 import PageState from '@zoniq/shared/components/PageState.vue'
 import PaginationBar from '@zoniq/shared/components/PaginationBar.vue'
@@ -10,6 +10,7 @@ import { runAction } from '@zoniq/shared/composables/useAction'
 import StatCard from '@zoniq/shared/components/StatCard.vue'
 import StatusBadge from '@zoniq/shared/components/StatusBadge.vue'
 import DetailDrawer from '@zoniq/shared/components/DetailDrawer.vue'
+import BaseModal from '@zoniq/shared/components/BaseModal.vue'
 import { currency, formatDate, formatShortDate, initials, relativeDate } from '@zoniq/shared/utils/format'
 import { notify } from '@zoniq/shared/composables/useUi'
 
@@ -24,6 +25,25 @@ const tab = ref('all')
 const search = ref(route.query.q || '')
 watch(() => route.query.q, (value) => { search.value = value || '' })
 const selected = ref(null)
+const showCreate = ref(false)
+const form = ref({ lease_id: '', proposed_rent: '', note: '' })
+
+async function saveProposal() {
+  if (!form.value.lease_id || !form.value.proposed_rent) {
+    notify(t('proposals.required'), 'error')
+    return
+  }
+  const payload = {
+    lease_id: Number(form.value.lease_id),
+    proposed_rent: Number(form.value.proposed_rent),
+    note: form.value.note.trim() || null,
+  }
+  const ok = await runAction(() => store.createProposal(payload), 'proposals.createdNotice')
+  if (ok) {
+    showCreate.value = false
+    form.value = { lease_id: '', proposed_rent: '', note: '' }
+  }
+}
 
 const advancedOpen = ref(false)
 const residentQuery = ref('')
@@ -194,9 +214,14 @@ function setPage(page) {
         <h1 class="page-title">{{ t('proposals.title') }}</h1>
         <p class="page-subtitle">{{ t('proposals.subtitle') }}</p>
       </div>
-      <div class="summary-pill">
-        <TrendingUp :size="16" />
-        <div class="col"><strong>{{ currency(summary.potential) }}</strong><small>{{ t('proposals.potentialUplift') }}</small></div>
+      <div class="row gap-10">
+        <div class="summary-pill">
+          <TrendingUp :size="16" />
+          <div class="col"><strong>{{ currency(summary.potential) }}</strong><small>{{ t('proposals.potentialUplift') }}</small></div>
+        </div>
+        <button class="btn btn-primary" type="button" @click="showCreate = true">
+          <Plus :size="15" /> {{ t('proposals.newProposal') }}
+        </button>
       </div>
     </div>
 
@@ -364,6 +389,29 @@ function setPage(page) {
         </template>
       </template>
     </DetailDrawer>
+    <BaseModal :open="showCreate" :title="t('proposals.newProposal')" @close="showCreate = false">
+      <div class="form-grid">
+        <div class="field">
+          <label class="field-label">{{ t('proposals.selectLease') }}</label>
+          <select v-model="form.lease_id" class="select">
+            <option value="">{{ t('proposals.selectLease') }}</option>
+            <option v-for="lease in store.orgLeases" :key="lease.id" :value="lease.id">#{{ lease.id }}</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">{{ t('proposals.proposedRent') }}</label>
+          <input v-model="form.proposed_rent" class="input" type="number" min="0" step="0.01" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1">
+          <label class="field-label">{{ t('proposals.note') }}</label>
+          <textarea v-model="form.note" class="textarea"></textarea>
+        </div>
+      </div>
+      <template #footer>
+        <button class="btn" type="button" @click="showCreate = false">{{ t('common.cancel') }}</button>
+        <button class="btn btn-primary" type="button" @click="saveProposal">{{ t('proposals.newProposal') }}</button>
+      </template>
+    </BaseModal>
     <PaginationBar :meta="store.apiMeta('proposals')" :model-value="Number(route.query.page) || 1" @update:model-value="setPage" />
   </div>
 </template>
@@ -387,5 +435,7 @@ function setPage(page) {
 .compare div { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .compare span { font-size: 11px; }
 .compare strong { font-size: 19px; letter-spacing: -0.03em; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 900px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
 </style>

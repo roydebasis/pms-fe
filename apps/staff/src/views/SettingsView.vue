@@ -1,8 +1,9 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Building2, Sun, Moon, Check, Bell, KeyRound, Plus, Pencil, Trash2, Copy } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
+import { currentUser } from '@/composables/useAuth'
 import { formatDate } from '@zoniq/shared/utils/format'
 import { theme, toggleTheme, notify } from '@zoniq/shared/composables/useUi'
 import { usePageLoad } from '@zoniq/shared/composables/usePageLoad'
@@ -20,6 +21,37 @@ const workspaceForm = ref(emptyWorkspace())
 const showToken = ref(false)
 const tokenForm = ref({ name: '' })
 const issuedToken = ref('')
+const targetUserId = computed(() => currentUser.value?.id ?? null)
+const prefsForm = ref(emptyPrefs())
+
+function emptyPrefs() {
+  return {
+    channels: { email: true, sms: false, push: true },
+    categories: { rent_due: true, maintenance_updates: true, announcements: true },
+  }
+}
+
+function applyPrefs(data) {
+  prefsForm.value = {
+    channels: { ...emptyPrefs().channels, ...(data?.channels ?? {}) },
+    categories: { ...emptyPrefs().categories, ...(data?.categories ?? {}) },
+  }
+}
+
+async function savePrefs() {
+  if (!targetUserId.value) return
+  const ok = await runAction(
+    () => store.updateNotificationPreferences(targetUserId.value, prefsForm.value),
+    'settings.prefsSaved',
+  )
+  if (ok) applyPrefs(store.notification_preferences)
+}
+
+watch(targetUserId, async (id) => {
+  if (!id) return
+  const ok = await runAction(() => store.loadNotificationPreferences(id))
+  if (ok && store.notification_preferences) applyPrefs(store.notification_preferences)
+}, { immediate: true })
 
 function emptyWorkspace() {
   return { name: '', billing_email: '', display_currency: '' }
@@ -137,9 +169,21 @@ usePageLoad({ personalAccessTokens: () => store.loadPersonalAccessTokens() })
           </button>
         </div>
         <div class="divider" style="margin: 20px 0"></div>
-        <div class="row justify-between">
-          <div class="row gap-10"><Bell :size="17" class="muted" /><div class="col"><strong style="font-size: 12.5px">{{ t('settings.activityNotifications') }}</strong><small class="subtle">{{ t('settings.activityHint') }}</small></div></div>
-          <span class="badge badge-success">{{ t('settings.enabled') }}</span>
+        <div v-if="targetUserId" class="prefs-block">
+          <div class="row gap-10"><Bell :size="17" class="muted" /><div class="col"><strong style="font-size: 12.5px">{{ t('settings.notificationPrefsTitle') }}</strong><small class="subtle">{{ t('settings.notificationPrefsHint') }}</small></div></div>
+          <div class="pref-group">
+            <strong class="pref-heading">{{ t('settings.channels') }}</strong>
+            <label class="pref-check"><input v-model="prefsForm.channels.email" type="checkbox" /> {{ t('settings.channelEmail') }}</label>
+            <label class="pref-check"><input v-model="prefsForm.channels.sms" type="checkbox" /> {{ t('settings.channelSms') }}</label>
+            <label class="pref-check"><input v-model="prefsForm.channels.push" type="checkbox" /> {{ t('settings.channelPush') }}</label>
+          </div>
+          <div class="pref-group">
+            <strong class="pref-heading">{{ t('settings.categories') }}</strong>
+            <label class="pref-check"><input v-model="prefsForm.categories.rent_due" type="checkbox" /> {{ t('settings.categoryRentDue') }}</label>
+            <label class="pref-check"><input v-model="prefsForm.categories.maintenance_updates" type="checkbox" /> {{ t('settings.categoryMaintenanceUpdates') }}</label>
+            <label class="pref-check"><input v-model="prefsForm.categories.announcements" type="checkbox" /> {{ t('settings.categoryAnnouncements') }}</label>
+          </div>
+          <button class="btn btn-sm btn-primary" type="button" @click="savePrefs">{{ t('common.save') }}</button>
         </div>
       </section>
     </div>
@@ -245,6 +289,10 @@ usePageLoad({ personalAccessTokens: () => store.loadPersonalAccessTokens() })
 .token-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .token-row .input { flex: 1; min-width: 200px; }
 .row-actions { display: flex; gap: 4px; justify-content: flex-end; }
+.prefs-block { display: flex; flex-direction: column; gap: 12px; }
+.pref-group { display: flex; flex-direction: column; gap: 7px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; }
+.pref-heading { font-size: 12px; }
+.pref-check { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-muted); }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 900px) { .settings-grid { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }

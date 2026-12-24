@@ -19,6 +19,8 @@ export function createLeasesResource(api) {
       api.delete(`/leases/${leaseId}/occupants/${occupantId}`),
     occupantDocument: (leaseId, occupantId) =>
       api.get(`/leases/${leaseId}/occupants/${occupantId}/document`),
+    uploadOccupantDocument: (leaseId, occupantId, formData) =>
+      api.post(`/leases/${leaseId}/occupants/${occupantId}/document`, formData),
 
     listGuarantors: (leaseId, query) =>
       api.get(`/leases/${leaseId}/guarantors`, { query, withMeta: true }),

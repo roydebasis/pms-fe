@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { ref } from 'vue'
 
 const store = {
   currentOrganization: {
@@ -17,6 +18,9 @@ const store = {
   updateOrganization: vi.fn().mockResolvedValue({}),
   createPersonalAccessToken: vi.fn().mockResolvedValue({ token: 'secret-raw-token' }),
   revokePersonalAccessToken: vi.fn().mockResolvedValue({}),
+  notification_preferences: null,
+  loadNotificationPreferences: vi.fn().mockResolvedValue(null),
+  updateNotificationPreferences: vi.fn().mockResolvedValue({}),
 }
 
 vi.mock('@/stores/app', () => ({ useAppStore: () => store }))
@@ -24,6 +28,7 @@ vi.mock('vue-router', async () => {
   const actual = await vi.importActual('vue-router')
   return { ...actual, useRoute: () => ({ query: {} }) }
 })
+vi.mock('@/composables/useAuth', () => ({ currentUser: ref({ id: 9 }) }))
 vi.mock('vue-i18n', async () => {
   const actual = await vi.importActual('vue-i18n')
   return { ...actual, useI18n: () => ({ t: (key) => key }) }
@@ -108,5 +113,21 @@ describe('SettingsView workspace and PAT management', () => {
 
     expect(window.confirm).toHaveBeenCalledWith('settings.patRevokeConfirm')
     expect(store.revokePersonalAccessToken).toHaveBeenCalledWith(5)
+  })
+
+  it('loads and saves staff notification preferences', async () => {
+    const wrapper = render()
+    await flushPromises()
+    expect(store.loadNotificationPreferences).toHaveBeenCalledWith(9)
+
+    const checkboxes = wrapper.findAll('.pref-check input')
+    await checkboxes[0].setValue(false)
+    await wrapper.findAll('button').find((b) => b.text() === 'common.save').trigger('click')
+    await flushPromises()
+
+    expect(store.updateNotificationPreferences).toHaveBeenCalledWith(9, {
+      channels: { email: false, sms: false, push: true },
+      categories: { rent_due: true, maintenance_updates: true, announcements: true },
+    })
   })
 })

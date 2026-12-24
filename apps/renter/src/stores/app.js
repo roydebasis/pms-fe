@@ -5,6 +5,7 @@ const empty = () => ({
   loaded: {}, loading: {}, error: {}, meta: {},
   dashboard: null, leases: [], ledger: [], payments: [], paymentMethods: [],
   notifications: [], maintenance: [], maintenanceComments: {}, documents: [], invitations: [], auditEvents: [],
+  notificationPreferences: null,
   leaseDocuments: [],
 })
 
@@ -65,6 +66,16 @@ export const useRenterStore = defineStore('renter', {
     async markAllNotificationsRead() {
       await renterResources.notifications.readAll()
       await this.loadNotifications()
+    },
+    async loadNotificationPreferences() {
+      const data = await this.load('notificationPreferences', () => renterResources.preferences.get())
+      this.notificationPreferences = data ?? null
+      return this.notificationPreferences
+    },
+    async updateNotificationPreferences(payload) {
+      const updated = await renterResources.preferences.update(payload)
+      this.notificationPreferences = updated ?? payload
+      return this.notificationPreferences
     },
     async loadMaintenance() {
       const data = await this.load('maintenance', () => renterResources.maintenance.list())
