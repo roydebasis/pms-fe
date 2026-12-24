@@ -13,7 +13,7 @@ import { createDashboardResource, createRenterDashboardResource } from './dashbo
 import { createRenterDocumentsResource, createStaffDocumentsResource } from './documents'
 import { createExpensesResource } from './expenses'
 import { createIdentityDocumentsResource } from './identityDocuments'
-import { createRenterInvitationsResource } from './invitations'
+import { createRenterInvitationsResource, createStaffInvitationsResource } from './invitations'
 import { createLeasesResource } from './leases'
 import {
   createRenterMaintenanceResource,
@@ -62,6 +62,7 @@ export function createStaffResources(api) {
     reports: createReportsResource(api),
     auditEvents: createAuditEventsResource(api),
     paymentMethods: createPaymentMethodsResource(api),
+    invitations: createStaffInvitationsResource(api),
   }
 }
 

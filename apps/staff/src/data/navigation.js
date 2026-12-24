@@ -6,6 +6,7 @@ import {
   Users,
   Receipt,
   CreditCard,
+  MailPlus,
   TrendingUp,
   Wallet,
   BarChart3,
@@ -32,6 +33,7 @@ export const navGroups = [
       { labelKey: 'nav.units', to: '/units', icon: Home },
       { labelKey: 'nav.leases', to: '/leases', icon: FileText },
       { labelKey: 'nav.tenants', to: '/tenants', icon: Users },
+      { labelKey: 'nav.invitations', to: '/invitations', icon: MailPlus },
     ],
   },
   {

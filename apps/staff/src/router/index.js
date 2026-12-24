@@ -56,6 +56,12 @@ const routes = [
     meta: { titleKey: 'route.tenantsTitle', subtitleKey: 'route.tenantsSubtitle', groupKey: 'nav.portfolio' },
   },
   {
+    path: '/invitations',
+    name: 'invitations',
+    component: () => import('@/views/InvitationsView.vue'),
+    meta: { titleKey: 'route.invitationsTitle', subtitleKey: 'route.invitationsSubtitle', groupKey: 'nav.portfolio' },
+  },
+  {
     path: '/rent-charges',
     name: 'rent-charges',
     component: () => import('@/views/RentChargesView.vue'),

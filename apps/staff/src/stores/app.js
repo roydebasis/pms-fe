@@ -55,6 +55,7 @@ function createInitialState() {
     payment_methods: [],
     expenses: [],
     notifications: [],
+    invitations: [],
     audit_events: [],
     report: null,
     activeOrganizationId: null,
@@ -104,6 +105,9 @@ export const useAppStore = defineStore('app', {
     },
     orgUsers(state) {
       return state.users.filter((u) => u.organization_id === state.activeOrganizationId)
+    },
+    orgInvitations(state) {
+      return state.invitations.filter((i) => i.organization_id === state.activeOrganizationId)
     },
     orgProperties(state) {
       return state.properties.filter((p) => p.organization_id === state.activeOrganizationId)
@@ -830,6 +834,31 @@ export const useAppStore = defineStore('app', {
       )
       this.expenses = result.items.map((dto) => mapExpense(dto, this.activeOrganizationId))
       return this.expenses
+    },
+
+    async loadInvitations(query = {}) {
+      const result = await this._loadResource('invitations', () =>
+        staffResources.invitations.list(query),
+      )
+      this.invitations = Array.isArray(result) ? result : (result?.data ?? [])
+      return this.orgInvitations
+    },
+
+    async createInvitation(payload) {
+      const result = await staffResources.invitations.create(payload)
+      await this.loadInvitations()
+      return result
+    },
+
+    async resendInvitation(id) {
+      const result = await staffResources.invitations.resend(id)
+      await this.loadInvitations()
+      return result
+    },
+
+    async cancelInvitation(id) {
+      await staffResources.invitations.cancel(id)
+      await this.loadInvitations()
     },
 
     async loadNotifications(query = {}) {

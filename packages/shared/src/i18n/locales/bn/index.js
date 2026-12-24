@@ -25,6 +25,7 @@ import audit from './audit'
 import avatars from './avatars'
 import paymentMethods from './paymentMethods'
 import renter from './renter'
+import invitations from './invitations'
 import platform from './platform'
 
 export default {
@@ -41,6 +42,7 @@ export default {
   ...avatars,
   ...paymentMethods,
   ...renter,
+  ...invitations,
   ...platform,
   ...landing,
   ...auth,
