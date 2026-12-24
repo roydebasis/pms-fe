@@ -3,7 +3,7 @@ import { computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { LogOut } from 'lucide-vue-next'
-import { isAuthenticated, isLoggingOut, currentTenant, logout } from './composables/useAuth'
+import { isAuthenticated, isLoggingOut, currentTenant, hydrateSessionFromApi, logout } from './composables/useAuth'
 import { applyTheme, notify } from '@zoniq/shared/composables/useUi'
 
 const route = useRoute()
@@ -13,15 +13,24 @@ const isPublic = computed(() => route.meta.public === true)
 
 onMounted(applyTheme)
 
-watch(isAuthenticated, (value) => {
-  if (!value && !isLoggingOut.value && !isPublic.value) {
-    notify(t('errors.UNAUTHENTICATED'), 'error')
-    router.push({ name: 'renter-login' })
+watch(isAuthenticated, async (value) => {
+  if (!value) {
+    if (!isLoggingOut.value && !isPublic.value) {
+      notify(t('errors.UNAUTHENTICATED'), 'error')
+      router.push({ name: 'renter-login' })
+    }
+    return
   }
-})
+  // Re-hydrate the tenant identity from GET /auth/me after a hard reload.
+  try {
+    await hydrateSessionFromApi()
+  } catch {
+    // The API client clears the session on 401; no duplicate toast.
+  }
+}, { immediate: true })
 
-function signOut() {
-  logout()
+async function signOut() {
+  await logout()
   router.push({ name: 'renter-login' })
 }
 </script>

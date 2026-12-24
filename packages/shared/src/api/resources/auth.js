@@ -10,10 +10,12 @@ export function createStaffAuthResource(api) {
   }
 }
 
-// Paths: renter /auth/* (throttled register, signed verification link).
+// Paths: renter /auth/* (throttled register, signed verification link, /me, logout).
 export function createRenterAuthResource(api) {
   return {
     login: (body) => api.post('/auth/login', body),
+    me: () => api.get('/auth/me'),
+    logout: () => api.post('/auth/logout'),
     register: (body) => api.post('/auth/register', body),
     verifyTenant: (tenant, query) => api.get(`/auth/verify/${tenant}`, { query }),
   }
@@ -23,5 +25,6 @@ export function createRenterAuthResource(api) {
 export function createPlatformAuthResource(api) {
   return {
     login: (body) => api.post('/auth/login', body),
+    logout: () => api.post('/auth/logout'),
   }
 }

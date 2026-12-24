@@ -5,12 +5,14 @@ import { clearToken, getToken, setToken, setUnauthenticatedHandler } from '@zoni
 export const isAuthenticated = ref(Boolean(getToken('platform')))
 export const currentAdmin = ref(null)
 export const abilities = ref([])
+export const isLoggingOut = ref(false)
 
 function applySession(data) {
   if (!data?.token) return
   setToken('platform', data.token)
   currentAdmin.value = data.admin ?? null
   abilities.value = Array.isArray(data.abilities) ? data.abilities : []
+  isLoggingOut.value = false
   isAuthenticated.value = true
 }
 
@@ -46,11 +48,21 @@ export async function ensureSession() {
   return restoring
 }
 
-export function logout() {
+export function clearSession() {
   clearToken('platform')
   currentAdmin.value = null
   abilities.value = []
   isAuthenticated.value = false
 }
 
-setUnauthenticatedHandler(logout)
+export async function logout() {
+  isLoggingOut.value = true
+  try {
+    if (getToken('platform')) await platformResources.auth.logout()
+  } finally {
+    // Even a failed logout must not leave a usable token behind.
+    clearSession()
+  }
+}
+
+setUnauthenticatedHandler(clearSession)

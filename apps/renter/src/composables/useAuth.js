@@ -16,6 +16,14 @@ function applySession(data) {
   isAuthenticated.value = true
 }
 
+/** Re-hydrate tenant identity from GET /auth/me on a fresh page load. */
+export async function hydrateSessionFromApi() {
+  if (!getToken('renter')) return null
+  const data = await renterResources.auth.me()
+  currentTenant.value = data?.tenant ?? null
+  return data
+}
+
 export async function login({ email, password }) {
   const data = await renterResources.auth.login({ email, password })
   applySession(data)
@@ -35,11 +43,14 @@ export function clearSession() {
   verificationUrl.value = null
 }
 
-// No renter logout endpoint is pinned; clearing the local token is the only
-// supported action.
-export function logout() {
+export async function logout() {
   isLoggingOut.value = true
-  clearSession()
+  try {
+    if (getToken('renter')) await renterResources.auth.logout()
+  } finally {
+    // Even a failed logout must not leave a usable token behind.
+    clearSession()
+  }
 }
 
 setUnauthenticatedHandler(clearSession)

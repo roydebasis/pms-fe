@@ -3,7 +3,7 @@ import { computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { LogOut } from 'lucide-vue-next'
-import { isAuthenticated, currentAdmin, can, logout } from './composables/useAuth'
+import { isAuthenticated, isLoggingOut, currentAdmin, can, logout } from './composables/useAuth'
 import { applyTheme, notify } from '@zoniq/shared/composables/useUi'
 
 const route = useRoute()
@@ -14,14 +14,14 @@ const isPublic = computed(() => route.meta.public === true)
 onMounted(applyTheme)
 
 watch(isAuthenticated, (value) => {
-  if (!value && !isPublic.value) {
+  if (!value && !isLoggingOut.value && !isPublic.value) {
     notify(t('errors.UNAUTHENTICATED'), 'error')
     router.push({ name: 'platform-login' })
   }
 })
 
-function signOut() {
-  logout()
+async function signOut() {
+  await logout()
   router.push({ name: 'platform-login' })
 }
 </script>
