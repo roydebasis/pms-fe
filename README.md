@@ -8,25 +8,26 @@ A modern, responsive single-page application for property management, built with
 - **Properties** — grid/list views, search and filters, occupancy stats, resident avatars, and create/edit/delete flows via the pinned property endpoints.
 - **Units** — searchable, sortable inventory table with status/property filters, a detail drawer with maintenance history, and create/edit/delete flows via the pinned unit endpoints.
 - **Leases** — active agreements with increment modes, next-review dates, rent-revision history, related charges and a termination action backed by `POST /leases/{lease}/terminate`.
-- **Lease people** — occupants and guarantors by lease with create/edit/remove flows, identity types, occupant document details and portal-access flags.
+- **Lease people** — occupants and guarantors by lease with create/edit/remove flows, identity types, occupant document details, multipart document upload and signed download, and portal-access flags.
 - **Tenants** — resident profiles with lease details, outstanding balances, co-tenants and charge history.
+- **Invitations** — staff-side tenant invitations with creation, resend, cancel and one-time invitation token display; renter-side invitation accept/decline with consent.
 - **Rent charges** — API-backed invoice ledger with server-side search/status/resident/property/due-date/amount/preset filters, summary metrics, invoice creation, **record payment** and **resend invoice** from the detail drawer.
 - **Payments** — payment ledger with receipts, private proof upload/download, refunds and invoice resend from the pinned endpoints, a payment-method breakdown, and advanced filters for resident (name/email/mobile), method, year, month, date range, plus quick ranges.
 - **Properties, Units, Leases, Tenants, Rent charges and Rent proposals** — each has a collapsible advanced-filter panel for the most useful domain fields (rent/balance ranges, dates, occupancy, tenant contact details, and more), with an active-filter count and one-click clear.
-- **Rent proposals** — status tabs with API-backed **approve / decline** actions; the backend applies the rent change and the UI reloads the affected data.
+- **Rent proposals** — status tabs with API-backed **approve / decline** actions and manual proposal creation; the backend applies the rent change and the UI reloads the affected data.
 - **Expenses** — organization costs with category filters, create/edit/remove flows, private receipt upload and signed receipt links.
 - **Reports** — monthly income, income by property and income-vs-expense views with CSV/XLSX export.
 - **Audit, notifications and documents** — append-only activity timeline, in-app notification centre, typed lease documents with advisory checklist, property/tenant document uploads and signed downloads.
 - **Payment methods** — gateway catalogue with Stripe intent / SSLCommerz session creation from the pinned method's `gateway` field.
 - **Vacant units, identity documents and avatars** — vacancy tracking, private occupant identity files, and user/org images with initials fallback.
-- **Maintenance** — kanban board and list views, status transitions, comments and a new-request form.
-- **Users** — team members and residents with an invite form using the pinned registration fields, plus edit, delete and role-change actions backed by the pinned `/users/{targetUser}` endpoints.
+- **Maintenance** — kanban board and list views, status transitions, comment history and posting, and a new-request form.
+- **Users** — team members and residents with an invite form using the pinned registration fields, plus edit, delete, role-change and status-change (`active|inactive|suspended`) actions backed by the pinned `/users/{targetUser}` endpoints.
 - **Roles & permissions** — role cards with a live permission matrix, membership lists, and create/delete flows for custom roles via the pinned endpoints.
-- **Renter portal** - invite-token onboarding, signed email verification, F-37 re-login, leases/ledger, payments with SSLCommerz checkout and proof upload, payment-method catalogue, tenant and lease documents, maintenance with comments, notifications, invitation accept/decline with consent, avatar upload and an audit trail.
-- **Platform admin** - separate identity and login, `/me` re-hydration after reload, organization list and detail, plan create/edit/delete, support-grant create/revoke, every screen gated by `platform.*` abilities.
-- **Settings** — workspace details and light/dark appearance.
+- **Renter portal** - invite-token onboarding, signed email verification, F-37 re-login, `/auth/me` re-hydration, leases/ledger, payments with SSLCommerz checkout and proof upload, payment-method catalogue, tenant and lease documents, maintenance with comment history, notifications with editable preferences, invitation accept/decline with consent, avatar upload, audit trail and server-side sign-out.
+- **Platform admin** - separate identity and login, `/me` re-hydration after reload, organization list and detail, plan create/edit/delete, support-grant create/revoke, server-side sign-out, every screen gated by `platform.*` abilities.
+- **Settings** — workspace creation and editing, personal access token management (one-time raw token on creation), editable staff notification preferences, and light/dark appearance.
 
-Shared UI touches: collapsible mobile sidebar, global search with `/` keyboard shortcut, activity feed, organization switcher, toasts, loading/empty states, pagination and detail drawers/modals. Workspace creation, demo reset and personal access tokens have no pinned staff endpoint and are not exposed.
+Shared UI touches: collapsible mobile sidebar, global search with `/` keyboard shortcut, activity feed, organization switcher, toasts, loading/empty states, pagination and detail drawers/modals. Demo reset has no pinned endpoint and is not exposed.
 
 The topbar language menu switches between **English** (default) and **বাংলা (Bangla)**. The choice is stored in `localStorage` under `zoniq-locale` and applied to `<html lang>`. UI strings live in `src/i18n/locales/{en,bn}/`; API data values (names, addresses, emails) are deliberately left untranslated.
 
@@ -74,9 +75,9 @@ and no domain data in localStorage.
 
 - `.env.example` defines `VITE_API_BASE_URL` and the `OPENAPI_*` sync URLs.
   Copy it to `.env` and point it at a shared backend (for example `http://zoniq.test`).
-- `docs/api/openapi/` holds pinned OpenAPI specs for staff, renter, platform
-  and webhooks from `pms-be@f621c3f`; `docs/api/CONTRACT.md` records hashes and
-  source URLs.
+- `docs/api/openapi/` holds pinned OpenAPI specs for staff (87 paths), renter
+  (34), platform (12) and webhooks (5) from the `pms-be@ea1aab9` contract-gaps
+  closure release; `docs/api/CONTRACT.md` records hashes and source URLs.
 - `npm run api:sync` refreshes those files from the live URLs after a backend
   release — commit the result.
 - `docs/API_INTEGRATION.md` and `docs/api/_conventions.md` describe envelopes,
@@ -96,7 +97,7 @@ zoniq-ui/
 ├── package.json                # npm workspaces + CI/test scripts
 ├── vite.config.js              # Vitest config + "@" and "@zoniq/shared" aliases
 ├── apps/
-│   └── staff/                  # Staff app (landing, auth, 21 routes)
+│   └── staff/                  # Staff app (landing, auth, 23 gated routes)
 │       ├── index.html
 │       ├── vite.config.js
 │       └── src/

@@ -20,10 +20,10 @@ localStorage: token / zoniq-theme / zoniq-locale — no domain data
 ```
 
 - `packages/shared/src/api/` — one HTTP client per surface (`client.js`, `errors.js`, `token.js`, `index.js`), plus `resources/*.js` built only from pinned paths. All apps import the shared API directly.
-- API-only modules (Phase 4): Expenses, Reports, Audit, Notifications, Payment methods, Vacant units, Documents, Identity documents, Avatars and Lease people are live; each adds a route, nav entry, view, en/bn fragment and tests. Payment proof upload and refunds are wired into the existing Payments drawer, so they add no route or nav entry.
+- API-only modules (Phase 4): Expenses, Reports, Audit, Notifications, Payment methods, Vacant units, Documents, Identity documents, Avatars, Lease people and staff Tenant invitations are live; each adds a route, nav entry, view, en/bn fragment and tests. Payment proof upload and refunds are wired into the existing Payments drawer, so they add no route or nav entry. Contract-gap closures added rent revision history, maintenance comment history, user status, workspace create/edit, PATs, notification preferences and manual rent proposals without adding further routes.
 - `apps/staff/src/stores/app.js` — one store (`app`). `api` state tracks `loaded`/`loading`/`error`/`meta`/`links`; `packages/shared/src/stores/mappers.js` converts DTOs into the legacy entity shape. `load*` actions follow `?page=`, mutations call pinned endpoints, and getters stay org-scoped.
-- Three apps share `packages/shared`: `apps/staff` (staff token, 22 gated routes), `apps/renter` (tenant token: invite onboarding + F-37 login, dashboard, leases/ledger, payments with SSLCommerz checkout and proof upload, payment methods, tenant and lease documents, maintenance + comments, notifications, invitations, avatar, audit) and `apps/platform` (platform token: separate identity, `/me` re-hydration, organization list + detail, plan CRUD, support-grant create/revoke, all ability-gated). Each has its own router, store and token; no app imports another app's code. `apps/staff/src/App.vue` provides the shell, toast stack, theme application, `GET /auth/me` session re-hydration and session-loss redirect.
-- `apps/staff/src/router/index.js` — public routes (`/landing`, `/login`, `/signup`, marked `meta.public`) plus 22 gated app routes under `/dashboard` and beyond. App routes have `titleKey`, `subtitleKey`, `groupKey` metadata resolving through `route.*` / `nav.*` keys in `shell.js`. A `beforeEach` guard redirects signed-out users to `/login` and signed-in users away from the auth pages.
+- Three apps share `packages/shared`: `apps/staff` (staff token, 23 gated routes including tenant invitations), `apps/renter` (tenant token: invite onboarding + F-37 login, `/auth/me` re-hydration, dashboard, leases/ledger, payments with SSLCommerz checkout and proof upload, payment methods, tenant and lease documents, maintenance + comment history, notifications + editable preferences, invitations, avatar, audit, logout) and `apps/platform` (platform token: separate identity, `/me` re-hydration, organization list + detail, plan CRUD, support-grant create/revoke, logout, all ability-gated). Each has its own router, store and token; no app imports another app's code. `apps/staff/src/App.vue` provides the shell, toast stack, theme application, `GET /auth/me` session re-hydration and session-loss redirect.
+- `apps/staff/src/router/index.js` — public routes (`/landing`, `/login`, `/signup`, marked `meta.public`) plus 23 gated app routes under `/dashboard` and beyond. App routes have `titleKey`, `subtitleKey`, `groupKey` metadata resolving through `route.*` / `nav.*` keys in `shell.js`. A `beforeEach` guard redirects signed-out users to `/login` and signed-in users away from the auth pages.
 - `apps/staff/src/data/navigation.js` — sidebar groups and icons; must stay in sync with the router.
 - `packages/shared/src/styles/main.css` — design tokens (light + `html[data-mode="dark"]`) and shared primitives.
 - `packages/shared/src/styles/tailwind.css` — Tailwind v4 **theme + utilities only** (preflight deliberately omitted). Tokens from `main.css` are bridged via `@theme static inline`, and the `dark` variant is remapped to `[data-mode="dark"]` so it follows the app's theme toggle. Existing pages remain on hand-written CSS; utilities are available for new work.
@@ -33,7 +33,7 @@ localStorage: token / zoniq-theme / zoniq-locale — no domain data
 
 ### API-backed additions
 
-- `docs/api/openapi/*.json` — pinned OpenAPI documents for staff, renter, platform and webhooks, refreshed by `npm run api:sync` (see `docs/api/CONTRACT.md`). Re-synced 2026-12-02 from `pms-be@f621c3f` (F-37 login plus the F-38 fix; no schema delta, still staff 74 / renter 33 / platform 11 / webhooks 5 paths).
+- `docs/api/openapi/*.json` — pinned OpenAPI documents for staff, renter, platform and webhooks, refreshed by `npm run api:sync` (see `docs/api/CONTRACT.md`). Re-synced 2026-12-02 from `pms-be@f621c3f` (F-37 login plus the F-38 fix; no schema delta, still staff 74 / renter 33 / platform 11 / webhooks 5 paths). Re-synced after the `pms-be@ea1aab9` contract-gaps closure: staff 87, renter 34, platform 12, webhooks 5 paths (`docs/api/CONTRACT.md` records current hashes).
 - `docs/API_INTEGRATION.md` — environment variables, auth, envelope, pagination, module→surface map and contract workflow.
 - `packages/shared/src/api/` (in progress) — single HTTP client used by store actions; views continue to call store actions. `client.js`, `errors.js`, `token.js`, `index.js`, `signedUrl.js` and surface-specific `resources/*` landed in `P1.0`–`P1.4`; no resource path exists outside the pinned specs.
 - `docs/LIVE_API_IMPLEMENTATION_PLAN.md` — tracked, phased implementation plan for live mode, with task IDs, AI execution protocol and decision gates.
@@ -65,6 +65,8 @@ localStorage: token / zoniq-theme / zoniq-locale — no domain data
 | ROLE_HAS_PERMISSION | `role_has_permission` | Roles permission matrix |
 | PERSONAL_ACCESS_TOKEN | `personal_access_tokens` | Settings |
 
+Contract-gap closure resources (staff tenant invitations, rent revisions, maintenance comments, occupant document files and notification preferences) live only in the pinned API DTOs and have no historical ERD table.
+
 Relationships are expressed with the ERD foreign keys and resolved in getters (`propertyById`, `unitActiveLease`, `primaryTenant`, `leaseTenants`, etc.). All organization-scoped getters funnel through `orgPropertyIds` / `orgUnitIds` / `orgLeaseIds`.
 
 ## 4. State contract
@@ -81,7 +83,7 @@ No legacy keys are read or written. A browser may still contain an old `zoniq-ui
 
 ### Mutation actions
 
-Mutations include `approveProposal`, `rejectProposal`, `recordPayment`, `updateMaintenanceStatus`, `addMaintenanceRequest`, `addComment`, `createProperty`, `createUnit`, `createUser`, `toggleRolePermission`, `setOrganization`, expense/notification/role/avatar/document actions, and the `load*` read actions. Session data (`organizations`, `activeOrganizationId`, current user) is hydrated from the login/register payload via `hydrateSession` and, on a fresh load or after login, from the pinned `GET /auth/me` via `hydrateSessionFromApi`; no local-only mutations remain.
+Mutations include `approveProposal`, `rejectProposal`, `createProposal`, `recordPayment`, `updateMaintenanceStatus`, `addMaintenanceRequest`, `addComment`, `createProperty`, `createUnit`, `createUser`, `updateUserStatus`, `createOrganization`, `updateOrganization`, `createPersonalAccessToken`, `revokePersonalAccessToken`, `createInvitation`, `resendInvitation`, `cancelInvitation`, `updateNotificationPreferences`, `uploadOccupantDocument`, `toggleRolePermission`, `setOrganization`, expense/notification/role/avatar/document actions, and the `load*` read actions. Session data (`organizations`, `activeOrganizationId`, current user) is hydrated from the login/register payload via `hydrateSession` and, on a fresh load or after login, from the pinned `GET /auth/me` via `hydrateSessionFromApi`; no local-only mutations remain.
 
 Approving a proposal is handled by the backend; the UI reloads proposals and the dashboard summary afterwards.
 
@@ -110,8 +112,7 @@ Approving a proposal is handled by the backend; the UI reloads proposals and the
 ## 7. Known limitations
 
 - Permissions are display/edit data only; the UI does not enforce them (the backend does).
-- Workspace creation, PATs and user-status changes have no pinned endpoint and their controls are hidden.
-- Portal sign-out clears the local token only; no renter or platform logout endpoint is pinned.
+- Personal access tokens are returned in plaintext once on creation; the UI never stores or re-displays the raw token.
 - The UI never calls webhook routes; gateway settlement is backend-only.
 - Backend F-32…F-36 modules (identity documents, typed lease documents, avatars/logos, staff dashboard
   summary) are implemented against the pinned specs.
