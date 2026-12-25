@@ -32,6 +32,13 @@ vi.mock('vue-i18n', async () => {
   return { ...actual, useI18n: () => ({ t: (key) => key }) }
 })
 vi.mock('@/composables/useAuth', () => ({ currentUser: ref(null) }))
+vi.mock('@zoniq/shared/api/signedUrl', () => ({
+  openFreshSignedUrl: vi.fn(async (url, refresh) => {
+    if (refresh) await refresh()
+    window.open(url, '_blank', 'noopener')
+    return true
+  }),
+}))
 
 const { default: LeasePeopleView } = await import('@/views/LeasePeopleView.vue')
 

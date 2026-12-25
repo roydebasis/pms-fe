@@ -94,6 +94,7 @@ export default {
     save: 'Save',
     copied: 'Copied to clipboard',
     copyFailed: 'Could not copy to clipboard',
+    linkExpired: 'Signed link expired or is unavailable',
     notAvailable: 'Not available',
     search: 'Search',
     status: 'Status',

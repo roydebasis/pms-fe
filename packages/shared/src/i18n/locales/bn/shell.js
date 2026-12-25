@@ -94,6 +94,7 @@ export default {
     save: 'সংরক্ষণ',
     copied: 'ক্লিপবোর্ডে কপি হয়েছে',
     copyFailed: 'কপি করা যায়নি',
+    linkExpired: 'স্বাক্ষরিত লিংকের মেয়াদ শেষ বা উপলব্ধ নয়',
     notAvailable: 'পাওয়া যায়নি',
     search: 'খুঁজুন',
     status: 'অবস্থা',

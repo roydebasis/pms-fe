@@ -23,6 +23,8 @@ export default defineConfig({
     // Reuse workers between files while keeping per-file module isolation.
     pool: 'vmThreads',
     setupFiles: ['./tests/setup.js'],
+    // Playwright E2E specs live under tests/e2e and use their own runner.
+    exclude: ['**/node_modules/**', '**/dist/**', '**/tests/e2e/**'],
     clearMocks: true,
     restoreMocks: true,
   },

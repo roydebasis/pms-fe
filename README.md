@@ -65,6 +65,7 @@ npm run preview   # serve the production build locally
 npm run api:sync  # refresh pinned OpenAPI specs from live URLs in .env
 npm run test      # Vitest unit/component tests (MSW-mocked, no live backend)
 npm run test:coverage  # V8 coverage report in coverage/
+npm run test:e2e  # Playwright Chromium E2E (pinned-path route mocks, all 3 dev servers)
 ```
 
 ## Backend API (live mode)
@@ -174,5 +175,6 @@ Three agents are available; use one at a time and follow the per-task protocol i
 
 - All data and mutations come from the pinned v1 API; the backend enforces permissions and organization scope.
 - Money and dates are formatted from API values via `src/utils/format.js`; no sample billing period is assumed.
-- Tables with many columns scroll inside `.table-wrap` on narrow screens; page headers stack, KPI strips and filter panels collapse to one column, and topbar dropdowns clamp to the viewport. Verified at 360px/480px with no horizontal page scroll.
+- Tables with many columns scroll inside `.table-wrap` on narrow screens; page headers stack, KPI strips and filter panels collapse to one column, and topbar dropdowns clamp to the viewport. Verified at 360px/480px with no horizontal page scroll, including in Playwright E2E.
+- Cached signed links (occupant documents, portal avatars) are verified before opening and refreshed once on 403/404 via the pinned issuing endpoint.
 - The source ERD lives at `D:\Projects\HERD\zoniq\zoniq_erd.html`.

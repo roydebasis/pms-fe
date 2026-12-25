@@ -5,6 +5,31 @@ export function needsFreshLink(error) {
   return error?.status === 403 || error?.status === 404
 }
 
+// Signed serve URLs expire after 10 minutes. Verify the link before opening it;
+// on 403/404 (tampered, expired or revoked) ask the caller for a fresh link once
+// and retry. Signed routes are under api/* and allow the SPA origin via CORS.
+export async function openFreshSignedUrl(
+  url,
+  refresh,
+  windowImpl = globalThis.window,
+  fetchImpl = globalThis.fetch,
+) {
+  if (!url) return false
+  let current = url
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const response = await fetchImpl(current, { cache: 'no-store' })
+      if (response.ok) return openSignedUrl(current, windowImpl)
+      if (!needsFreshLink({ status: response.status }) || attempt > 0 || !refresh) return false
+    } catch {
+      return false
+    }
+    current = await refresh()
+    if (!current) return false
+  }
+  return false
+}
+
 export function openSignedUrl(url, windowImpl = globalThis.window) {
   if (!url) return false
   windowImpl?.open(url, '_blank', 'noopener')

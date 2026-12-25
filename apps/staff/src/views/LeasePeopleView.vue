@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Plus, Pencil, Trash2, Search, Upload, Download } from 'lucide-vue-next'
 import { useAppStore } from '@/stores/app'
-import { openSignedUrl } from '@zoniq/shared/api/signedUrl'
+import { openFreshSignedUrl } from '@zoniq/shared/api/signedUrl'
 import PageState from '@zoniq/shared/components/PageState.vue'
 import BaseModal from '@zoniq/shared/components/BaseModal.vue'
 import DetailDrawer from '@zoniq/shared/components/DetailDrawer.vue'
@@ -188,9 +188,14 @@ async function uploadDocument(event) {
   event.target.value = ''
 }
 
-function downloadDocument() {
+async function downloadDocument() {
   const url = occupantDoc.value?.document_url || occupantDoc.value?.url
-  if (!openSignedUrl(url)) notify(t('leasePeople.documentNone'), 'error')
+  const ok = await openFreshSignedUrl(url, async () => {
+    const refreshed = await store.loadOccupantDocument(leaseId.value, selected.value.id)
+    occupantDoc.value = refreshed
+    return refreshed?.document_url || refreshed?.url
+  })
+  if (!ok) notify(t('common.linkExpired'), 'error')
 }
 </script>
 

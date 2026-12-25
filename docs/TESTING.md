@@ -13,7 +13,7 @@ load/mutation actions). Remaining: per-view loading/pagination UI tests.
 | Unit / store / component | **Vitest 5.1** + **@vue/test-utils 2.6** + **happy-dom 21** | Vite-native, reuses the `@` alias from `vite.config.js`, fast DOM env, first-class Vue SFC support. `jsdom` 31 is a drop-in alternative if a dependency needs it. |
 | HTTP mocking | **MSW 3** | Intercepts `fetch` at the network layer, so the real API client and store actions are exercised against responses shaped by the pinned OpenAPI specs. No live URLs in tests. |
 | Coverage | **@vitest/coverage-v8 5.1** | V8-based, version-matched to Vitest. |
-| E2E (later phase) | **Playwright 1.65** | Real browser flows: login guard, token handling, dark mode and narrow viewport. Install only when E2E work starts. |
+| E2E | **Playwright 1.66** | Real browser flows in Chromium (`npm run test:e2e`): login guards, token isolation, `/auth/me` re-hydration, dark mode, invitations, portal logout and 360px overflow. `playwright.config.js` starts all three dev servers; `tests/e2e/mockApi.js` intercepts pinned v1 paths with `page.route`, so E2E needs no live backend. |
 
 Versions verified against npm on 2026-11-29. Minimum runtime is **Node 24.22.1**, declared via
 `engines` in `package.json`, pinned in `.nvmrc`, and enforced by `engine-strict=true` in `.npmrc`;
@@ -23,8 +23,8 @@ CI uses the exact version.
 
 ```powershell
 npm i -D vitest@^5.1 @vue/test-utils@^2.6 happy-dom@^21 msw@^3 @vitest/coverage-v8@^5.1
-# Only when starting E2E:
-npm i -D @playwright/test@^1.65
+# E2E (installed):
+npm i -D @playwright/test@^1.66
 npx playwright install chromium
 ```
 
@@ -57,7 +57,7 @@ tests/
 │   ├── stores/actions.spec.js   # pinned endpoint calls, reload after mutation, notify()
 │   └── utils/format.spec.js     # currency/date helpers (BDT default, localeAware)
 ├── component/                   # one smoke + interaction test per changed view
-└── e2e/                         # Playwright, later phase
+└── e2e/                         # Playwright specs + pinned-path API route mock
 ```
 
 ## Test rules (non-negotiable)
@@ -87,7 +87,7 @@ tests/
 | `packages/shared/src/api/client.js`, `errors.js`, `token.js`, `stores/mappers.js` | 100% statements/branches |
 | Store actions (`apps/staff/src/stores/app.js`) | ≥ 80% statements, every action has at least one test |
 | Views | One interaction test per view changed in the live migration |
-| E2E (later) | Login → dashboard → one mutation, in both themes and a narrow viewport |
+| E2E | `npm run test:e2e` — login guards, `/auth/me` reload, invitation mutation, portal token isolation/logout, dark mode and 360px overflow |
 
 Run `npm run test:coverage` at the end of each phase and record the result in the plan's progress log.
 Current result after closing the §3 testing gap: **97 tests passing**, including mapper, load-action,
@@ -107,9 +107,9 @@ calls every exported resource method and verifies its verb+path against the pinn
 | CI | `.github/workflows/ci.yml`: `npm ci`, `npm run test:coverage`, `npm run build`, coverage artifact | Every push and PR |
 | Release | `npm run test:e2e`, manual light + dark + narrow viewport, no console errors | Before merge |
 
-## Deferred to E2E phase
+## E2E boundaries
 
-- Renter and platform token separation in a real browser (separate surfaces, never mixed).
+- Renter and platform token separation is covered in a real browser (`tests/e2e/portals.spec.js`).
 - SSLCommerz / Stripe redirects are **not** E2E-tested from the UI: the UI never calls webhook routes.
 - Contract sync (`npm run api:sync`) is a build-time script, not a runtime dependency; it is verified
   by checking the regenerated hashes in `docs/api/CONTRACT.md`.

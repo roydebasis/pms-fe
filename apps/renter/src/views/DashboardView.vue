@@ -4,7 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { useRenterStore } from '../stores/app'
 import PageState from '@zoniq/shared/components/PageState.vue'
 import { currency, formatDate } from '@zoniq/shared/utils/format'
-import { openSignedUrl } from '@zoniq/shared/api/signedUrl'
+import { openFreshSignedUrl } from '@zoniq/shared/api/signedUrl'
+import { notify } from '@zoniq/shared/composables/useUi'
 import { runAction } from '@zoniq/shared/composables/useAction'
 import { usePageLoad } from '@zoniq/shared/composables/usePageLoad'
 
@@ -40,8 +41,12 @@ async function uploadAvatar() {
   if (saved) avatarFile.value = null
 }
 
-function viewAvatar() {
-  if (avatar.value?.url) openSignedUrl(avatar.value.url)
+async function viewAvatar() {
+  const ok = await openFreshSignedUrl(avatar.value?.url, async () => {
+    avatar.value = await store.loadAvatar()
+    return avatar.value?.url
+  })
+  if (!ok) notify(t('common.linkExpired'), 'error')
 }
 </script>
 

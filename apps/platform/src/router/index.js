@@ -17,9 +17,12 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
-  if (!to.meta.public && !isAuthenticated.value) return { name: 'platform-login' }
-  if (to.name === 'platform-login' && isAuthenticated.value) return { name: 'platform-me' }
-  if (!to.meta.public) await ensureSession()
+  if (to.meta.public) {
+    if (to.name === 'platform-login' && isAuthenticated.value) return { name: 'platform-me' }
+    return true
+  }
+  if (!isAuthenticated.value) return { name: 'platform-login' }
+  await ensureSession()
   if (!isAuthenticated.value) return { name: 'platform-login' }
   return true
 })
