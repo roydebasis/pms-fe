@@ -116,7 +116,7 @@ function setPage(page) {
 
     <div class="dash-grid" style="margin-bottom: 18px">
       <section class="card card-pad">
-        <div class="row justify-between" style="margin-bottom: 18px">
+        <div class="row justify-between wrap" style="margin-bottom: 18px">
           <div>
             <h2 class="section-title">{{ t('dashboard.revenueCollected') }}</h2>
             <p class="muted" style="font-size: 12px; margin-top: 2px">{{ t('dashboard.revenueSubtitle') }}</p>
@@ -147,7 +147,7 @@ function setPage(page) {
       </section>
 
       <section class="card card-pad">
-        <div class="row justify-between" style="margin-bottom: 16px">
+        <div class="row justify-between wrap" style="margin-bottom: 16px">
           <h2 class="section-title">{{ t('dashboard.occupancyByProperty') }}</h2>
           <button class="link-button" @click="router.push('/properties')">{{ t('common.viewAll') }} <ArrowUpRight :size="13" /></button>
         </div>
@@ -302,7 +302,7 @@ function setPage(page) {
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
   gap: 18px;
 }
-@media (max-width: 1100px) { .dash-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .dash-grid { grid-template-columns: minmax(0, 1fr); } }
 
 .link-button {
   display: inline-flex; align-items: center; gap: 4px;

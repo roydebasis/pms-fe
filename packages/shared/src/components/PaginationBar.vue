@@ -39,6 +39,7 @@ function go(page) {
   justify-content: flex-end;
   gap: 10px;
   padding: 14px 0;
+  flex-wrap: wrap;
 }
 .pagination-info { color: var(--text-muted); font-size: 12px; }
 </style>

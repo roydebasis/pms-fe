@@ -52,10 +52,15 @@ async function signOut() {
 <style scoped>
 .admin-shell { min-height: 100vh; background: var(--bg); color: var(--text); }
 .admin-header { display: flex; align-items: center; gap: 20px; padding: 12px 24px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; }
-.admin-header nav { display: flex; gap: 14px; }
+.admin-header nav { display: flex; gap: 14px; flex-wrap: wrap; }
 .admin-header nav a { color: var(--text-muted); font-size: 13px; text-decoration: none; }
 .admin-header nav a.router-link-active { color: var(--primary-text); font-weight: 650; }
-.user { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.user { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 12px; flex-wrap: wrap; min-width: 0; }
+.user span { overflow-wrap: anywhere; }
 .admin-main { max-width: 1100px; margin: 0 auto; padding: 24px; }
 .public-main { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+@media (max-width: 680px) {
+  .admin-header { padding: 12px 14px; gap: 10px; }
+  .admin-main, .public-main { padding: 16px; }
+}
 </style>

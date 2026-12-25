@@ -353,7 +353,6 @@ function downloadDocument() {
 
 <style scoped>
 .page { display: flex; flex-direction: column; gap: 16px; }
-.page-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .page-title { font-size: 22px; font-weight: 750; }
 .page-subtitle { color: var(--text-muted); font-size: 13px; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }

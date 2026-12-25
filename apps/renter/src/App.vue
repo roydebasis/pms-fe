@@ -72,7 +72,12 @@ async function signOut() {
 .renter-nav { display: flex; gap: 14px; flex-wrap: wrap; }
 .renter-nav a { color: var(--text-muted); font-size: 13px; text-decoration: none; }
 .renter-nav a.router-link-active { color: var(--primary-text); font-weight: 650; }
-.user-area { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-muted); }
+.user-area { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-muted); flex-wrap: wrap; min-width: 0; }
+.user-area span { overflow-wrap: anywhere; }
 .renter-main { max-width: 1100px; margin: 0 auto; padding: 24px; }
 .public-main { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+@media (max-width: 680px) {
+  .renter-header { padding: 12px 14px; gap: 10px; }
+  .renter-main, .public-main { padding: 16px; }
+}
 </style>

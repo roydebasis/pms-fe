@@ -174,5 +174,5 @@ Three agents are available; use one at a time and follow the per-task protocol i
 
 - All data and mutations come from the pinned v1 API; the backend enforces permissions and organization scope.
 - Money and dates are formatted from API values via `src/utils/format.js`; no sample billing period is assumed.
-- Tables with many columns scroll horizontally on narrow screens; the layout is responsive from mobile upward.
+- Tables with many columns scroll inside `.table-wrap` on narrow screens; page headers stack, KPI strips and filter panels collapse to one column, and topbar dropdowns clamp to the viewport. Verified at 360px/480px with no horizontal page scroll.
 - The source ERD lives at `D:\Projects\HERD\zoniq\zoniq_erd.html`.

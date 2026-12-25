@@ -130,11 +130,14 @@ watch(() => store.orgProperties.length, () => store.loadProperties())
 
 <style scoped>
 .page { display: flex; flex-direction: column; gap: 16px; }
-.page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .page-title { font-size: 22px; font-weight: 750; }
 .page-subtitle { color: var(--text-muted); font-size: 13px; }
 .header-actions, .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.tabs { display: flex; gap: 6px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .toolbar .tabs { flex: 1 1 100%; }
+  .toolbar .input, .toolbar .select { flex: 1 1 130px; min-width: 0; }
+}
 .tab { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-size: 12px; cursor: pointer; }
 .tab.selected { border-color: var(--primary); color: var(--primary-text); background: var(--primary-soft); }
 .num { text-align: right; }

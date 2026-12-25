@@ -400,7 +400,7 @@ function setPage(page) {
 .property-icon { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary-text); }
 .property-icon.small { width: 32px; height: 32px; }
 .property-card h3 { font-size: 15px; font-weight: 650; letter-spacing: -0.02em; }
-.property-stats { display: flex; gap: 18px; padding: 10px 0 4px; }
+.property-stats { display: flex; gap: 18px; padding: 10px 0 4px; flex-wrap: wrap; }
 .property-stats div { display: flex; flex-direction: column; }
 .property-stats strong { font-size: 14px; font-variant-numeric: tabular-nums; }
 .property-stats small { font-size: 10.5px; color: var(--text-subtle); }

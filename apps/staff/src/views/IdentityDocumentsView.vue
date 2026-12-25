@@ -97,13 +97,12 @@ async function download() {
 
 <style scoped>
 .page { display: flex; flex-direction: column; gap: 16px; }
-.page-header { display: flex; align-items: center; justify-content: space-between; }
 .page-title { font-size: 22px; font-weight: 750; }
 .page-subtitle { color: var(--text-muted); font-size: 13px; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .hint { font-size: 12px; }
-.actions { display: flex; gap: 8px; margin-top: 14px; }
-.meta { display: flex; gap: 24px; margin-top: 14px; }
+.actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.meta { display: flex; gap: 24px; margin-top: 14px; flex-wrap: wrap; }
 .meta dt { color: var(--text-muted); font-size: 11px; }
 .meta dd { margin: 0; font-size: 13px; }
 @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }

@@ -97,7 +97,7 @@ Approving a proposal is handled by the backend; the UI reloads proposals and the
 - Data pages use the collapsible advanced-filter pattern from `PaymentsView.vue`: a toolbar **Filters** button with active-count badge, a **Clear** action, and a panel using the shared `.filter-panel` / `.filter-grid` / `.preset-row` / `.filter-count` classes from `main.css`. Filter combinations are ANDed. The active-count check must not call `.trim()` on numeric filter refs — compare against `''` / `null` / `undefined` instead.
 - Status labels/tones are centralized in `StatusBadge.vue`.
 - User actions produce a `notify()` toast.
-- Responsive expectations: sidebar collapses under 1024px; grids collapse under 900–1200px; wide tables scroll in `.table-wrap`.
+- Responsive expectations: sidebar collapses under 1024px; grids collapse under 900–1200px (KPI strips and paired inputs to a single column under 640–480px); `.page-header` stacks and topbar dropdowns clamp to the viewport under 640px; wide tables scroll in `.table-wrap` (`contain: paint`, so the document never scrolls horizontally). Verified at 360px and 480px across all three apps.
 
 ## 6. Adding a module
 

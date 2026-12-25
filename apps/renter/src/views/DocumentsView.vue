@@ -93,6 +93,6 @@ async function downloadLeaseDocument(document) {
 .stack { display: flex; flex-direction: column; gap: 16px; }
 h1 { font-size: 22px; font-weight: 750; }
 h2 { font-size: 17px; font-weight: 700; }
-.picker { display: flex; gap: 10px; align-items: center; }
-.picker .select { max-width: 320px; }
+.picker { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.picker .select { flex: 1 1 200px; min-width: 0; max-width: 320px; }
 </style>

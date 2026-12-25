@@ -261,7 +261,6 @@ usePageLoad({ personalAccessTokens: () => store.loadPersonalAccessTokens() })
 
 <style scoped>
 .page { display: flex; flex-direction: column; gap: 18px; }
-.page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .page-title { font-size: 22px; font-weight: 750; }
 .page-subtitle { color: var(--text-muted); font-size: 13px; }
 .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
@@ -296,4 +295,5 @@ usePageLoad({ personalAccessTokens: () => store.loadPersonalAccessTokens() })
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 900px) { .settings-grid { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .theme-options { grid-template-columns: 1fr; } }
 </style>

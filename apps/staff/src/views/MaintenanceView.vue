@@ -326,5 +326,7 @@ function setPage(page) {
 .comment p { font-size: 12px; color: var(--text-muted); margin-top: 4px; line-height: 1.45; }
 .comment-input { display: flex; gap: 8px; margin-top: 14px; }
 .form-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.status-actions, .comment-input { flex-wrap: wrap; }
 @media (max-width: 900px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } .board { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .stat-strip { grid-template-columns: 1fr; } }
 </style>

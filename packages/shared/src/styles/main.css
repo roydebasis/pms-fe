@@ -416,7 +416,7 @@ h1, h2, h3, h4, h5, p {
 .avatar-stack .avatar:first-child { margin-left: 0; }
 
 /* Tables */
-.table-wrap { width: 100%; overflow-x: auto; }
+.table-wrap { width: 100%; min-width: 0; overflow-x: auto; contain: paint; }
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -466,7 +466,9 @@ h1, h2, h3, h4, h5, p {
 
 /* Advanced filter panels (shared by data pages) */
 .filter-panel { padding: 16px 18px; border-bottom: 1px solid var(--border); background: var(--surface-2); }
-.filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+.filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.filter-grid .row { flex-wrap: wrap; }
+.filter-grid .row > .input, .filter-grid .row > .select { flex: 1 1 100px; min-width: 0; }
 .preset-row { margin-top: 14px; }
 .filter-count {
   min-width: 18px; height: 18px; padding: 0 5px;
@@ -557,6 +559,7 @@ h1, h2, h3, h4, h5, p {
 .modal-body { padding: 20px 22px; }
 .modal-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
   padding: 16px 22px;
@@ -610,7 +613,7 @@ h1, h2, h3, h4, h5, p {
 }
 .detail-row:last-child { border-bottom: 0; }
 .detail-key { color: var(--text-muted); font-size: 12.5px; }
-.detail-val { font-size: 13px; font-weight: 600; text-align: right; }
+.detail-val { font-size: 13px; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 
 /* Toast */
 .toast-stack {
@@ -644,4 +647,19 @@ h1, h2, h3, h4, h5, p {
 
 @media (max-width: 900px) {
   .main-content { padding: 20px 18px 40px; }
+}
+@media (max-width: 640px) {
+  .page-header { flex-direction: column; align-items: stretch; gap: 12px; }
+  .card-pad { padding: 16px; }
+  .toolbar { padding: 12px 14px; }
+  .filter-grid { grid-template-columns: 1fr; }
+  .table-footer { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .modal-header, .modal-body, .modal-footer,
+  .drawer-header, .drawer-body, .drawer-footer { padding: 16px; }
+  .toast-stack { left: 16px; right: 16px; bottom: 16px; }
+  .toast { min-width: 0; }
+}
+@media (max-width: 480px) {
+  .detail-row { flex-direction: column; gap: 3px; }
+  .detail-val { text-align: left; }
 }

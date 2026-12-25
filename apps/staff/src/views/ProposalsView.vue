@@ -243,7 +243,7 @@ function setPage(page) {
           {{ item.label }} <span class="tab-count">{{ item.count }}</span>
         </button>
         <div class="grow"></div>
-        <div class="search-field" style="width: 240px">
+        <div class="search-field tabs-search">
           <Search :size="15" />
           <input v-model="search" class="input" :placeholder="t('proposals.searchPlaceholder')" />
         </div>
@@ -422,7 +422,8 @@ function setPage(page) {
 .summary-pill small { font-size: 11px; opacity: 0.8; }
 .stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
 .primary-icon { color: var(--primary); }
-.tabs { display: flex; align-items: center; gap: 4px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+.tabs { display: flex; align-items: center; gap: 4px; padding: 10px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.tabs-search { width: 240px; }
 .tabs button { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); font-size: 12.5px; font-weight: 600; }
 .tabs button:hover { background: var(--surface-3); color: var(--text); }
 .tabs button.tab-active { background: var(--primary-soft); color: var(--primary-text); }
@@ -437,5 +438,10 @@ function setPage(page) {
 .compare strong { font-size: 19px; letter-spacing: -0.03em; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 900px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .stat-strip { grid-template-columns: 1fr; }
+  .tabs .grow { display: none; }
+  .tabs-search { width: 100%; }
+  .form-grid { grid-template-columns: 1fr; }
+}
 </style>

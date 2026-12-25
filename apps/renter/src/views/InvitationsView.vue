@@ -62,7 +62,7 @@ async function decline(invitation) {
 .stack { display: flex; flex-direction: column; gap: 16px; }
 h1 { font-size: 22px; font-weight: 750; }
 .invite { display: flex; flex-direction: column; gap: 10px; }
-.meta { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 12px; }
+.meta { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 12px; flex-wrap: wrap; }
 .check { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-.actions { display: flex; gap: 8px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
 </style>

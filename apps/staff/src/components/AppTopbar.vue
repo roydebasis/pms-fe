@@ -192,7 +192,7 @@ async function signOut() {
         </div>
       </div>
 
-      <button class="topbar-icon" :title="theme === 'dark' ? t('topbar.lightMode') : t('topbar.darkMode')" @click="toggleTheme">
+      <button class="topbar-icon theme-toggle" :title="theme === 'dark' ? t('topbar.lightMode') : t('topbar.darkMode')" @click="toggleTheme">
         <Sun v-if="theme === 'dark'" :size="18" />
         <Moon v-else :size="18" />
       </button>
@@ -479,8 +479,19 @@ async function signOut() {
   .org-name { display: none; }
 }
 @media (max-width: 680px) {
+  .topbar { padding: 0 14px; }
   .topbar-search { display: none; }
   .breadcrumb-muted, .breadcrumb-sep { display: none; }
   .topbar-divider { display: none; }
+  .dropdown { max-width: calc(100vw - 28px); }
+  .notifications-dropdown { width: min(360px, calc(100vw - 28px)); }
+}
+@media (max-width: 480px) {
+  .topbar { gap: 8px; }
+  .topbar-left, .topbar-right { gap: 4px; }
+  .theme-toggle, .org-name, .user-button .subtle { display: none; }
+  .topbar-icon { width: 30px; height: 30px; }
+  .org-button { padding: 0 5px; gap: 5px; }
+  .breadcrumb-current { max-width: 92px; overflow: hidden; text-overflow: ellipsis; }
 }
 </style>

@@ -41,8 +41,8 @@ onBeforeUnmount(() => {
     <div v-if="open" class="drawer-overlay" @click.self="emit('close')">
       <aside class="drawer" role="dialog" aria-modal="true" :aria-label="title">
         <div class="drawer-header">
-          <div class="row justify-between">
-            <div>
+          <div class="row justify-between wrap">
+            <div style="min-width: 0">
               <div v-if="eyebrow" class="eyebrow" style="margin-bottom: 6px">{{ eyebrow }}</div>
               <h3 class="section-title" style="font-size: 18px">{{ title }}</h3>
               <p v-if="subtitle" class="muted" style="font-size: 12.5px; margin-top: 3px">{{ subtitle }}</p>

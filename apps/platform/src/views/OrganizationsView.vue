@@ -71,5 +71,9 @@ async function showDetail(org) {
 h1 { font-size: 22px; font-weight: 750; }
 .detail { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; font-size: 13px; }
 .detail dt { color: var(--text-muted); }
-.detail dd { margin: 0; }
+.detail dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .detail { grid-template-columns: 1fr; gap: 4px; }
+  .detail dd { margin-bottom: 8px; }
+}
 </style>

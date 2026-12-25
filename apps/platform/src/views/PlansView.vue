@@ -224,7 +224,7 @@ h1 { font-size: 22px; font-weight: 750; }
 .row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
 .col { display: flex; flex-direction: column; gap: 6px; }
 .check { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-.actions { display: flex; gap: 8px; justify-content: flex-end; }
+.actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 .num { text-align: right; }
 @media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
 </style>

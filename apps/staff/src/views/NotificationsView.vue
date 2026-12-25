@@ -76,9 +76,9 @@ usePageLoad({
 
 <style scoped>
 .page { display: flex; flex-direction: column; gap: 16px; }
-.page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .page-title { font-size: 22px; font-weight: 750; }
 .page-subtitle { color: var(--text-muted); font-size: 13px; }
-.header-actions { display: flex; gap: 8px; }
+.header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 640px) { .header { flex-direction: column; align-items: stretch; gap: 10px; } }
 .unread { background: var(--primary-soft); }
 </style>
