@@ -1,7 +1,7 @@
 # Live API implementation plan — Zoniq UI
 
 **Status:** complete — all phases P0–P5 plus the workspace migration (staff/renter/platform) delivered · **Created:** 2026-11-28 · **Owner:** frontend
-**Updated:** 2026-12-02 against backend `f621c3f` (F-37 renter/platform login; F-38 lease-visibility bug fix with **no contract delta**).
+**Updated:** 2026-12-25 against backend `ea1aab9` (all 11 contract gaps closed) plus narrow-viewport responsive polish.
 **Target:** make `zoniq-ui` a **live-only** app backed by the pinned **v1** contracts. There is no
 permanent demo mode; the seed scaffold was removed in `P5.3`.
 **Source of truth:** `docs/api/openapi/*.json`, `docs/api/_conventions.md`, `docs/API_INTEGRATION.md`.
@@ -70,13 +70,13 @@ covers the UI work and lists the backend prerequisites it depends on.
 ### Contract discrepancies to resolve before implementation
 | Issue | Detail | Action |
 | --- | --- | --- |
-| Invitation routes missing from staff spec | `POST /renter-invitations`, `/resend`, `/cancel` exist in `routes/v1/api_v1.php` but not in `staff.json`; renter spec has anomalous `/-invitations` paths. | Verify with `php artisan route:list`, then re-sync specs. Do not code from the anomalous paths. |
+| ~~Invitation routes missing from staff spec~~ | **Resolved 2026-12-24 (`ea1aab9`):** staff `GET|POST /renter-invitations`, `/resend`, `/cancel` published; anomalous renter `/-invitations*` paths removed. | Staff `/invitations` screen implemented. |
 | Webhook methods | Spec shows `GET` only for SSLCommerz redirects; routes accept `GET\|POST`. | UI never calls webhooks — informational only. |
 | `PUT` vs `PATCH` | Spec shows only `PUT` for several `apiResource` updates; routes accept both. | Use `PUT` from the UI to stay within the pinned contract. |
 | ~~No staff dashboard endpoint~~ | **Resolved 2026-11-29:** F-36 added `GET /api/v1/dashboard/summary` to the staff spec. Backend doc 20 explicitly says "never aggregate paginated lists in the client". | Use the dedicated endpoint; see the decision in §5. |
-| No staff API for workspace creation / PATs | `createWorkspace`, `createToken`, `revokeToken` have no staff endpoint. | Hide or disable those controls in live mode; do not invent endpoints. |
+| ~~No staff API for workspace creation / PATs~~ | **Resolved 2026-12-24 (`ea1aab9`):** `POST /organizations`, `PUT /organizations/{organization}`, `GET|POST /personal-access-tokens`, `DELETE /personal-access-tokens/{personalAccessToken}` pinned. | Workspace create/edit and PAT management implemented in Settings. |
 | ~~Stale pinned specs~~ | **Resolved:** re-synced from `http://zoniq.test` (`473cd7b`) with 74 staff paths. | `P0.1` complete. |
-| Signed URL errors | Tampered signature → `403`; revoked/foreign → `404`. | UI must offer "request fresh link" instead of treating `404` as a missing entity. |
+| Signed URL errors | Tampered signature → `403`; revoked/foreign → `404`. | `needsFreshLink()` helper exists; UI currently shows the mapped error toast rather than a fresh-link button (optional follow-up). |
 
 ### New backend endpoints since `f6dec10` (F-32…F-36)
 
@@ -112,8 +112,8 @@ Progress is tracked with the checkboxes below; update this file as work lands.
       renter `/invitations*` paths and never the anomalous `/-invitations` entries. No staff
       invitation screen exists, so nothing in the UI depends on the missing paths.
 - [x] Decide the staff-dashboard approach — F-36 `GET /dashboard/summary`; no client aggregation.
-- [ ] Confirm backend CORS allows the exact SPA origin (`FRONTEND_URL`, scheme/host/port, no path).
-      Backend uses bearer tokens with `supports_credentials = false` — no CSRF cookie or
+- [ ] **Ops-owned (not frontend work):** set backend `FRONTEND_URL` to the exact production SPA origin
+      so CORS allows it (scheme/host/port, no path). Backend uses bearer tokens with `supports_credentials = false` — no CSRF cookie or
       `withCredentials` in the client. **Ops-owned:** backend `config/cors.php` reads `FRONTEND_URL`;
       production must set it to `https://app.example.com` (the repo's `.env` still holds the local
       `http://localhost:5173`).
@@ -209,12 +209,12 @@ Progress is tracked with the checkboxes below; update this file as work lands.
 - [x] Gateway checkout wired in Phase 4 for staff; the renter portal adds SSLCommerz checkout and
       payment-proof upload. Failures notify with `error_code` keys via `usePageLoad`; successful
       actions notify from the views.
-- [ ] Rent-charge reads remain unavailable as a standalone list: the pinned contract only has
-      `POST /rent-charges` and `/rent-charges/{id}/resend-invoice`, so the screen derives rows from
-      lease DTOs. Revisit only when the backend publishes a list endpoint.
-- [x] Known contract gaps documented: no rent-charge list, no user-status endpoint, no PAT/workspace
-      endpoints, no lease-rent-revision endpoint, no maintenance-comment list; affected controls are
-      hidden until a pinned contract exists.
+- [x] ~~Rent-charge reads unavailable as a standalone list~~ — **resolved 2026-12-21:** backend published
+      `GET /rent-charges`; `RentChargesView` now uses server-side search/filters/pagination.
+- [x] Known contract gaps documented and subsequently closed by backend `ea1aab9` (2026-12-24):
+      staff invitations, rent revision history, maintenance comment history, user status,
+      workspace create/update, PATs, renter `/auth/me`, portal logout, occupant document upload/serve,
+      notification preferences and manual rent increment proposals all have pinned endpoints and UI.
 
 ### Phase 4 — API-only modules (after core parity)
 Each item: route in `src/router/index.js` + nav entry in `src/data/navigation.js` + one SFC in
